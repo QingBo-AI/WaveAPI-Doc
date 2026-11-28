@@ -17,7 +17,7 @@ For the full async flow see [Task System](/en/docs/task-system) — Submit → S
 
 <CardGroup cols={2}>
   <Card title="Veo Series" href="/en/api-reference/video/veo">
-    Google Veo 3.1 — official Fast / Quality billed per second; economy Lite plus the Fast / Quality reverse tiers at a per-clip price, with extend on the reverse tiers
+    Veo 3.1 Official Fast and Quality are billed per second. Lite, Fast and Quality Economy are billed per clip.
   </Card>
   <Card title="Seedance Series" href="/en/api-reference/video/seedance">
     ByteDance Seedance 1.0 Pro / 1.0 Pro Fast / 1.5 Pro / 2.0 / 2.0 Fast / 2.0 Mini / 2.5, with video edit and extend on 2.5
@@ -165,7 +165,7 @@ After receiving `task_id`, poll [`GET /v1/tasks/{task_id}`](/en/api-reference/ta
 | **First/last frame** | `first_frame_image + last_frame_image` (Kling takes two images in `image_urls`) | Seedance / Kling / Veo / Vidu / SkyReels / Hailuo 02 / Wan 3.0 / Gemini Omni 1.1 Flash |
 | **Reference-to-video (R2V)** | `image_urls` (multiple) | Seedance / Kling Omni / Vidu / SkyReels / HappyHorse / Wan 2.7 R2V / Omni |
 | **Video reference (R2V video)** | `+ video_urls` (reference video) | Seedance 2.x / Kling / SkyReels / Wan / MiniMax H3 / Omni |
-| **Video continuation** | `video_urls` (single clip) or `ref_task_id` | Omni / FLUX 3 Video / Veo reverse tiers (`extend`) / Seedance 2.5 (`extend`) / SkyReels V4 (`extend`) / PixVerse V6 (`extend`) |
+| **Video continuation** | `video_urls` (single clip) or `ref_task_id` | Omni / FLUX 3 Video / Seedance 2.5 (`extend`) / SkyReels V4 (`extend`) / PixVerse V6 (`extend`) |
 | **Video editing (EDIT)** | `video_urls + prompt` (optionally `image_urls` as style reference) | Wan VideoEdit / HappyHorse 1.0 / Seedance 2.5 / Kling v3 Omni · Video O1 / Grok Imagine Video |
 | **Audio reference** | `+ audio_urls` | HappyHorse / Wan / SkyReels / Seedance 2.x / MiniMax H3 |
 
