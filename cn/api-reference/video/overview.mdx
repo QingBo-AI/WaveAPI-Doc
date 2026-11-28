@@ -17,7 +17,7 @@ POST https://api.qingbo.ai/v1/tasks
 
 <CardGroup cols={2}>
   <Card title="Veo 系列" href="/cn/api-reference/video/veo">
-    Google Veo 3.1 — 官方版 Fast / Quality 按秒计费；经济版 Lite 与 Fast / Quality 逆向档整片价，逆向档支持续写
+    Google Veo 3.1 官方版 Fast / Quality 按秒计费，Lite / Fast / Quality 经济版按整片计费
   </Card>
   <Card title="Seedance 系列" href="/cn/api-reference/video/seedance">
     字节跳动 Seedance 1.0 Pro / 1.0 Pro Fast / 1.5 Pro / 2.0 / 2.0 Fast / 2.0 Mini / 2.5，2.5 支持视频编辑与延长
@@ -165,7 +165,7 @@ POST https://api.qingbo.ai/v1/tasks
 | **首尾帧** | `first_frame_image + last_frame_image`(Kling 用 `image_urls` 传两张) | Seedance / Kling / Veo / Vidu / SkyReels / Hailuo 02 / Wan 3.0 / Gemini Omni 1.1 Flash |
 | **参考生视频(R2V)** | `image_urls`(多图) | Seedance / Kling Omni / Vidu / SkyReels / HappyHorse / Wan 2.7 R2V / Omni |
 | **视频参考(R2V 视频)** | `+ video_urls`(参考视频) | Seedance 2.x / Kling / SkyReels / Wan / MiniMax H3 / Omni |
-| **视频续写** | `video_urls`(单段)或 `ref_task_id` | Omni / FLUX 3 Video / Veo 逆向版(`extend`)/ Seedance 2.5(`extend`)/ SkyReels V4(`extend`)/ PixVerse V6(`extend`) |
+| **视频续写** | `video_urls`(单段)或 `ref_task_id` | Omni / FLUX 3 Video / Seedance 2.5(`extend`)/ SkyReels V4(`extend`)/ PixVerse V6(`extend`) |
 | **视频编辑(EDIT)** | `video_urls + prompt`(可加 `image_urls` 作风格参考) | Wan VideoEdit / HappyHorse 1.0 / Seedance 2.5 / Kling v3 Omni · Video O1 / Grok Imagine Video |
 | **音频参考** | `+ audio_urls` | HappyHorse / Wan / SkyReels / Seedance 2.x / MiniMax H3 |
 
