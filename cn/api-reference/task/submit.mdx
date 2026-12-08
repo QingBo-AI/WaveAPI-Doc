@@ -1,76 +1,159 @@
 ---
 title: "提交任务"
-description: "POST /v1/tasks — 提交异步生成任务"
+description: "POST /v1/tasks — 提交视频、图像或音频异步生成任务"
 api: "POST https://api.qingbo.ai/v1/tasks"
 ---
 
-提交图像、视频或音频生成任务，立即返回 `task_id`。
+提交视频、图像或异步音频生成任务，通过前置参数校验与预算校验后立即返回 `task_id`。
+
+## 请求头
+
+<ParamField header="Authorization" type="string" required>
+  `Bearer YOUR_API_KEY`
+</ParamField>
+
+<ParamField header="X-WaveAPI-Max-Cost-USD" type="string">
+  单次任务美元预算上限（如 `"1.50"`）。若该任务的预估最高费用超过此阈值，网关在进入调度与扣费前直接返回 HTTP `409`（`code: "quote_changed"`），响应头携带 `X-WaveAPI-Billing-Status: not_started`。
+</ParamField>
+
+<ParamField header="Prefer" type="string">
+  可选请求内等待窗口：`wait=N`（`N ≤ 60` 秒）。若任务在窗口内到达终态则直接返回完整结果，超窗则返回当前非终态快照。
+</ParamField>
+
+<ParamField header="Idempotency-Key" type="string">
+  幂等键（唯一字符串）。24 小时内使用相同幂等键重复提交时，直接复用首次创建的任务（同一 `task_id`，不重复计费）。
+</ParamField>
 
 ## 请求参数
 
+请求体支持**扁平写法**（模型参数直接放在根级）或**嵌套写法**（模型参数放在 `params` 对象内）。网关在调度前根据目标模型的能力声明执行严格白名单与枚举值校验：未声明的字段、越界时长或非法分辨率会立即返回 HTTP `400`（`code: "invalid_params"`），且不产生任何费用。
+
 <ParamField body="model" type="string" required>
-  模型名称，如 `"veo3"`, `"gpt-4o-image"`, `"seedance-2.0"`
+  官方标准模型标识（经济版带 `-rev` 后缀），例如 `"happywan"`、`"happywan-prime"`、`"seedance-2.5"`、`"veo3.1-fast"`、`"gpt-image-2.6-flare"`、`"seedream-5.5"`。
 </ParamField>
 
 <ParamField body="action" type="string" default="generate">
-  操作类型：`generate`, `edit`, `upscale`, `variation`, `blend`
+  操作类型，须在目标模型支持的动作列表内，常见值包括 `generate`、`reference`、`edit`、`extend`、`upscale`、`variation`。省略时默认取模型首个支持动作（通常为 `generate`）。
 </ParamField>
 
 <ParamField body="prompt" type="string">
-  生成描述文本
+  生成或编辑提示词文本。
+</ParamField>
+
+<ParamField body="params" type="object">
+  可选嵌套参数容器。放在 `params` 内的字段与直接放在请求体根级完全等价（如 `resolution`、`aspect_ratio`、`duration`、`generate_audio`、`image_urls`、`video_urls`、`audio_urls` 等）。
 </ParamField>
 
 <ParamField body="callback_url" type="string">
-  任务完成时的 Webhook 回调地址
+  任务进入终态（`completed` / `failed` / `cancelled`）时的 Webhook 回调地址。
 </ParamField>
 
-<ParamField body="extra" type="object" deprecated>
-  不再接受。模型特有参数直接放在请求体根级，且只接受对应模型文档中声明的参数；
-  传入非空 `extra` 会返回 400，不计费（`code: capability_violation`，`param: extra`）。
+<ParamField body="callback_events" type="string[]">
+  可选订阅的终态事件子集，枚举值为 `"completed"`、`"failed"`、`"cancelled"`；省略时三种终态均推送。
 </ParamField>
 
-更多参数请参考 [图像生成概述](/cn/api-reference/image/overview) 或 [视频生成概述](/cn/api-reference/video/overview)。
+具体模型支持的分辨率、宽高比、智能时长（`duration: -1`）、原生音频（`generate_audio`）及全模态参考上限，请查阅 [图像生成概述](/cn/api-reference/image/overview) 与 [视频生成概述](/cn/api-reference/video/overview) 下对应的模型页面。
 
 ## 响应
 
 ```json
 {
   "task_id": "task-wave1789004688b950049238",
-  "model": "veo3.1-fast",
+  "model": "happywan",
   "action": "generate",
   "status": "queued",
-  "created_at": 1720000000,
   "progress": 0,
-  "pre_consumed_cost": 5500
+  "billing_status": "pending",
+  "cost_usd": 0.857,
+  "result": {
+    "images": [],
+    "videos": [],
+    "audios": []
+  },
+  "created_at": 1765152000,
+  "finished_at": 0
 }
 ```
 
-<ResponseField name="pre_consumed_cost" type="integer">
-  提交时冻结的额度（quota）。任务完成后以查询接口返回的 `cost` 为准结算：
-  成功按实际费用结算；普通失败或取消全额退款（`cost: 0`）。部分官方图像模型因审核拒绝且已产生输入费用时，按模型页规则仅收已处理输入费用并退还其余预扣，未生成输出不收费。
+<ResponseField name="task_id" type="string">
+  全局唯一任务 ID，用于后续轮询状态或读取产物。
 </ResponseField>
+
+<ResponseField name="model" type="string">
+  提交时指定的模型标识。
+</ResponseField>
+
+<ResponseField name="action" type="string">
+  实际规范化后的任务动作（如 `"generate"`、`"reference"`、`"edit"`、`"extend"`）。
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  当前任务状态：`queued`、`processing`、`completed`、`failed` 或 `cancelled`。
+</ResponseField>
+
+<ResponseField name="progress" type="integer">
+  任务进度整数百分比，取值范围 `0–100`。
+</ResponseField>
+
+<ResponseField name="billing_status" type="string">
+  计费结算状态：非终态（`queued` / `processing`）为 `"pending"`（表示按预估上限冻结余额），终态（`completed` / `failed` / `cancelled`）为 `"settled"`。
+</ResponseField>
+
+<ResponseField name="cost_usd" type="number">
+  美元计费金额（最多保留 6 位小数）。`billing_status` 为 `"pending"` 时表示当前预估冻结金额；到达终态 `"settled"` 后表示实际最终结算金额（智能时长 `duration: -1` 或按 token 结算模型会按实际产出多退少补，普通失败或取消为 `0`）。
+</ResponseField>
+
+<ResponseField name="result" type="object">
+  标准化媒体结果容器，固定包含 `images`、`videos`、`audios` 三个数组；未完成时均为空数组 `[]`。
+</ResponseField>
+
+<ResponseField name="created_at" type="integer">
+  任务创建时间戳（Unix 秒）。
+</ResponseField>
+
+<ResponseField name="finished_at" type="integer">
+  任务结束时间戳（Unix 秒）；未进入终态时为 `0`。
+</ResponseField>
+
+## 前置校验与零扣费保证
+
+当请求出现以下任一情况时，网关在进入上游调度与余额冻结前直接拒绝，并在响应头中返回 `X-WaveAPI-Billing-Status: not_started` 与 `X-WaveAPI-Cost: 0`：
+
+| HTTP 状态码 | `error.code` | 触发条件 |
+|---|---|---|
+| `400` | `invalid_params` | 传入了模型未声明的字段、不支持的 `action`、非法分辨率/宽高比/时长枚举，或参考图数量超出上限（`error.param` 指出具体字段） |
+| `400` | `invalid_cost_limit` | `X-WaveAPI-Max-Cost-USD` 格式不是合法非负数字 |
+| `409` | `quote_changed` | 任务预估最高美元费用超过 `X-WaveAPI-Max-Cost-USD` 设定的预算上限 |
+
+```json
+{
+  "error": {
+    "message": "resolution \"4k\" is not supported by model \"happywan\" (supported: 480p, 720p, 1080p)",
+    "type": "invalid_request_error",
+    "param": "resolution",
+    "code": "invalid_params"
+  }
+}
+```
 
 ## 请求内等待（Prefer: wait）
 
-不想自己轮询时，加 `Prefer: wait=N` 请求头（N ≤ 60 秒）即可在一次调用里等待结果：
+对于耗时较短的任务，携带 `Prefer: wait=N` 请求头（`N ≤ 60` 秒）即可在单次 HTTP 请求内等待生成完成：
 
-- **窗口内完成** → 直接返回终态完整结果（含 `result` 与 `cost`）
-- **超窗未完成** → 返回当前状态 + `pre_consumed_cost`，继续用 `GET /v1/tasks/{task_id}` 轮询
+- **窗口内完成** → 直接返回终态完整响应（含 `result`、`cost_usd` 与 `billing_status: "settled"`）
+- **超窗未完成** → 返回当前非终态快照（`billing_status: "pending"`），客户端继续调用 `GET /v1/tasks/{task_id}` 轮询
 
 ```bash
 curl -X POST https://api.qingbo.ai/v1/tasks \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Prefer: wait=60" \
   -H "Content-Type: application/json" \
-  -d '{"model": "gpt-image-2", "prompt": "A tiny blue circle"}'
+  -d '{"model": "seedream-5.5", "prompt": "A minimalist glass sculpture on basalt stone", "resolution": "2k"}'
 ```
-
-适合图像生成等较快完成的任务、原型开发和测试。视频等长耗时任务建议轮询或 Webhook。
 
 ## 幂等提交（Idempotency-Key）
 
-带 `Idempotency-Key: <唯一字符串>` 请求头提交时，24 小时内同一 key 的重复请求会
-直接复用首次创建的任务（同一 `task_id`，不重复扣费）。适合网络重试场景。
+携带 `Idempotency-Key: <唯一字符串>` 请求头提交时，24 小时内相同幂等键的重试请求会直接返回首次创建的任务（同一 `task_id`，不会重复冻结或扣费），适合客户端网络超时自动重试场景。
 
 ## 示例
 
@@ -79,12 +162,16 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 ```bash cURL
 curl -X POST https://api.qingbo.ai/v1/tasks \
   -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "X-WaveAPI-Max-Cost-USD: 2.00" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "veo3.1-fast",
+    "model": "happywan",
     "action": "generate",
-    "prompt": "A cat walking on the beach at sunset",
-    "duration": 8
+    "prompt": "清晨薄雾中的高山湖泊，镜头贴近水面缓缓前推，水鸟掠过涟漪",
+    "resolution": "1080p",
+    "aspect_ratio": "16:9",
+    "duration": 5,
+    "generate_audio": true
   }'
 ```
 
@@ -93,16 +180,24 @@ import requests
 
 response = requests.post(
     "https://api.qingbo.ai/v1/tasks",
-    headers={"Authorization": "Bearer YOUR_API_KEY"},
+    headers={
+        "Authorization": "Bearer YOUR_API_KEY",
+        "X-WaveAPI-Max-Cost-USD": "2.00",
+    },
     json={
-        "model": "veo3.1-fast",
+        "model": "happywan",
         "action": "generate",
-        "prompt": "A cat walking on the beach at sunset",
-        "duration": 8
-    }
+        "prompt": "清晨薄雾中的高山湖泊，镜头贴近水面缓缓前推，水鸟掠过涟漪",
+        "resolution": "1080p",
+        "aspect_ratio": "16:9",
+        "duration": 5,
+        "generate_audio": True,
+    },
+    timeout=30,
 )
-
-task_id = response.json()["task_id"]
+response.raise_for_status()
+task = response.json()
+print(task["task_id"], task["cost_usd"])
 ```
 
 </CodeGroup>

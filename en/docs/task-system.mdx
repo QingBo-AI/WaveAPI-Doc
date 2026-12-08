@@ -1,103 +1,134 @@
 ---
 title: "Task System"
-description: "Complete asynchronous workflow for image and video generation"
+description: "Unified lifecycle and billing settlement for WaveAPI asynchronous media tasks (video, image, and audio)"
 ---
 
 ## Task Lifecycle
 
 ```
-submit → queued → processing → completed / failed
-                ↓
-          cancelled (quota refunded)
+Submit POST /v1/tasks
+  ├── Validation or budget check fails → Rejected immediately (400 / 409, X-WaveAPI-Billing-Status: not_started, $0 charged)
+  └── Validation passes & estimated balance is reserved
+        ↓
+     queued ──→ Can be cancelled via POST /cancel (reservation released in full)
+        ↓
+   processing (progress 0–100, billing_status: pending)
+        ↓
+   completed (billing_status: settled, final cost_usd settled on actual output/usage)
+   or failed (billing_status: settled, reservation automatically released)
 ```
 
 ## Task States
 
 | State | Description |
 |-------|-------------|
-| `queued` | Task submitted and waiting to be processed |
-| `processing` | Generation in progress; progress is available |
-| `completed` | Generation succeeded; results are ready |
-| `failed` | Generation failed; check the error field |
-| `cancelled` | Cancelled by the user; quota has been refunded |
+| `queued` | Task passed validation and is waiting for upstream scheduling |
+| `processing` | Generation in progress; `progress` reports an integer `0–100` and `billing_status` is `"pending"` |
+| `completed` | Generation succeeded; media URLs are populated in `result` and `billing_status` is `"settled"` |
+| `failed` | Generation failed; inspect `error` and `fail_reason` for details |
+| `cancelled` | Cancelled before execution; reserved funds have been released |
 
-## Submit a Task
+## Submitting Tasks & Pre-Billing Guards
+
+`/v1/tasks` accepts parameters either at the top level (flat) or nested under `params`. Before scheduling or reserving balance, WaveAPI enforces **fail-closed parameter validation** and optional per-request spend caps via `X-WaveAPI-Max-Cost-USD`:
 
 ```python
-import openai
+import requests
 
-client = openai.OpenAI(
-    base_url="https://api.qingbo.ai/v1",
-    api_key="your-api-key"
+API_KEY = "sk-your-api-key"
+BASE_URL = "https://api.qingbo.ai/v1"
+
+resp = requests.post(
+    f"{BASE_URL}/tasks",
+    headers={
+        "Authorization": f"Bearer {API_KEY}",
+        "Content-Type": "application/json",
+        "X-WaveAPI-Max-Cost-USD": "2.00",  # Optional: reject with 409 and $0 cost if estimate exceeds $2.00
+    },
+    json={
+        "model": "happywan",
+        "action": "generate",
+        "prompt": "Morning mist over an alpine lake, camera gliding low across ripples as a heron takes flight",
+        "resolution": "1080p",
+        "aspect_ratio": "16:9",
+        "duration": 5,           # Supported models also accept -1 for smart duration
+        "generate_audio": True,  # Native audio-visual generation
+    },
+    timeout=30,
 )
-
-# Submit an asynchronous task
-response = client.post("/tasks", body={
-    "model": "veo3.1-fast",
-    "action": "generate",
-    "prompt": "A cat walking on the beach",
-    "duration": 5
-})
-
-task_id = response["task_id"]
-print(f"Task submitted: {task_id}")
+resp.raise_for_status()
+task = resp.json()
+print(f"Submitted: {task['task_id']}, status: {task['status']}, estimated USD: ${task['cost_usd']}")
 ```
 
-## Poll for Status
+- **Invalid parameters (HTTP `400`, `code: "invalid_params"`)** or **budget ceiling exceeded (HTTP `409`, `code: "quote_changed"`)**: Rejected before channel dispatch or billing, with guaranteed response headers `X-WaveAPI-Billing-Status: not_started` and `X-WaveAPI-Cost: 0`.
+- **Smart duration (`duration: -1`)**: Models supporting adaptive length (such as `happywan`, `happywan-prime`, `seedance-2.5`, and `vidu-q4-preview`) reserve up to the mode's maximum duration at submission and settle purely on actual generated seconds upon completion, releasing any unused difference.
+
+## Polling Status & Retrieving Artifacts
 
 ```python
 import time
+import requests
 
-def wait_for_task(client, task_id, timeout=300):
+def wait_for_task(api_key: str, task_id: str, timeout: int = 600) -> dict:
+    url = f"https://api.qingbo.ai/v1/tasks/{task_id}"
+    headers = {"Authorization": f"Bearer {api_key}"}
     start = time.time()
+
     while time.time() - start < timeout:
-        result = client.get(f"/tasks/{task_id}")
-        status = result["status"]
+        resp = requests.get(url, headers=headers, timeout=30)
+        resp.raise_for_status()
+        data = resp.json()
+        status = data["status"]
 
         if status == "completed":
-            return result["result"]
-        elif status == "failed":
-            raise Exception(f"Task failed: {result['error']['message']}")
+            print(f"Completed! Settled cost: ${data['cost_usd']} ({data['billing_status']})")
+            return data["result"]
+        if status in ("failed", "cancelled"):
+            err = data.get("error") or {}
+            raise RuntimeError(f"Task ended ({status}): {err.get('message', data.get('fail_reason'))}")
 
-        time.sleep(2)  # Poll every 2 seconds
-    raise TimeoutError("Task timed out")
+        time.sleep(3)
+    raise TimeoutError(f"Timed out waiting for task {task_id}")
 ```
+
+In addition to `result.videos[].url`, `result.images[].url`, and `result.audios[].url`, you can inspect structured outputs via `GET /v1/tasks/{task_id}/artifacts`. See [Task Artifacts](/en/api-reference/task/artifacts).
 
 ## In-Request Waiting (Prefer: wait)
 
-If you'd rather not poll manually, submit with a `Prefer: wait=N` header (N ≤ 60 seconds):
+To avoid writing a polling loop for fast tasks, include the `Prefer: wait=N` request header (`N ≤ 60` seconds) when submitting:
 
-- Task completes within the window → the full terminal result is returned directly (including `result` and `cost`)
-- Window exceeded → the current state is returned; continue polling `GET /v1/tasks/{task_id}`
+- **Completes within the window** → Returns the terminal response directly (including `result`, `cost_usd`, and `billing_status: "settled"`)
+- **Exceeds the window** → Returns the current non-terminal snapshot; continue polling `GET /v1/tasks/{task_id}`
 
-## Billing & Refunds
+## Billing Status & Settlement Rules
 
-| Stage | Field | Meaning |
-|-------|-------|---------|
-| Submitted | `pre_consumed_cost` | Quota pre-deducted from your balance |
-| `completed` | `cost` | Final settled charge — use for reconciliation |
-| Ordinary `failed` / `cancelled` | `cost: 0` | Reservation is refunded in full |
-| Moderation rejection on applicable official image routes | `cost` may be non-zero | Verified input only; no undelivered output charge. Refund the remainder; `billing_status: pending` while evidence is unverified |
+| Stage | Key Fields / Headers | Description |
+|-------|----------------------|-------------|
+| Pre-billing rejection (`400` / `409`) | `X-WaveAPI-Billing-Status: not_started` | Parameter or budget check failed before execution; zero balance impact (`X-WaveAPI-Cost: 0`) |
+| `queued` / `processing` | `billing_status: "pending"`, `cost_usd` | Task accepted; estimated USD amount (or smart-duration ceiling) is reserved from your balance |
+| `completed` | `billing_status: "settled"`, `cost_usd` | Final settled USD charge (up to 6 decimal places) reconciled to actual duration or token usage |
+| Ordinary `failed` / `cancelled` | `billing_status: "settled"`, `cost_usd: 0` | Reserved funds are released back to your balance in full |
+| Moderation rejection on official image routes | `cost_usd` may be non-zero | When upstream incurs verified input processing cost, only verified input is settled; undelivered output is never billed and remaining reservation is released |
 
-Models without a configured price are rejected at submission (HTTP 500,
-`code: price_not_configured`) — a task is never accepted and then mis-billed.
+Models without an active price rule are rejected at submission (`code: "price_not_configured"`), preventing unpriced tasks from entering the queue.
 
 ## Webhook Callbacks
 
-Set `callback_url` when submitting a task and QWave API will push the result to your endpoint when the task finishes:
+Pass `callback_url` when submitting a task and WaveAPI will push the terminal task object to your server automatically:
 
 ```json
 {
   "model": "veo3.1-fast",
   "action": "generate",
-  "prompt": "...",
-  "callback_url": "https://your-server.com/webhook/task-done"
+  "prompt": "A cat walking on the beach at sunset",
+  "callback_url": "https://your-server.com/webhook/waveapi-task"
 }
 ```
 
-## Cancel a Task
+## Cancelling a Task
 
-Only `queued` tasks can be cancelled. Cancellation automatically refunds the quota:
+Tasks still in `queued` state can be cancelled, automatically releasing reserved funds:
 
 ```bash
 curl -X POST https://api.qingbo.ai/v1/tasks/{task_id}/cancel \
@@ -105,5 +136,5 @@ curl -X POST https://api.qingbo.ai/v1/tasks/{task_id}/cancel \
 ```
 
 <Note>
-Image and video URLs in task results have a limited lifetime — download and store them promptly.
+Media URLs returned in `result` have a limited lifetime — download and persist generated images, videos, and audio files to your own storage promptly after completion.
 </Note>

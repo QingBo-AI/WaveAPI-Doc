@@ -1,35 +1,35 @@
 ---
 title: "快速开始"
-description: "5 分钟快速上手 清波 API"
+description: "5 分钟快速上手 WaveAPI"
 ---
 
 ## 前置要求
 
-- 一个 清波 API 账户（[注册](https://wave.qingbo.ai/login)）
-- API 密钥
-- 基础的编程知识
+- 一个 WaveAPI 账户（[登录 / 注册](https://wave.qingbo.ai/login)）
+- 一把有效 API 密钥（`sk-...`）
+- 基础的 HTTP 或 SDK 编程环境
 
 ## 获取 API 密钥
 
 <Steps>
   <Step title="登录控制台">
-    访问 [Dashboard](https://wave.qingbo.ai/dashboard/keys) 并登录
+    访问 [密钥管理](https://wave.qingbo.ai/dashboard/keys)，通过清波账号、Google / GitHub、邮箱验证码或通行密钥登录
   </Step>
   <Step title="创建密钥">
-    在密钥管理页面点击"创建新密钥"
+    点击「创建新密钥」，按需配置过期时间、美元额度上限、模型白名单或 IP 白名单
   </Step>
   <Step title="保存密钥">
-    复制并安全保存你的 API 密钥，密钥只显示一次
+    复制并安全保存完整的 `sk-...` 密钥，明文仅在创建弹窗显示一次
   </Step>
 </Steps>
 
 <Warning>
-请勿在前端代码或公开仓库中暴露 API Key。
+请勿在前端代码、移动端安装包或公开仓库中暴露 API Key。
 </Warning>
 
 ## 发送第一个请求
 
-清波 API 完全兼容 OpenAI SDK，只需替换 `base_url` 即可使用。
+WaveAPI 完全兼容 OpenAI SDK，只需将 `base_url` 设为 `https://api.qingbo.ai/v1`。
 
 <CodeGroup>
 
@@ -89,7 +89,7 @@ curl https://api.qingbo.ai/v1/chat/completions \
 {
   "id": "chatcmpl-123",
   "object": "chat.completion",
-  "created": 1677652288,
+  "created": 1765152000,
   "model": "gpt-5.6-luna",
   "choices": [{
     "index": 0,
@@ -102,7 +102,8 @@ curl https://api.qingbo.ai/v1/chat/completions \
   "usage": {
     "prompt_tokens": 9,
     "completion_tokens": 12,
-    "total_tokens": 21
+    "total_tokens": 21,
+    "cost": 150
   }
 }
 ```
@@ -110,26 +111,26 @@ curl https://api.qingbo.ai/v1/chat/completions \
 ## 下一步
 
 <Tip>
-`gpt-5.6-luna` 只是示例。可用的文本模型、单价与各自已验证的能力见[文本模型总览](/cn/api-reference/text/overview)；参数在不同厂商之间有差异（GPT-5 及之后用 `max_completion_tokens`，Claude 用 `max_tokens`），照总览里对应厂商那一段写。
+`gpt-5.6-luna` 仅作示例。在架文本模型清单与能力说明见[文本模型总览](/cn/api-reference/text/overview)；不同厂商参数略有差异（GPT-5 及之后用 `max_completion_tokens`，Claude 用 `max_tokens`），请参照对应厂商说明。
 </Tip>
 
 <CardGroup cols={2}>
+  <Card title="门户控制台指南" href="/cn/guides/console">
+    账号登录、充值通道、密钥限额与日志对账
+  </Card>
   <Card title="文本模型总览" href="/cn/api-reference/text/overview">
-    模型目录、价格与计费口径
+    模型目录、长上下文阶梯与计费口径
+  </Card>
+  <Card title="实时报价与预算保护" href="/cn/api-reference/account/quote">
+    调用前试算美元费用与配置单次费用上限护栏
   </Card>
   <Card title="查询余额" href="/cn/api-reference/account/balance">
-    用自己的 Key 查可用余额与已用量
-  </Card>
-  <Card title="认证与密钥" href="/cn/docs/authentication">
-    了解认证方式和密钥管理
+    用 API Key 自助查询可用余额与累计已用量
   </Card>
   <Card title="同步与异步" href="/cn/docs/sync-async">
-    了解不同端点的调用方式
-  </Card>
-  <Card title="文本生成 API" href="/cn/api-reference/text/general-chat">
-    完整的聊天 API 参数和选项
+    了解文本同步流式与媒体异步任务两套模式
   </Card>
   <Card title="任务系统" href="/cn/docs/task-system">
-    图像和视频的异步生成流程
+    图像、视频与音乐模型的统一异步调用流程
   </Card>
 </CardGroup>

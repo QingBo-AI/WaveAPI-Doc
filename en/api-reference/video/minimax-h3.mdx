@@ -4,7 +4,7 @@ description: "MiniMax H3 omni-modal video generation: text, reference images, fi
 api: "POST https://api.qingbo.ai/v1/tasks"
 ---
 
-MiniMax H3 is MiniMax's omni-modal video model: one endpoint takes text, image, video and audio input. This page covers three models — `minimax-h3` renders 768P / 2K clips with their own soundtrack; `minimax-h3-max` is the high-quality edition at 480P / 768P / 1080P; `minimax-h3-regeneration` turns a completed `minimax-h3` 768P clip into native 2K. For plain text-to-video or first-frame video without multimodal references, the [Hailuo Series](/en/api-reference/video/hailuo) costs less.
+MiniMax H3 is MiniMax's omni-modal video family: one endpoint takes text, image, video and audio input. This page covers four models — `minimax-h3-lite` delivers cost-effective `480P` / `768P` clips; `minimax-h3` renders `768P` / `2K` clips with their own soundtrack; `minimax-h3-max` is the high-quality edition at `480P` / `768P` / `1080P`; `minimax-h3-regeneration` turns a completed `minimax-h3` `768P` clip into native `2K`. For plain text-to-video or first-frame video without multimodal references, see also the [Hailuo Series](/en/api-reference/video/hailuo).
 
 ## Quick start
 
@@ -95,11 +95,11 @@ A successful submission returns a `task_id`. Retrieve the result with [`GET /v1/
 ## Request parameters
 
 <ParamField body="model" type="string" required>
-  `minimax-h3`, `minimax-h3-max` or `minimax-h3-regeneration`.
+  `minimax-h3-lite`, `minimax-h3`, `minimax-h3-max` or `minimax-h3-regeneration`.
 </ParamField>
 
 <ParamField body="action" type="string" default="generate">
-  - `generate`: the only action of `minimax-h3` and `minimax-h3-max`
+  - `generate`: the only action of `minimax-h3-lite`, `minimax-h3` and `minimax-h3-max`
   - `regenerate`: the only action of `minimax-h3-regeneration`, requires `ref_task_id`
 </ParamField>
 
@@ -108,12 +108,13 @@ A successful submission returns a `task_id`. Retrieve the result with [`GET /v1/
 </ParamField>
 
 <ParamField body="duration" type="integer" required>
-  Clip length in seconds, an integer; required for `generate`. `4`–`15` on `minimax-h3`, `5`–`15` on `minimax-h3-max`.
+  Clip length in seconds, an integer; required for `generate`. `4`–`15` on `minimax-h3-lite` and `minimax-h3`, `5`–`15` on `minimax-h3-max`.
 </ParamField>
 
 <ParamField body="resolution" type="string">
   Output resolution:
 
+  - `minimax-h3-lite`: `480p` or `768p`, default `768p`
   - `minimax-h3`: `768p` or `2k`, default `2k`; regeneration with `minimax-h3-regeneration` requires a `768p` source task
   - `minimax-h3-max`: `480p`, `768p` or `1080p`, default `768p`
 </ParamField>
@@ -185,20 +186,19 @@ The shared `callback_url`, `callback_events`, `Prefer: wait`, `Idempotency-Key` 
 
 ## Pricing
 
-`minimax-h3` and `minimax-h3-max` are billed by **resolution tier times seconds**: each resolution tier has a per-second rate, multiplied by `duration`. Two more dimensions apply only when used:
+`minimax-h3-lite`, `minimax-h3` and `minimax-h3-max` are billed by **resolution tier times seconds**: each resolution tier has a per-second rate, multiplied by `duration`. Two more dimensions apply only when used:
 
 - **Reference video**: with `video_urls`, output seconds are charged at the reference rate of the same resolution, and the actual total length of the reference video is charged on top at the input-second rate. When the length cannot be read, 15 seconds is used.
-- **Reference images**: the first images in `image_urls` add nothing (5 on `minimax-h3`, 2 on `minimax-h3-max`); each further image adds a fixed amount. First frames, last frames and reference audio are not charged separately.
+- **Reference images**: the first images in `image_urls` add nothing (5 on `minimax-h3-lite` and `minimax-h3`, 2 on `minimax-h3-max`); each further image adds a fixed amount. First frames, last frames and reference audio are not charged separately.
 
 `minimax-h3-regeneration` follows the same rules at the `2k` rate, with the billed duration and reference material taken from the source task behind `ref_task_id`; reference video and reference images of the source task are charged again on regeneration.
 
 <Note>
-Per-model rates are in `price_config` on `GET /v1/models`, and in the console's Model Market.
-
-What a single call actually cost is the `cost` field on the task response — an integer quota at 500,000 quota = 1 USD.
+Live per-second rates are available in [Explore](https://wave.qingbo.ai/explore), [Pricing](https://wave.qingbo.ai/pricing), and `POST https://wave.qingbo.ai/api/qingbo/portal/quote`.
+Reconcile final charges against `cost_usd` (USD, up to 6 decimal places) once `billing_status` is `"settled"`.
 </Note>
 
-You are only billed for a video that is produced. Failed and cancelled tasks, and tasks that return no usable video, are refunded in full. The final charge is the `cost` field on the task response — an integer quota, not dollars.
+You are only billed for a video that is produced. Failed, cancelled, or empty-output tasks release all held funds in full (`cost_usd: 0`).
 
 ## Response
 
@@ -207,35 +207,35 @@ You are only billed for a video that is produced. Failed and cancelled tasks, an
   "task_id": "task-wave1788783825b950188816",
   "model": "minimax-h3",
   "action": "generate",
+  "platform": "hailuo",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1788783825,
-  "completed_at": 1788783934,
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.288,
+  "fail_reason": "",
   "result": {
+    "images": [],
     "videos": [
       {
-        "url": ["https://cdn.example.com/result.mp4"],
-        "expires_at": 1789089508
+        "url": "https://cdn.example.com/result.mp4"
       }
-    ]
+    ],
+    "audios": []
   },
-  "billing_status": "settled",
-  "cost": 144000,
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1788783825b950188816",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1788783825b950188816/cancel"
-  }
+  "created_at": 1788783825,
+  "finished_at": 1788783934
 }
 ```
 
-`result.videos` holds the finished clip; `expires_at` is when the link expires (Unix seconds), so copy the file to your own storage before then. `minimax-h3-max` and regeneration tasks return the same shape. See [Query Task Status](/en/api-reference/task/status) for every field.
+`result.videos[].url` holds the finished clip URL; copy the file to your own storage before expiration. All four models return the same response shape. See [Query Task Status](/en/api-reference/task/status) for every field.
 
 ## Available models
 
 | Model ID | Action | Resolutions | Duration (s) | Input |
 |---|---|---|---|---|
-| `minimax-h3` | `generate` | `768p` `2k` | 4–15 | Text, reference images, first / last frames, reference video, reference audio |
-| `minimax-h3-max` | `generate` | `480p` `768p` `1080p` | 5–15 | Text, reference images, first / last frames, reference video, reference audio |
+| `minimax-h3-lite` | `generate` | `480p` `768p` | 4–15 | Text, reference images (first 5 free), first / last frames, reference video, reference audio |
+| `minimax-h3` | `generate` | `768p` `2k` | 4–15 | Text, reference images (first 5 free), first / last frames, reference video, reference audio |
+| `minimax-h3-max` | `generate` | `480p` `768p` `1080p` | 5–15 | Text, reference images (first 2 free), first / last frames, reference video, reference audio |
 | `minimax-h3-regeneration` | `regenerate` | `2k` | From the source task | ID of a completed `minimax-h3` 768P task |
 
 ## Related

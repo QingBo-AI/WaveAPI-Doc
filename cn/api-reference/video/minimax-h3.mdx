@@ -4,7 +4,7 @@ description: "MiniMax H3 全模态视频生成：文本、参考图、首尾帧�
 api: "POST https://api.qingbo.ai/v1/tasks"
 ---
 
-MiniMax H3 是 MiniMax 的全模态视频模型：一个接口同时接受文本、图片、视频和音频输入。本页覆盖三个模型：`minimax-h3` 输出 768P / 2K 带音轨成片；`minimax-h3-max` 是高质量版，输出 480P / 768P / 1080P；`minimax-h3-regeneration` 把已完成的 `minimax-h3` 768P 任务再生成原生 2K。只要文生视频或首帧生视频、不需要多模态参考时，[Hailuo 系列](/cn/api-reference/video/hailuo)更省。
+MiniMax H3 是 MiniMax 的全模态视频模型：一个接口同时接受文本、图片、视频和音频输入。本页覆盖四个模型：`minimax-h3-lite` 面向高性价比 `480P` / `768P` 创作；`minimax-h3` 输出 `768P` / `2K` 带音轨成片；`minimax-h3-max` 是高质量版，输出 `480P` / `768P` / `1080P`；`minimax-h3-regeneration` 把已完成的 `minimax-h3` `768P` 任务再生成原生 `2K`。只要文生视频或首帧生视频、不需要多模态参考时，[Hailuo 系列](/cn/api-reference/video/hailuo)也是轻量之选。
 
 ## 快速开始
 
@@ -95,11 +95,11 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 ## 请求参数
 
 <ParamField body="model" type="string" required>
-  `minimax-h3`、`minimax-h3-max` 或 `minimax-h3-regeneration`。
+  `minimax-h3-lite`、`minimax-h3`、`minimax-h3-max` 或 `minimax-h3-regeneration`。
 </ParamField>
 
 <ParamField body="action" type="string" default="generate">
-  - `generate`：`minimax-h3` 与 `minimax-h3-max` 的唯一动作
+  - `generate`：`minimax-h3-lite`、`minimax-h3` 与 `minimax-h3-max` 的唯一动作
   - `regenerate`：`minimax-h3-regeneration` 的唯一动作，需要 `ref_task_id`
 </ParamField>
 
@@ -108,12 +108,13 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 </ParamField>
 
 <ParamField body="duration" type="integer" required>
-  视频时长（秒），整数，`generate` 必填。`minimax-h3` 取 `4`–`15`，`minimax-h3-max` 取 `5`–`15`。
+  视频时长（秒），整数，`generate` 必填。`minimax-h3-lite` 与 `minimax-h3` 取 `4`–`15`，`minimax-h3-max` 取 `5`–`15`。
 </ParamField>
 
 <ParamField body="resolution" type="string">
   输出分辨率：
 
+  - `minimax-h3-lite`：`480p` 或 `768p`，默认 `768p`
   - `minimax-h3`：`768p` 或 `2k`，默认 `2k`；用 `minimax-h3-regeneration` 再生成的前提是源任务为 `768p`
   - `minimax-h3-max`：`480p`、`768p` 或 `1080p`，默认 `768p`
 </ParamField>
@@ -185,20 +186,19 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 
 ## 计费
 
-`minimax-h3` 与 `minimax-h3-max` 按**分辨率档 × 秒数**计费：每个分辨率档一个每秒单价，乘以 `duration`。另外两个维度只在用到时才计：
+`minimax-h3-lite`、`minimax-h3` 与 `minimax-h3-max` 按**分辨率档 × 秒数**计费：每个分辨率档一个每秒单价，乘以 `duration`。另外两个维度只在用到时才计：
 
 - **参考视频**：带 `video_urls` 时，输出秒按同分辨率的参考档单价计，参考视频的实际总秒数再按输入秒单价计一笔；读不到参考视频时长时按 15 秒计。
-- **参考图片**：`image_urls` 前若干张不加价（`minimax-h3` 前 5 张，`minimax-h3-max` 前 2 张），之后每张按固定价加收。首帧、尾帧和参考音频不单独计费。
+- **参考图片**：`image_urls` 前若干张不加价（`minimax-h3-lite` 与 `minimax-h3` 前 5 张免费，`minimax-h3-max` 前 2 张免费），之后每张按固定价加收。首帧、尾帧和参考音频不单独计费。
 
 `minimax-h3-regeneration` 用同一套口径，单价按 `2k` 档，计费时长与参考素材取自 `ref_task_id` 指向的源任务，源任务里的参考视频与参考图片在再生成时再计一次。
 
 <Note>
-各模型的单价见 `GET /v1/models` 返回的 `price_config`，或控制台「模型市场」。
-
-看这一单实际花了多少：任务响应里的 `cost`（整数 quota，500,000 quota = 1 USD）。
+各模型实时单价见 [模型市场](https://wave.qingbo.ai/explore)、[模型价目表](https://wave.qingbo.ai/pricing) 或实时报价接口 `POST https://wave.qingbo.ai/api/qingbo/portal/quote`。
+单次任务实际扣费以终态响应（`billing_status: "settled"`）中的 `cost_usd`（USD，最多 6 位小数）为准。
 </Note>
 
-只有成功出片才计费。任务失败、取消，或没有返回可用视频时，全额退款。最终费用以任务响应里的 `cost` 为准，它是整数 quota 不是美元。
+只有成功出片才计费。任务失败、取消，或没有返回可用视频时，冻结余额全额退回（`cost_usd: 0`）。
 
 ## 响应
 
@@ -207,35 +207,35 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
   "task_id": "task-wave1788783825b950188816",
   "model": "minimax-h3",
   "action": "generate",
+  "platform": "hailuo",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1788783825,
-  "completed_at": 1788783934,
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.288,
+  "fail_reason": "",
   "result": {
+    "images": [],
     "videos": [
       {
-        "url": ["https://cdn.example.com/result.mp4"],
-        "expires_at": 1789089508
+        "url": "https://cdn.example.com/result.mp4"
       }
-    ]
+    ],
+    "audios": []
   },
-  "billing_status": "settled",
-  "cost": 144000,
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1788783825b950188816",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1788783825b950188816/cancel"
-  }
+  "created_at": 1788783825,
+  "finished_at": 1788783934
 }
 ```
 
-`result.videos` 返回成片，`expires_at` 是链接过期时间（Unix 秒），过期前把文件转存到自己的存储。`minimax-h3-max` 与再生成任务的响应形状相同。完整字段说明见[查询任务状态](/cn/api-reference/task/status)。
+`result.videos[].url` 返回成片地址，请在有效期内把文件转存到自己的存储。其余三个模型的响应形状相同。完整字段说明见[查询任务状态](/cn/api-reference/task/status)。
 
 ## 可用模型
 
 | 模型 ID | 动作 | 分辨率 | 时长（秒） | 输入 |
 |---|---|---|---|---|
-| `minimax-h3` | `generate` | `768p` `2k` | 4–15 | 文本、参考图、首尾帧、参考视频、参考音频 |
-| `minimax-h3-max` | `generate` | `480p` `768p` `1080p` | 5–15 | 文本、参考图、首尾帧、参考视频、参考音频 |
+| `minimax-h3-lite` | `generate` | `480p` `768p` | 4–15 | 文本、参考图（前 5 张免费）、首尾帧、参考视频、参考音频 |
+| `minimax-h3` | `generate` | `768p` `2k` | 4–15 | 文本、参考图（前 5 张免费）、首尾帧、参考视频、参考音频 |
+| `minimax-h3-max` | `generate` | `480p` `768p` `1080p` | 5–15 | 文本、参考图（前 2 张免费）、首尾帧、参考视频、参考音频 |
 | `minimax-h3-regeneration` | `regenerate` | `2k` | 取自源任务 | 已完成的 `minimax-h3` 768P 任务 ID |
 
 ## 相关文档

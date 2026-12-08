@@ -1,0 +1,79 @@
+---
+title: "Console Guide"
+description: "Sign-in methods, account balance, API key governance, top-up channels, and usage/task reconciliation"
+---
+
+The WaveAPI Portal Console ([wave.qingbo.ai](https://wave.qingbo.ai)) provides the model marketplace, interactive price estimator, API key management, multi-currency cashier, and request/task reconciliation tools.
+
+## Sign Up & Sign In
+
+Visit the [Login page](https://wave.qingbo.ai/login) to create or access your WaveAPI account. WaveAPI uses QingBo's unified OIDC single sign-on (`QINGBO_SSO_ONLY`) with five sign-in options:
+
+- **Continue with QingBo Account**: One-click OAuth2 PKCE sign-in if you already have an active QingBo or WaveChat session.
+- **Social Sign-In**: Sign in with Google or GitHub (plus Apple where enabled).
+- **Email Verification Code (OTP)**: Receive a one-time code by email; first-time verification automatically provisions your account.
+- **Password Sign-In**: Sign in with your QingBo account email and password.
+- **Passkey (WebAuthn)**: Passwordless sign-in via Touch ID, Face ID, Windows Hello, or hardware security keys.
+
+You can store and switch between multiple accounts locally in the browser. Profile details and security settings sync in real time with [QingBo Account Settings](https://qingbo.ai/account/settings).
+
+## Personal Balance & Billing Model
+
+Open [Console Overview](https://wave.qingbo.ai/dashboard) to monitor real-time balance and usage metrics:
+
+- **Pay-as-you-go**: Account credit is denominated in US dollars (USD) and **never expires, with no monthly reset or minimum spend**. An optional "API Subscriptions" section appears on the top-up page only when subscription plans are enabled or active on your account.
+- **Micro-USD ledger precision**: Internally, 1 USD equals **500,000 quota** (`1 quota = 0.000002 USD`). Ledger tables display 4 decimal places by default and automatically expand to **6 decimal places** for sub-0.01-cent charges (`0 < cost_usd < 0.0001`), so lightweight calls never round down to \$0.0000.
+- **Estimated runway**: The sidebar balance card estimates remaining days based on your trailing 7-day spend rate.
+- **Programmatic balance lookup**: Query your live balance and cumulative usage with any API key via [`GET /v1/dashboard/billing/balance`](/en/api-reference/account/balance).
+
+## API Key Management
+
+Manage your `sk-...` credentials on the [API Keys](https://wave.qingbo.ai/dashboard/keys) page:
+
+<Steps>
+  <Step title="Create a key with scoped permissions">
+    Click "Create new key" and configure optional guardrails:
+    - **Name & Expiration**: Never expire, or set an automatic expiration date.
+    - **Quota Limit (USD)**: Cap total spend for this key in USD, or leave unlimited (drawing from your account balance).
+    - **Model Allowlist**: Restrict the key to specific canonical model slugs.
+    - **IP Allowlist**: Enter one allowed source IP per line; requests from other IPs are rejected before billing.
+  </Step>
+  <Step title="Copy the plaintext key immediately">
+    **The full plaintext `sk-...` secret is shown only once in the creation modal.** Afterwards, both your key list and internal operations consoles display only a read-only masked form (`sk-abcd****wxyz`).
+  </Step>
+  <Step title="Toggle, update, or rotate keys">
+    Enable or disable a key with one click, edit expiration/model/IP rules (remaining quota is protected as read-only during edits), or delete retired keys.
+  </Step>
+</Steps>
+
+## Top-Up & Cashier
+
+Visit [Top Up](https://wave.qingbo.ai/dashboard/topup) to choose a preset tier (higher tiers may include bonus credit) or enter a custom USD amount. Supported payment methods:
+
+| Payment Method | Currency & FX Conversion | Settlement & Fee Notes |
+|---|---|---|
+| **QingBo Wallet** | Deducts USD directly from your QingBo main wallet | **Zero processing fee, instant credit**; if wallet funds are low, top up on QingBo Billing first |
+| **Stripe** | Settled in USD | Supports international cards (Visa, Mastercard, Amex), Apple Pay, Google Pay, and Link |
+| **WeChat Pay (Stripe)** | Paid in CNY via Stripe, credited in USD at live FX rate | Displays a live `~¥... CNY` estimate on the payment row |
+| **Alipay** | Paid in CNY, credited in USD at live FX rate | Displays a live `~¥... CNY` estimate and credits automatically upon payment callback |
+
+<Note>
+**Per-channel thresholds & transparent fee breakdown**: Each payment channel enforces its own minimum and maximum USD top-up limits. When a payment processor applies a channel fee, the checkout bar transparently separates **credited balance** from **processing fee** before you pay. QingBo Wallet top-ups carry zero processing fees.
+</Note>
+
+## Usage Logs & Async Task Queries
+
+- **Usage Logs ([Logs](https://wave.qingbo.ai/dashboard/logs))**:
+  - Filter all synchronous and asynchronous ledger entries by model slug, event type (consume, charge, refund, error), and time window.
+  - Copy the `request_id` or `task_id` with one click, or export filtered records as raw **JSONL** for internal accounting.
+- **Async Tasks ([Tasks](https://wave.qingbo.ai/dashboard/tasks))**:
+  - View every image, video, and music task submitted through `POST /v1/tasks` or the Portal Playground, resolved to its canonical model slug with a one-click `task_id` copy button.
+  - Active tasks poll automatically every 2.5 seconds. Click any row to open the detail drawer, toggle between **Detail** and raw **JSON**, preview generated images/videos/audio inline, and inspect `billing_status` (**Settling**, **Released** on zero-charge failures, or final settled **`cost_usd`**).
+
+## Related Documentation
+
+- [Quickstart](/en/guides/quickstart)
+- [Authentication & Keys](/en/docs/authentication)
+- [Real-Time Quote & Spend Guard](/en/api-reference/account/quote)
+- [Get Balance](/en/api-reference/account/balance)
+- [Task System](/en/docs/task-system)

@@ -1,5 +1,5 @@
 ---
-title: "GPT Image 2 Reverse"
+title: "GPT Image 2 Economy"
 description: "Text-to-image and reference editing at a fixed price per image by output resolution"
 api: "POST https://api.qingbo.ai/v1/tasks"
 ---
@@ -7,7 +7,7 @@ api: "POST https://api.qingbo.ai/v1/tasks"
 `gpt-image-2-rev` provides GPT Image 2 text-to-image generation and reference-image editing through an aggregator. Pricing is fixed by output resolution, making the per-image cost known before submission.
 
 <Warning>
-This is a reverse line, not the official OpenAI API. Use [`gpt-image-2`](/en/api-reference/image/gpt-image/gpt-image-2) for quality tiers, masks, transparent backgrounds, and output-format controls. QWave never switches between the two lines automatically.
+This is the Economy (`-rev`) route, separate from the official OpenAI API route. Use [`gpt-image-2`](/en/api-reference/image/gpt-image/gpt-image-2) for quality tiers, masks, transparent backgrounds, and output-format controls. WaveAPI never switches between the two routes automatically.
 </Warning>
 
 ## Quick start
@@ -82,7 +82,7 @@ A successful submission returns a `task_id`. Retrieve the result with [`GET /v1/
 
 See [Submit a task](/en/api-reference/task/submit) for `callback_url`, `callback_events`, `Prefer: wait`, `Idempotency-Key`, and the maximum-cost header.
 
-The reverse line does not support `quality`, `mask_url`, `background`, `output_format`, `output_compression`, `moderation` or `seed` — those belong to the official line. Any other parameter returns `400` and is not billed.
+The Economy route does not support `quality`, `mask_url`, `background`, `output_format`, `output_compression`, `moderation` or `seed` — those belong to the Official route. Any other parameter returns `400` and is not billed.
 
 ## Limits
 
@@ -96,7 +96,7 @@ The reverse line does not support `quality`, `mask_url`, `background`, `output_f
 
 Successful images are billed at a **fixed price per image**, with a different rate at `1k`, `2k` and `4k`.
 
-Rates are in `price_config` on `GET /v1/models` and in the console's Model Market. What a single call actually cost is the `cost` field on the task response — an integer quota at **500,000 quota = 1 USD**, not dollars.
+Live rates are available via [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/en/api-reference/account/quote) and in the console's Model Market. The actual USD charge for a call is the `cost_usd` field on the task response (6-decimal USD).
 
 `generate` and `edit` cost the same, reference images add no fee, and neither aspect ratio nor prompt length changes the price — **resolution is the only billing dimension, so the cost of a call is known before it is sent**. A `resolution` other than `1k`, `2k` or `4k` settles at the `1k` price.
 
@@ -110,26 +110,30 @@ Only a successfully generated image is billed. Failed and cancelled tasks, and t
   "model": "gpt-image-2-rev",
   "action": "edit",
   "status": "completed",
-  "progress": "100%",
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.009562,
   "result": {
     "images": [
       {
-        "url": ["https://cdn.example.com/result.png"]
+        "url": "https://cdn.example.com/result.png"
       }
-    ]
+    ],
+    "videos": [],
+    "audios": []
   },
-  "billing_status": "settled",
-  "cost": 4781
+  "created_at": 1775285160,
+  "finished_at": 1775285184
 }
 ```
 
 `result.images` carries the generated image. The full field reference is in [Task status](/en/api-reference/task/status).
 
-## Official vs reverse
+## Official vs Economy
 
 | | `gpt-image-2-rev` | [`gpt-image-2`](/en/api-reference/image/gpt-image/gpt-image-2) |
 |---|---|---|
-| Access | Aggregator reverse line | Official API line |
+| Access | Economy route (`-rev`) | Official API route |
 | Billing | Fixed by resolution | Actual token usage |
 | Generation / reference editing | Supported | Supported |
 | Quality tiers | Not supported | `low` / `medium` / `high` |
@@ -140,7 +144,6 @@ Only a successfully generated image is billed. Failed and cancelled tasks, and t
 ## Related
 
 - [GPT Image Series](/en/api-reference/image/gpt-image/overview)
-- [GPT Image 1 and 1.5 Official](/en/api-reference/image/gpt-image/gpt-image-1)
 - [GPT Image 2 Official](/en/api-reference/image/gpt-image/gpt-image-2)
 - [Submit Task](/en/api-reference/task/submit)
 - [Query Task Status](/en/api-reference/task/status)

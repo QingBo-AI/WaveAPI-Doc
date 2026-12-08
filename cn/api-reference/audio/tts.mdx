@@ -163,7 +163,7 @@ public class Main {
 
 **按输入文本的字符数计费，不收输出费用**：音频时长、`voice` 和 `response_format` 都不影响价格，字符数是唯一的计费维度，提交前即可确定单次费用。
 
-单价见 `GET /v1/models` 返回的 `price_config`，或控制台「模型市场」。计费单位是 quota，**500,000 quota = 1 USD**，不是美元。
+实时单价见 [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/cn/api-reference/account/quote)、目录接口 `GET https://wave.qingbo.ai/api/qingbo/portal/catalog` 的 `price_config`，或控制台「模型市场」（零售美元计价，底层 500,000 quota = 1 USD）。
 
 请求失败不计费。
 

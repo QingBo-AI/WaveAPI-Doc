@@ -1,55 +1,42 @@
 ---
 title: "GPT Image Series"
-description: "Compare GPT Image models: token billing on official lines and fixed per-image pricing on reverse lines"
+description: "Compare GPT Image models: token-based settlement on Official routes and fixed per-image pricing on Economy (-rev) routes"
 ---
 
-All GPT Image models are served on `POST /v1/tasks` — the request URL does not change between them. They share the same actions and request shape; the differences are the aspect-ratio and resolution values, the line-specific parameters, and billing. Picking a model only changes the `model` field.
-
-## GPT Image 2.6
-
-<CardGroup cols={2}>
-  <Card title="GPT Image 2.6 Flare" href="/en/api-reference/image/gpt-image/gpt-image-2.6">
-    `gpt-image-2.6-flare` · Token billing, 1K/2K/4K, annotation and mask editing
-  </Card>
-  <Card title="GPT Image 2.6 Flare Economy" href="/en/api-reference/image/gpt-image/gpt-image-2.6-rev">
-    `gpt-image-2.6-flare-rev` · Per-image pricing for 1K, 2K and 4K, text-to-GIF
-  </Card>
-  <Card title="GPT Image 2.6 Sunburst" href="/en/api-reference/image/gpt-image/gpt-image-2.6">
-    `gpt-image-2.6-sunburst` · Token billing, 1K/2K/4K, annotation and mask editing
-  </Card>
-  <Card title="GPT Image 2.6 Sunburst Economy" href="/en/api-reference/image/gpt-image/gpt-image-2.6-rev">
-    `gpt-image-2.6-sunburst-rev` · Per-image pricing for 1K, 2K and 4K, text-to-GIF
-  </Card>
-</CardGroup>
-
-The comparison below covers GPT Image 2.5 and earlier. Use the new pages above for 2.6 parameters, defaults and billing.
+All GPT Image models run on `POST /v1/tasks` — the endpoint URL never changes across tiers. Official and Economy (`-rev`) editions share the same task submission and polling contract, differing in aspect-ratio sets, route-specific controls (masked inpainting, transparent backgrounds, output formats), and billing models. Selecting a model only changes the `model` field.
 
 ## Available models
 
 <CardGroup cols={2}>
-  <Card title="GPT Image 1" href="/en/api-reference/image/gpt-image/gpt-image-1">
-    `gpt-image-1` · text-to-image, edits with up to 15 references, mask inpainting and transparency; billed on actual token usage
+  <Card title="GPT Image 2.6 Flare" href="/en/api-reference/image/gpt-image/gpt-image-2.6">
+    `gpt-image-2.6-flare` · Official route, settled on actual token usage, 1K / 2K / 4K, annotation and mask editing
   </Card>
-  <Card title="GPT Image 1.5" href="/en/api-reference/image/gpt-image/gpt-image-1">
-    `gpt-image-1.5` · the same actions and parameters as `gpt-image-1`, with text output as an extra billing dimension; billed on actual token usage
+  <Card title="GPT Image 2.6 Flare Economy" href="/en/api-reference/image/gpt-image/gpt-image-2.6-rev">
+    `gpt-image-2.6-flare-rev` · Economy route, fixed per-image pricing across 1K / 2K / 4K, text-to-GIF support
   </Card>
-  <Card title="GPT Image 2 Official" href="/en/api-reference/image/gpt-image/gpt-image-2">
-    `gpt-image-2` · 15 aspect ratios, `1k` / `2k` / `4k` resolutions, up to 16 references, mask inpainting and WebP output; billed on actual token usage
+  <Card title="GPT Image 2.6 Sunburst" href="/en/api-reference/image/gpt-image/gpt-image-2.6">
+    `gpt-image-2.6-sunburst` · Official route tuned for complex editing precision, token billing, 1K / 2K / 4K
+  </Card>
+  <Card title="GPT Image 2.6 Sunburst Economy" href="/en/api-reference/image/gpt-image/gpt-image-2.6-rev">
+    `gpt-image-2.6-sunburst-rev` · Economy route, fixed per-image pricing across 1K / 2K / 4K, text-to-GIF support
   </Card>
   <Card title="GPT Image 2.5 Flare" href="/en/api-reference/image/gpt-image/gpt-image-2.5">
-    `gpt-image-2.5-flare` · Flare line, five quality levels (including `xhigh` and `max`), 15 aspect ratios, up to 16 references, mask inpainting; faster output; billed on actual token usage
+    `gpt-image-2.5-flare` · Official route, five quality tiers (including `xhigh` and `max`), 15 aspect ratios, up to 16 references, mask inpainting; token billing
+  </Card>
+  <Card title="GPT Image 2.5 Flare Economy" href="/en/api-reference/image/gpt-image/gpt-image-2.5-rev">
+    `gpt-image-2.5-flare-rev` · Economy route, up to 16 reference images, `auto` plus 10 aspect ratios; fixed per-image pricing at `1k`, `2k`, or `4k`
   </Card>
   <Card title="GPT Image 2.5 Sunburst" href="/en/api-reference/image/gpt-image/gpt-image-2.5">
-    `gpt-image-2.5-sunburst` · Sunburst line, the same parameters and rates as Flare, trading speed for editing precision; billed on actual token usage
+    `gpt-image-2.5-sunburst` · Official route sharing Flare's parameters and rates, biased toward editing precision; token billing
   </Card>
-  <Card title="GPT Image 2 Reverse" href="/en/api-reference/image/gpt-image/gpt-image-2-rev">
-    `gpt-image-2-rev` · text-to-image and edits with up to 15 references; fixed per-image pricing at `1k`, `2k`, or `4k`
+  <Card title="GPT Image 2.5 Sunburst Economy" href="/en/api-reference/image/gpt-image/gpt-image-2.5-rev">
+    `gpt-image-2.5-sunburst-rev` · Economy route sharing Flare Economy's parameters and fixed `1k` / `2k` / `4k` per-image rates
   </Card>
-  <Card title="GPT Image 2.5 Flare Reverse" href="/en/api-reference/image/gpt-image/gpt-image-2.5-rev">
-    `gpt-image-2.5-flare-rev` · text-to-image and edits with up to 16 references, `auto` plus 10 aspect ratios; faster output; fixed per-image pricing at `1k`, `2k`, or `4k`
+  <Card title="GPT Image 2 Official" href="/en/api-reference/image/gpt-image/gpt-image-2">
+    `gpt-image-2` · Official route, 15 aspect ratios, `1k` / `2k` / `4k`, up to 16 references, mask inpainting and WebP output; token billing
   </Card>
-  <Card title="GPT Image 2.5 Sunburst Reverse" href="/en/api-reference/image/gpt-image/gpt-image-2.5-rev">
-    `gpt-image-2.5-sunburst-rev` · the same parameters and rates as Flare Reverse, trading speed for editing precision; fixed per-image pricing at `1k`, `2k`, or `4k`
+  <Card title="GPT Image 2 Economy" href="/en/api-reference/image/gpt-image/gpt-image-2-rev">
+    `gpt-image-2-rev` · Economy route, text-to-image and up to 15-reference editing; fixed per-image pricing at `1k`, `2k`, or `4k`
   </Card>
 </CardGroup>
 
@@ -57,30 +44,26 @@ The comparison below covers GPT Image 2.5 and earlier. Use the new pages above f
 
 | Need | Recommended model | Why |
 |---|---|---|
-| The highest quality, or the `xhigh` / `max` levels | `gpt-image-2.5-flare` `gpt-image-2.5-sunburst` | Only the official 2.5 line has five quality levels, and levels sharing a name are not interchangeable with the previous generation |
-| Production assets where editing precision comes first | `gpt-image-2.5-sunburst` | Same parameters and rates as Flare, with the trade-off toward precision |
-| `2k` / `4k` output, or an aspect ratio beyond `1:1` `2:3` `3:2` | The six models other than `gpt-image-1` and `gpt-image-1.5` | `gpt-image-1` and `gpt-image-1.5` do not accept `resolution` and offer three aspect ratios only |
-| A fixed per-image price before submission | `gpt-image-2-rev` `gpt-image-2.5-flare-rev` `gpt-image-2.5-sunburst-rev` | Billing is fixed by output resolution, independent of aspect ratio and prompt length |
-| Letting the model pick the aspect ratio (`auto`) | `gpt-image-2.5-flare-rev` `gpt-image-2.5-sunburst-rev` | Only these two accept `aspect_ratio: "auto"` |
-| Mask inpainting | All five official lines | Every official line accepts `mask_url`; the reverse lines have no such parameter |
-| Transparent backgrounds or output-format control | All five official lines | Every official line exposes these line-specific parameters |
-| WebP output | `gpt-image-2` `gpt-image-2.5-flare` `gpt-image-2.5-sunburst` | `gpt-image-1` and `gpt-image-1.5` output `png` and `jpeg` only; the reverse lines have no output-format option |
-| Multi-image reference editing | All eight | `gpt-image-1`, `gpt-image-1.5` and `gpt-image-2-rev` accept up to 15 images; the other five accept up to 16 |
+| Flagship fidelity, visual annotation, and mask editing | `gpt-image-2.6-flare` · `gpt-image-2.6-sunburst` | 2.6 Official combines top editing precision with mask inpainting and transparent output |
+| Deterministic per-image cost before submission, high-volume batches, or GIF output | `gpt-image-2.6-flare-rev` · `gpt-image-2.6-sunburst-rev` | Fixed per-image pricing by `1k` / `2k` / `4k` independent of aspect ratio or prompt length |
+| Fine-grained 5-level quality control (`xhigh` / `max`) | `gpt-image-2.5-flare` · `gpt-image-2.5-sunburst` | 2.5 Official exposes five `quality` tiers |
+| Masked inpainting (`mask_url`), transparent backgrounds, or WebP output | Any of the five Official models | Official routes expose `mask_url`, `background`, and `output_format`; Economy routes omit these controls |
+| Model-selected aspect ratio (`aspect_ratio: "auto"`) | 2.5 / 2.6 Economy (`-rev`) | Supports `auto` aspect ratio at fixed per-image pricing |
 
 <Note>
-The models never switch automatically: the `model` field selects the model, and its own page is authoritative for the parameters it accepts.
+Official routes and `-rev` Economy routes are strictly isolated: the `model` field selects the route explicitly, and WaveAPI never cross-routes silently between them.
 </Note>
 
-## What all eight share
+## What all ten share
 
-These are identical on all eight models:
+These properties are identical across all ten active models:
 
 | Item | Value |
 |---|---|
-| Endpoint | `POST /v1/tasks` (async task, see [Task system](/en/docs/task-system)) |
+| Endpoint | `POST /v1/tasks` (unified async tasks; see [Task System](/en/docs/task-system)) |
 | Actions | `generate` text-to-image · `edit` reference-image editing (requires `image_urls`) |
-| Default aspect ratio | `1:1`; the available set differs per model, see each model page |
-| Output count | One image per request |
+| Resolutions | `1k` · `2k` · `4k` |
+| Output count | `1` image per task |
 | Not supported | `seed` |
 
 ## Unified request
@@ -90,23 +73,24 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
   -H "Authorization: Bearer $WAVE_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-image-2",
+    "model": "gpt-image-2.6-flare",
     "action": "generate",
     "prompt": "A blue ceramic cup on a white table in soft natural light",
     "aspect_ratio": "1:1",
-    "n": 1
+    "resolution": "2k"
   }'
 ```
 
-Swap `model` for any model ID on this page and the request still runs. A successful submission returns a `task_id`. Retrieve the result with [`GET /v1/tasks/{task_id}`](/en/api-reference/task/status), wait inline with [`Prefer: wait`](/en/api-reference/task/submit#in-request-waiting-prefer-wait), or configure a webhook.
+Swap `model` for any active model ID on this page and the request runs unchanged. Submission returns a `task_id`; query [`GET /v1/tasks/{task_id}`](/en/api-reference/task/status) for terminal output URLs and settled `cost_usd`.
 
 ## Related
 
-- [GPT Image 1 and 1.5 Official](/en/api-reference/image/gpt-image/gpt-image-1)
-- [GPT Image 2 Official](/en/api-reference/image/gpt-image/gpt-image-2)
+- [GPT Image 2.6](/en/api-reference/image/gpt-image/gpt-image-2.6)
+- [GPT Image 2.6 Economy](/en/api-reference/image/gpt-image/gpt-image-2.6-rev)
 - [GPT Image 2.5 Official](/en/api-reference/image/gpt-image/gpt-image-2.5)
-- [GPT Image 2 Reverse](/en/api-reference/image/gpt-image/gpt-image-2-rev)
-- [GPT Image 2.5 Reverse](/en/api-reference/image/gpt-image/gpt-image-2.5-rev)
+- [GPT Image 2.5 Economy](/en/api-reference/image/gpt-image/gpt-image-2.5-rev)
+- [GPT Image 2 Official](/en/api-reference/image/gpt-image/gpt-image-2)
+- [GPT Image 2 Economy](/en/api-reference/image/gpt-image/gpt-image-2-rev)
 - [Submit Task](/en/api-reference/task/submit)
 - [Query Task Status](/en/api-reference/task/status)
 - [Task System](/en/docs/task-system)

@@ -5,7 +5,7 @@ api: "POST https://api.qingbo.ai/v1/tasks"
 ---
 
 <Warning>
-**上游停用预告**：Google 将于 **2026-09-30** 关闭 `gemini-omni-flash-preview` 预览端点，清波 API 同日下架该模型；把 `model` 改为 `gemini-omni-1.1-flash` 即可迁移，说明见 [运营公告](/cn/changelog/notices)。
+**上游停用预告**：Google 预告关闭 `gemini-omni-flash-preview` 预览端点，把 `model` 改为 `gemini-omni-1.1-flash` 或 [`gemini-omni-1.2-flash`](/cn/api-reference/video/omni/gemini-omni-1-2) 即可平滑迁移，说明见 [运营公告](/cn/changelog/notices)。
 </Warning>
 
 本页覆盖 Omni 系列里由模型决定时长的两个模型：`gemini-omni-1.1-flash` 与 `gemini-omni-flash-preview`。两者共用同一套请求形状和同一种计费方式（按分辨率档 × 秒数），差别在分辨率档位、参考素材上限和可用的图片入参——换模型只改 `model`。需要成片时长精确落在 4 / 6 / 8 / 10 秒时，用 [Omni-Flash-Ext](/cn/api-reference/video/omni/omni-flash-ext)。
@@ -184,10 +184,10 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 
 时长由模型决定，提交时无法预知，因此按该模型的时长上限（10 秒）冻结一笔额度，任务完成后按实际生成结果结算，差额退回。
 
-只有成功生成视频才计费。任务失败、取消，或没有返回可用视频时，全额退款。最终费用以任务响应里的 `cost` 为准——整数 quota，**500,000 quota = 1 USD**，不是美元。
+只有成功生成视频才计费。任务失败、取消，或没有返回可用视频时，全额退款。最终美元扣费以任务响应里的 `cost_usd`（6 位小数 USD）为准。
 
 <Note>
-各模型的单价见 `GET /v1/models` 返回的 `price_config`，或控制台「模型市场」。
+各模型的实时单价见 [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/cn/api-reference/account/quote) 或控制台「模型市场」。
 
 本节只说明计费维度与口径，不列具体金额。
 </Note>
@@ -200,27 +200,24 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
   "model": "gemini-omni-1.1-flash",
   "action": "generate",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1788783072,
-  "completed_at": 1788783101,
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.304162,
   "result": {
+    "images": [],
     "videos": [
       {
-        "expires_at": 1789089508,
-        "url": ["https://cdn.example.com/result.mp4"]
+        "url": "https://cdn.example.com/result.mp4"
       }
-    ]
+    ],
+    "audios": []
   },
-  "billing_status": "settled",
-  "cost": 152081,
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/{task_id}",
-    "cancel": "https://api.qingbo.ai/v1/tasks/{task_id}/cancel"
-  }
+  "created_at": 1788783072,
+  "finished_at": 1788783101
 }
 ```
 
-`result.videos` 返回生成的视频，`url` 是数组，`expires_at` 是链接过期时间（秒级时间戳）。完整字段说明见[查询任务状态](/cn/api-reference/task/status)。
+`result.videos[].url` 返回生成的视频地址字符串，完成后请及时下载转存。完整字段说明见[查询任务状态](/cn/api-reference/task/status)。
 
 ## 可用模型
 

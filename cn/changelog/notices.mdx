@@ -2,6 +2,39 @@
 title: "运营公告"
 ---
 
+<Update label="2026-12-08" description="新模型上线">
+**新模型上线：HappyWan 与 Prime 支持 45 秒全模态视频**
+
+北京时间 2026 年 12 月 8 日起，WaveAPI 正式上线阿里云全模态视频生成模型 **`happywan`**（HappyWan Standard）与 **`happywan-prime`**（HappyWan Prime 优速版）。两款模型均可通过统一异步任务接口 `/v1/tasks` 调用，支持单次最长 45 秒视频生成（含 `duration: -1` 智能时长）与最多 70 个全模态参考素材（50 张图 + 10 段视频 + 10 段音频），覆盖文生视频、首尾帧图生视频、多模态参考生视频、视频精准编辑与视频延长五种工作流。
+
+参数说明与计费口径详见 [HappyWan 系列](/cn/api-reference/video/happywan) 与 [价格调整](/cn/changelog/pricing)。
+</Update>
+
+<Update label="2026-12-06" description="模型升级与费率调整">
+**Seedream 5.5 4K、Vidu Q4 五模式升级及部分模型费率调整**
+
+北京时间 2026 年 12 月 6 日起，WaveAPI 同步上线 **Seedream 5.5 4K 输出**（最高约 829 万像素）与 **Vidu Q4 Preview 五种视频生成模式**（文生、首帧图生、首尾帧、参考生视频、视频参考编辑），并根据上游成本变动同步更新 FLUX 全系（9 款）与 Grok 官方系列（11 款）单价。现有 API Key 与接口地址无需修改；Claude 全系继续维持官方标价 **8.2 折**，Grok `-rev` 经济版价格保持不变。
+
+详见 [Seedream 5.5](/cn/api-reference/image/seedream-5-5)、[Vidu Q4 Preview](/cn/api-reference/video/vidu/vidu-q4-preview) 与 [价格调整](/cn/changelog/pricing)。
+</Update>
+
+<Update label="2026-12-05" description="价格下调">
+**部分模型价格下调：Claude / GPT / Seedance 调至官网 8.2 折**
+
+北京时间 2026 年 12 月 5 日起，WaveAPI 对 **39 款文本与多模态模型**的调用单价进行下调：Claude 全系、GPT-5.4 / GPT-6.x 系列与 Seedance 2.0 / 2.5 调整至官方标价 **8.2 折**；Nano Banana 官方图像与 Kling 3.0 动作控制调整至官方标价 **8.5 折**；Veo 3.1 经济版（`-rev`）同步下调 **6.7%**。
+
+代表模型费率明细见 [价格调整](/cn/changelog/pricing)。
+</Update>
+
+<Update label="2026-12-04" description="v3.0 架构发布">
+**WaveAPI v3 架构与精细计费引擎上线**
+
+WaveAPI v3 现已上线，统一多模态接口与实时精细计费体系全面开放：
+
+- **统一身份与收银台**：支持清波快捷登录、Google / GitHub、邮箱验证码与通行密钥（Passkey）登录，支持清波钱包即时划转、Stripe、微信支付（Stripe）与支付宝充值，6 位微美元账本实时管理（详见 [门户控制台指南](/cn/guides/console)）。
+- **统一异步任务与前置保护**：`/v1/tasks` 统一返回整数进度（`0–100`）、6 位小数 `cost_usd` 与 `billing_status`，支持参数前置校验（`X-WaveAPI-Billing-Status: not_started` 零扣费拒绝）、`X-WaveAPI-Max-Cost-USD` 预算上限保护与 [实时报价接口](/cn/api-reference/account/quote)。
+</Update>
+
 <Update label="2026-11-13" description="参考图 GIF">
 参考图 GIF 已在 Flare、Sunburst 官方版开放，经济版不支持此能力。蒙版、标注、压缩与透明背景不可用于 GIF，SVG 本次仍未开放。
 

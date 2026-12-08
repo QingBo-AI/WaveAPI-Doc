@@ -127,7 +127,7 @@ public class Main {
 <ResponseExample>
 ```json 200
 {
-  "text": "Welcome to the QWave speech-to-text API."
+  "text": "Welcome to the WaveAPI speech-to-text API."
 }
 ```
 </ResponseExample>
@@ -150,7 +150,7 @@ Anything beyond the fields above returns `400` and is not billed.
 
 **Billed by audio length in minutes.** The three models have different rates; transcript length, spoken language and file format make no difference to the price.
 
-Rates are in `price_config` on `GET /v1/models` and in the console's Model Market. The billing unit is quota, at **500,000 quota = 1 USD**, not dollars.
+Live retail USD rates are available via [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/en/api-reference/account/quote), `price_config` on `GET https://wave.qingbo.ai/api/qingbo/portal/catalog`, and the console's Model Market (backed by micro-USD ledger precision at 500,000 quota = 1 USD).
 
 A failed request is not billed.
 

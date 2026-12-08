@@ -12,6 +12,7 @@ Text generation endpoints support Server-Sent Events (SSE) streaming. Set `strea
 - `/v1/chat/completions` — OpenAI compatible
 - `/v1/messages` — Claude Messages
 - `/v1/responses` — OpenAI Responses API
+- `/v1beta/models/{model}:streamGenerateContent` — Gemini native streaming
 
 ## Example
 
@@ -29,7 +30,7 @@ client = OpenAI(
 
 stream = client.chat.completions.create(
     model="YOUR_MODEL",
-    messages=[{"role": "user", "content": "写一首短诗"}],
+    messages=[{"role": "user", "content": "Write a short poem"}],
     stream=True
 )
 
@@ -54,7 +55,7 @@ const client = new OpenAI({
 
 const stream = await client.chat.completions.create({
   model: 'YOUR_MODEL',
-  messages: [{ role: 'user', content: '写一首短诗' }],
+  messages: [{ role: 'user', content: 'Write a short poem' }],
   stream: true
 });
 
@@ -74,9 +75,9 @@ for await (const chunk of stream) {
 Each Chat Completions chunk is a `data: {json}` SSE event:
 
 ```
-data: {"id":"chatcmpl-xxx","choices":[{"delta":{"content":"你"},"index":0}]}
+data: {"id":"chatcmpl-xxx","choices":[{"delta":{"content":"Hello"},"index":0}]}
 
-data: {"id":"chatcmpl-xxx","choices":[{"delta":{"content":"好"},"index":0}]}
+data: {"id":"chatcmpl-xxx","choices":[{"delta":{"content":" world"},"index":0}]}
 
 data: [DONE]
 ```
@@ -93,7 +94,7 @@ data: {"id":"chatcmpl-xxx","choices":[],"usage":{"prompt_tokens":12,"completion_
 data: [DONE]
 ```
 
-- `usage.cost` is the call's billed quota (an integer), not US dollars (USD); `150` means 150 quota
+- `usage.cost` is the call's billed quota (an integer), not US dollars (USD); `150` means `150 quota` (`500,000 quota = 1 USD`)
 - It is sent by default; explicitly passing `stream_options: {"include_usage": false}` disables it
 - With the OpenAI SDK, the final chunk's `chunk.usage` contains this data
-- If the connection drops or no usage frame arrives, do not treat the missing `cost` as zero; check the console usage records
+- If the connection drops or no usage frame arrives, do not treat the missing `cost` as zero; reconcile the settled charge in the [Portal Console](/en/guides/console) usage logs

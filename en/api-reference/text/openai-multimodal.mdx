@@ -1,10 +1,10 @@
 ---
 title: "Responses API"
-description: "The OpenAI Responses protocol endpoint, available for every text model except deepseek-v3.1-terminus"
+description: "The OpenAI Responses protocol endpoint, available across active text models and exclusive Pro / Codex models"
 api: "POST https://api.qingbo.ai/v1/responses"
 ---
 
-The OpenAI Responses protocol endpoint. Every text model except `deepseek-v3.1-terminus` can be called here. `gpt-5-pro`, `gpt-5.2-pro`, `gpt-5.4-pro`, `gpt-5.3-codex` and `o3-pro` accept only this endpoint, not Chat Completions.
+The OpenAI Responses protocol endpoint. All active text models declaring `openai_responses` in `supported_endpoints` can be called here (every active text model except `gemini-4-carbon` and `gemini-4-hydrogen`, which support Chat Completions only). `gpt-5-pro`, `gpt-5.2-pro`, `gpt-5.4-pro`, `gpt-5.3-codex` and `o3-pro` accept only this endpoint, not Chat Completions.
 
 <RequestExample>
 ```bash cURL
@@ -277,7 +277,7 @@ public class Main {
 <ParamField body="model" type="string" required>
   Model ID.
 
-  Every text model except `deepseek-v3.1-terminus` can be called on this endpoint. **Five models accept only this endpoint**:
+  Every active text model except `gemini-4-carbon` and `gemini-4-hydrogen` can be called on this endpoint. **Five models accept only this endpoint**:
 
   * `gpt-5-pro`
   * `gpt-5.2-pro`
@@ -286,7 +286,7 @@ public class Main {
   * `o3-pro`
 
   <Note>
-  These five return `400` on `/v1/chat/completions`; `deepseek-v3.1-terminus` returns `400` here. How each model is billed is in the [Text Models Overview](/en/api-reference/text/overview).
+  These five return `400` on `/v1/chat/completions`; `gemini-4-carbon` and `gemini-4-hydrogen` return `400` here. How each model is billed is in the [Text Models Overview](/en/api-reference/text/overview).
   </Note>
 </ParamField>
 

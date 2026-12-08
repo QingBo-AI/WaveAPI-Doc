@@ -1,67 +1,65 @@
 ---
 title: "Sync vs. Async"
-description: "Understand QWave API's synchronous endpoints and asynchronous task system"
+description: "Understand WaveAPI's synchronous inference endpoints and unified asynchronous task system"
 ---
 
 ## Overview
 
-QWave API endpoints fall into two categories:
+WaveAPI endpoints fall into two execution models:
 
 <CardGroup cols={2}>
   <Card title="Synchronous Endpoints" icon="bolt">
-    The request blocks until the result is ready. Best for fast operations like text generation and speech synthesis.
+    The HTTP connection returns the result directly (or streams tokens via SSE). Best for text chat, embeddings, speech transcription, and lightweight synchronous image generation.
   </Card>
   <Card title="Asynchronous Tasks" icon="clock-rotate-left">
-    The request returns a task_id immediately. Retrieve results via polling or webhook. Best for long-running jobs like image and video generation.
+    After fail-closed parameter validation, the request returns a `task_id` immediately. Retrieve outputs via polling, artifact endpoints, or webhooks. Best for video generation, multi-reference image workflows, and async audio models.
   </Card>
 </CardGroup>
 
 ## Synchronous Endpoints
 
-These endpoints return results directly once processing completes:
+These endpoints return results directly within the same HTTP request:
 
 | Endpoint | Purpose |
 |----------|---------|
-| `/v1/chat/completions` | Text generation (OpenAI compatible) |
-| `/v1/messages` | Text generation (Claude native) |
-| `/v1beta/models/{model}:generateContent` | Text generation (Gemini native) |
+| `/v1/chat/completions` | Text and multimodal chat (OpenAI Chat Completions compatible) |
+| `/v1/responses` | Text and tool reasoning (OpenAI Responses API compatible) |
+| `/v1/messages` | Text and multimodal chat (Anthropic Claude Messages native) |
+| `/v1beta/models/{model}:generateContent` | Text and multimodal generation (Google Gemini native) |
+| `/v1/embeddings` | Text vector embeddings |
 | `/v1/audio/speech` | TTS text-to-speech |
 | `/v1/audio/transcriptions` | STT speech recognition |
-| `/v1/images/generations` | Synchronous image generation |
-| `/v1/embeddings` | Text embeddings |
-| `/v1/responses` | OpenAI Responses API |
+| `/v1/images/generations` | OpenAI-compatible synchronous image generation |
 
 ## Asynchronous Task Endpoints
 
-Image and video generation use a unified asynchronous task system:
+Video generation, advanced image generation/editing, and asynchronous audio models all run through `/v1/tasks`:
 
 | Endpoint | Purpose |
 |----------|---------|
-| `POST /v1/tasks` | Submit an asynchronous task and receive a task_id |
-| `GET /v1/tasks/{task_id}` | Query task status and results |
-| `POST /v1/tasks/{task_id}/cancel` | Cancel a queued task |
+| `POST /v1/tasks` | Submit an async media task (with pre-billing validation and budget protection) and receive a `task_id` |
+| `GET /v1/tasks/{task_id}` | Query task status, integer progress (`0–100`), settled USD cost (`cost_usd`), and result URLs |
+| `GET /v1/tasks/{task_id}/artifacts` | List generated media artifact metadata and content URLs |
+| `GET /v1/tasks/{task_id}/artifacts/{artifact_key}/content` | Stream or redirect to the raw content of a specific artifact |
+| `POST /v1/tasks/{task_id}/cancel` | Cancel a task while it is still in `queued` state |
 
 <Note>
-The task family is async-only. For "submit and wait" semantics, use
-`POST /v1/tasks` with a `Prefer: wait=N` header (N ≤ 60 seconds): if the task
-finishes within the window the full result is returned directly; otherwise the
-current state is returned and you continue polling.
-See [Submit Task](/en/api-reference/task/submit#in-request-waiting-prefer-wait).
+The task family uses asynchronous semantics by default. For "submit and wait" behavior, send `POST /v1/tasks` with a `Prefer: wait=N` header (`N ≤ 60` seconds): if the task finishes within the window, the terminal result is returned immediately; otherwise the current state is returned so you can continue polling. See [Submit Task](/en/api-reference/task/submit#in-request-waiting-prefer-wait).
 </Note>
 
 ### Async Task Webhook
 
-If you would rather not poll, pass `callback_url` when submitting the task. When the task reaches a terminal state (`completed` / `failed` / `cancelled`) we POST to that URL once, with the same body `GET /v1/tasks/{task_id}` would return.
+To avoid frequent polling, pass `callback_url` when submitting a task. Once the task reaches a terminal state (`completed` / `failed` / `cancelled`), the gateway sends a single `POST` request to that URL with the exact JSON payload returned by `GET /v1/tasks/{task_id}`.
 
-Use `callback_events` to subscribe to only some terminal states; omit it and all three are delivered.
+Use `callback_events` to subscribe to a subset of terminal states; omit it to receive all three.
 
 <Note>
-Delivery is **best-effort** — a network hiccup or a moment of downtime on your side can drop it. For anything critical, treat the callback as the fast path and keep a low-frequency poll as the safety net.
+Webhook delivery is **best-effort** — transient network issues or receiver downtime can drop a callback. For critical production pipelines, treat webhooks as the fast path and keep a low-frequency poll as a fallback safety net.
 </Note>
 
 ## Choosing the Right Pattern
 
-- **Text chat** → Use synchronous endpoints with SSE streaming
-- **Image generation** → `/v1/images/generations` for simple cases, `/v1/tasks` for advanced workflows
-- **Video generation** → Use `/v1/tasks` (operations are long-running)
-- **Need callback notifications** → Use `/v1/tasks` with `callback_url`
+- **Text chat & reasoning** → Use synchronous endpoints with SSE streaming (`stream: true`) for low time-to-first-token
+- **Image generation & editing** → Use `/v1/images/generations` for drop-in OpenAI SDK compatibility, or `/v1/tasks` for multi-image references, 4K/8K output, and budget caps
+- **Video generation & editing** → Always use `/v1/tasks` (supports up to 45s long video, `duration: -1` smart duration, and omni-modal references)
+- **Pre-flight cost estimation** → Call [Real-Time Quote](/en/api-reference/account/quote) before execution and attach `X-WaveAPI-Max-Cost-USD` to cap per-request spend

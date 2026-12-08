@@ -1,13 +1,13 @@
 ---
-title: "GPT Image 2.5 Reverse"
+title: "GPT Image 2.5 Economy"
 description: "Text-to-image and reference editing on GPT Image 2.5 Flare and Sunburst, at a fixed price per image by output resolution"
 api: "POST https://api.qingbo.ai/v1/tasks"
 ---
 
-GPT Image 2.5 Reverse provides GPT Image 2.5 text-to-image generation and reference-image editing through an aggregator, covering two models: `gpt-image-2.5-flare-rev` (Flare, faster output) and `gpt-image-2.5-sunburst-rev` (Sunburst, favouring editing precision). Their request parameters, value ranges and rates are identical, and pricing is fixed by output resolution, which suits everyday imagery, visual drafts and product assets on a fixed per-image budget. Switching between them means changing the `model` field alone.
+GPT Image 2.5 Economy provides GPT Image 2.5 text-to-image generation and reference-image editing across two models: `gpt-image-2.5-flare-rev` (Flare, faster output) and `gpt-image-2.5-sunburst-rev` (Sunburst, favouring editing precision). Their request parameters, value ranges and rates are identical, and pricing is fixed by output resolution, which suits everyday imagery, visual drafts and product assets on a fixed per-image budget. Switching between them means changing the `model` field alone.
 
 <Warning>
-This is a reverse line, not the official OpenAI API. Use [GPT Image 2.5 Official](/en/api-reference/image/gpt-image/gpt-image-2.5) for quality levels, masks, transparent backgrounds, and output-format controls. QWave never switches between the two lines automatically.
+This is the Economy (`-rev`) route, separate from the official OpenAI API route. Use [GPT Image 2.5 Official](/en/api-reference/image/gpt-image/gpt-image-2.5) for quality levels, masks, transparent backgrounds, and output-format controls. WaveAPI never switches between the two routes automatically.
 </Warning>
 
 ## Quick start
@@ -82,7 +82,7 @@ A successful submission returns a `task_id`. Retrieve the result with [`GET /v1/
 
 See [Submit a task](/en/api-reference/task/submit) for `callback_url`, `callback_events`, `Prefer: wait`, `Idempotency-Key`, and the maximum-cost header.
 
-The reverse line does not support `quality`, `mask_url`, `background`, `output_format`, `output_compression` or `moderation`, which are available on the official line only; `seed` is not supported either. Any other parameter returns `400` and is not billed.
+The Economy route does not support `quality`, `mask_url`, `background`, `output_format`, `output_compression` or `moderation`, which are available on the Official route only; `seed` is not supported either. Any other parameter returns `400` and is not billed.
 
 ## Limits
 
@@ -96,7 +96,7 @@ The reverse line does not support `quality`, `mask_url`, `background`, `output_f
 
 Successful images are billed at a **fixed price per image**, with a different rate at `1k`, `2k` and `4k`; both models carry the same rates.
 
-Rates are in `price_config` on `GET /v1/models` and in the console's Model Market. What a single call actually cost is the `cost` field on the task response — an integer quota at **500,000 quota = 1 USD**, not dollars.
+Live rates are available via [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/en/api-reference/account/quote) and in the console's Model Market. The actual USD charge for a call is the `cost_usd` field on the task response (6-decimal USD).
 
 `generate` and `edit` cost the same, reference images add no fee, and neither aspect ratio nor prompt length changes the price — **resolution is the only billing dimension, so the cost of a call is known before it is sent**. When `resolution` is omitted, the image is generated at the default `1k` and billed at the `1k` rate.
 
@@ -110,21 +110,24 @@ Only a successfully generated image is billed. Failed and cancelled tasks, and t
   "model": "gpt-image-2.5-flare-rev",
   "action": "generate",
   "status": "completed",
-  "progress": "100%",
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.009562,
   "result": {
     "images": [
       {
-        "url": ["https://cdn.example.com/result.png"],
-        "expires_at": 1789568757
+        "url": "https://cdn.example.com/result.png"
       }
-    ]
+    ],
+    "videos": [],
+    "audios": []
   },
-  "billing_status": "settled",
-  "cost": 4781
+  "created_at": 1775285160,
+  "finished_at": 1775285184
 }
 ```
 
-`result.images` carries the generated image, and `expires_at` is when that link is deleted (artifacts are kept for 7 days). The full field reference is in [Task status](/en/api-reference/task/status).
+`result.images[].url` carries the generated image URL string; download and archive the file promptly after completion. The full field reference is in [Task status](/en/api-reference/task/status).
 
 ## Available models
 
@@ -135,12 +138,12 @@ Only a successfully generated image is billed. Failed and cancelled tasks, and t
 
 Both models share the same parameters, value ranges and rates; only the generated result differs. Every section of this page applies to both.
 
-## Official vs reverse
+## Official vs Economy
 
-| | Reverse | [Official](/en/api-reference/image/gpt-image/gpt-image-2.5) |
+| | Economy | [Official](/en/api-reference/image/gpt-image/gpt-image-2.5) |
 |---|---|---|
 | Model IDs | `gpt-image-2.5-flare-rev` `gpt-image-2.5-sunburst-rev` | `gpt-image-2.5-flare` `gpt-image-2.5-sunburst` |
-| Access | Aggregator reverse line | Official API line |
+| Access | Economy route (`-rev`) | Official API route |
 | Billing | Fixed by resolution | Actual token usage |
 | Generation / reference editing | Supported, up to 16 references | Supported, up to 16 references |
 | Aspect ratios | `auto` plus 10 | 15, including `2:1` `1:2` `3:1` `1:3` `9:21`, no `auto` |
@@ -153,7 +156,7 @@ Both models share the same parameters, value ranges and rates; only the generate
 
 - [GPT Image Series](/en/api-reference/image/gpt-image/overview)
 - [GPT Image 2.5 Official](/en/api-reference/image/gpt-image/gpt-image-2.5)
-- [GPT Image 2 Reverse](/en/api-reference/image/gpt-image/gpt-image-2-rev)
+- [GPT Image 2 Economy](/en/api-reference/image/gpt-image/gpt-image-2-rev)
 - [Submit Task](/en/api-reference/task/submit)
 - [Query Task Status](/en/api-reference/task/status)
 - [Task System](/en/docs/task-system)

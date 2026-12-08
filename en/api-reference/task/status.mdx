@@ -1,123 +1,157 @@
 ---
 title: "Query Task Status"
-description: "GET /v1/tasks/{task_id} — Query the status, progress, and final result of an asynchronous task"
+description: "GET /v1/tasks/{task_id} — Query status, integer progress, settled USD cost, and media results of an async task"
 api: "GET https://api.qingbo.ai/v1/tasks/{task_id}"
 ---
 
-The core query endpoint for asynchronous tasks. After submitting a task (`POST /v1/tasks`) and receiving a `task_id`, poll this endpoint until `status: completed` to retrieve the final result.
+The primary polling endpoint for asynchronous media tasks. After submitting a job via `POST /v1/tasks` and receiving a `task_id`, query this endpoint until `status` reaches a terminal state (`completed` / `failed` / `cancelled`).
+
+## Path Parameters
+
+<ParamField path="task_id" type="string" required>
+  Unique `task_id` returned when the task was submitted.
+</ParamField>
 
 ## Example Request
 
 <CodeGroup>
 
-```bash Query Task
-curl https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499 \
+```bash cURL
+curl https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238 \
   -H "Authorization: Bearer $WAVE_API_KEY"
+```
+
+```python Python
+import requests
+
+resp = requests.get(
+    "https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238",
+    headers={"Authorization": "Bearer YOUR_API_KEY"},
+    timeout=30,
+)
+resp.raise_for_status()
+print(resp.json())
 ```
 
 </CodeGroup>
 
-## Example Responses (By Stage)
+## Example Responses by Stage
 
 <CodeGroup>
 
 ```json queued
 {
-  "task_id": "task-wave1775285160b950328499",
-  "status": "queued",
+  "task_id": "task-wave1789004688b950049238",
+  "model": "happywan",
   "action": "generate",
-  "model": "wan2.7",
-  "progress": "",
-  "created_at": 1720000000,
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499/cancel"
-  }
+  "platform": "alibaba",
+  "status": "queued",
+  "progress": 0,
+  "billing_status": "pending",
+  "cost_usd": 0.857,
+  "fail_reason": "",
+  "result": {
+    "images": [],
+    "videos": [],
+    "audios": []
+  },
+  "created_at": 1765152000,
+  "finished_at": 0
 }
 ```
 
 ```json processing
 {
-  "task_id": "task-wave1775285160b950328499",
-  "status": "processing",
+  "task_id": "task-wave1789004688b950049238",
+  "model": "happywan",
   "action": "generate",
-  "model": "wan2.7",
-  "progress": "45%",
-  "created_at": 1720000000,
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499/cancel"
-  }
+  "platform": "alibaba",
+  "status": "processing",
+  "progress": 45,
+  "billing_status": "pending",
+  "cost_usd": 0.857,
+  "fail_reason": "",
+  "result": {
+    "images": [],
+    "videos": [],
+    "audios": []
+  },
+  "created_at": 1765152000,
+  "finished_at": 0
 }
 ```
 
 ```json completed (video)
 {
-  "task_id": "task-wave1775285160b950328499",
-  "status": "completed",
+  "task_id": "task-wave1789004688b950049238",
+  "model": "happywan",
   "action": "generate",
-  "model": "wan2.7",
-  "progress": "100%",
-  "created_at": 1720000000,
-  "completed_at": 1720000030,
-  "cost": 75000,
+  "platform": "alibaba",
+  "status": "completed",
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.857,
+  "fail_reason": "",
   "result": {
+    "images": [],
     "videos": [
       {
-        "expires_at": 1720259200,
-        "url": ["https://cdn.qingbo.dev/output/xxx.mp4"]
+        "url": "https://cdn.example.com/output/task-wave1789004688b950049238.mp4"
       }
-    ]
+    ],
+    "audios": []
   },
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499/cancel"
-  }
+  "created_at": 1765152000,
+  "finished_at": 1765152048
 }
 ```
 
 ```json completed (image)
 {
-  "task_id": "task-wave1775285160b950328499",
-  "status": "completed",
+  "task_id": "task-wave1789004688b950049239",
+  "model": "seedream-5.5",
   "action": "generate",
-  "model": "seedream-5.0-lite",
-  "progress": "100%",
-  "created_at": 1720000000,
-  "completed_at": 1720000030,
-  "cost": 5500,
+  "platform": "volcengine",
+  "status": "completed",
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.036,
+  "fail_reason": "",
   "result": {
     "images": [
       {
-        "expires_at": 1720259200,
-        "url": ["https://cdn.qingbo.dev/output/xxx.png"]
+        "url": "https://cdn.example.com/output/task-wave1789004688b950049239.png"
       }
-    ]
+    ],
+    "videos": [],
+    "audios": []
   },
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499/cancel"
-  }
+  "created_at": 1765152100,
+  "finished_at": 1765152112
 }
 ```
 
 ```json failed
 {
-  "task_id": "task-wave1775285160b950328499",
-  "status": "failed",
+  "task_id": "task-wave1789004688b950049240",
+  "model": "happywan",
   "action": "generate",
-  "model": "wan2.7",
-  "progress": "100%",
-  "created_at": 1720000000,
-  "completed_at": 1720000005,
-  "cost": 0,
-  "error": {
-    "message": "[upstream_bad_request] Upstream returned: invalid prompt",
-    "code": "upstream_bad_request"
+  "platform": "alibaba",
+  "status": "failed",
+  "progress": 0,
+  "billing_status": "settled",
+  "cost_usd": 0,
+  "fail_reason": "content_policy_violation: input violated safety policy",
+  "result": {
+    "images": [],
+    "videos": [],
+    "audios": []
   },
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499/cancel"
+  "created_at": 1765152200,
+  "finished_at": 1765152206,
+  "error": {
+    "code": "task_failed",
+    "message": "content_policy_violation: input violated safety policy"
   }
 }
 ```
@@ -127,85 +161,90 @@ curl https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499 \
 ## Response Fields
 
 <ResponseField name="task_id" type="string">
-  Unique task ID (returned at submission)
-</ResponseField>
-
-<ResponseField name="status" type="string">
-  Task status:
-  - `queued` — Submitted, waiting to be processed
-  - `processing` — In progress; the `progress` field indicates progress (percentage string)
-  - `completed` — Done; `result` contains the generated output
-  - `failed` — Failed; `error` contains the error details
-  - `cancelled` — Cancelled (only `queued` tasks can be cancelled)
-</ResponseField>
-
-<ResponseField name="action" type="string">
-  Action type, identical to the value submitted (generate / edit / image2video, etc.)
+  Unique task identifier (matches the ID returned at submission).
 </ResponseField>
 
 <ResponseField name="model" type="string">
-  Model ID used (group_name)
+  Canonical model slug executed (for example `"happywan"` or `"seedream-5.5"`).
 </ResponseField>
 
-<ResponseField name="progress" type="string">
-  Progress as a **percentage string** (for example `"30%"`, `"100%"`). It may be an empty string right after queuing; terminal states (completed / failed) report `"100%"`.
-  Note that the submit response carries `progress` as the integer `0`, while the status response carries a string — do not parse it as a number.
+<ResponseField name="action" type="string">
+  Task operation (such as `"generate"`, `"reference"`, `"edit"`, `"extend"`).
 </ResponseField>
 
-<ResponseField name="created_at" type="integer">
-  Creation time (Unix timestamp in **seconds**)
+<ResponseField name="platform" type="string">
+  Underlying runtime adaptor identifier executing the task.
 </ResponseField>
 
-<ResponseField name="completed_at" type="integer">
-  Completion time (Unix timestamp in **seconds**). **Only present in completed / failed / cancelled states**
+<ResponseField name="status" type="string">
+  Lifecycle state:
+  - `queued` — Accepted and waiting for execution
+  - `processing` — Generation in progress; `progress` reports an integer percentage
+  - `completed` — Generation succeeded; media URLs are populated in `result`
+  - `failed` — Generation failed; inspect `error` and `fail_reason`
+  - `cancelled` — Cancelled prior to execution
 </ResponseField>
 
-<ResponseField name="cost" type="integer">
-  Actual quota charged for the task. **Only present in terminal states
-  (completed / failed / cancelled).** Success = settled amount; failed/cancelled
-  with full refund = `0`. An applicable official image route may retain verified input fees after moderation rejection, so a failed task can have a non-zero cost. While `billing_status` is pending this is not final; reconcile only after settled.
+<ResponseField name="progress" type="integer">
+  Integer progress percentage from `0` to `100` (always `100` when `completed`). Both submit and status endpoints consistently return an integer.
 </ResponseField>
 
-<ResponseField name="error" type="object">
-  Error details. **Only present in the failed state**:
-  - `message` — Error description
-  - `code` — structured error code. Common values: `upstream_unavailable` (retryable), `upstream_bad_request` (rejected by upstream), `upstream_rate_limited`, `task_failed` (other failures)
+<ResponseField name="billing_status" type="string">
+  Billing state: `"pending"` while non-terminal (funds held) and `"settled"` once terminal. Always reconcile accounting against `cost_usd` when `billing_status` is `"settled"`.
+</ResponseField>
+
+<ResponseField name="cost_usd" type="number">
+  Charge in US dollars (up to 6 decimal places):
+  - `queued` / `processing`: Estimated USD hold (smart-duration `duration: -1` jobs hold the mode's maximum duration)
+  - `completed`: Final settled USD amount calculated from actual output duration, resolution, or token usage
+  - Ordinary `failed` / `cancelled`: Hold is released in full and settled at `0` (on applicable official image routes where upstream incurs verified input processing cost before moderation rejection, only verified input is settled and the remainder is released)
 </ResponseField>
 
 <ResponseField name="result" type="object">
-  Generation result. **Only present in the completed state**. Depending on the task's media type, the key is `images` / `videos` / `audios` (an array). Each item contains:
-  - `url` — `string[]` array (always an array, even with a single element)
-  - `expires_at` — Unix timestamp in seconds; when the artifact is deleted. Counted as 7 days from the moment the **task finished**, so it is the same value however many times you query; after it passes, object storage deletes the file
+  Normalized media container always containing three arrays:
+  - `images` — Array of image entries `{"url": "https://..."}` (`url` is a string)
+  - `videos` — Array of video entries `{"url": "https://..."}` (`url` is a string)
+  - `audios` — Array of audio entries `{"url": "https://..."}` (`url` is a string)
 </ResponseField>
 
-<ResponseField name="urls" type="object">
-  Convenience action links so clients don't have to assemble URLs:
-  - `get` — Current query endpoint
-  - `cancel` — Cancel-task endpoint
+<ResponseField name="error" type="object">
+  Present only in `failed` or `cancelled` terminal states:
+  - `code` — Structured error code (such as `"task_failed"`)
+  - `message` — Human-readable failure reason
 </ResponseField>
 
-## Polling Recommendations
+<ResponseField name="fail_reason" type="string">
+  Raw failure message string; empty string `""` while in progress or completed.
+</ResponseField>
 
-- **Polling interval**: every 2–5 seconds
-- **Maximum wait time**: 5-minute timeout recommended (videos may take longer)
-- **Display `progress`** to show real-time progress to users
-- **Prefer Webhooks**: set `callback_url` at submission to receive a push on completion and skip polling
+<ResponseField name="created_at" type="integer">
+  Creation timestamp in Unix seconds.
+</ResponseField>
 
-See [Task System](/en/docs/task-system) for the full workflow.
+<ResponseField name="finished_at" type="integer">
+  Completion or failure timestamp in Unix seconds (`0` while non-terminal).
+</ResponseField>
+
+## Polling & Persistence Guidelines
+
+- **Polling interval**: Poll every 2–3 seconds for image tasks and every 3–5 seconds for video tasks.
+- **Timeout budget**: Allow 2–3 minutes for standard image jobs and 10–15 minutes for 45-second or omni-modal reference videos — or configure `callback_url` for push delivery.
+- **Structured artifact streaming**: Aside from fetching `result.*[].url` directly, you can enumerate and stream outputs via [Task Artifacts](/en/api-reference/task/artifacts).
 
 <Warning>
-**Download and persist results to your own storage promptly.** Artifacts are kept in our object storage for 7 days only, counted from the moment the task finished (that is `expires_at`); after that a storage lifecycle rule deletes them and they cannot be fetched again. Do not use result links as long-term storage.
+**Download and persist generated media to your own storage promptly.** Result URLs are temporary delivery links with a finite TTL and should never be used as permanent static asset URLs in production applications.
 </Warning>
 
 ## Error Codes
 
-| Status | Error | Description |
+| HTTP Status | Error Type | Description |
 |---|---|---|
-| 404 | `task_not_found` | task_id does not exist or doesn't belong to the current user |
-| 401 | Authentication failed | Invalid API key |
+| `401` | Authentication failed | API key missing, invalid, or disabled |
+| `404` | `invalid_request_error` | `task_id` does not exist or does not belong to the authenticated account |
 
 ## Related Documentation
 
 - [Submit Task](/en/api-reference/task/submit) — `POST /v1/tasks`
+- [Task Artifacts](/en/api-reference/task/artifacts) — `GET /v1/tasks/{task_id}/artifacts`
 - [Cancel Task](/en/api-reference/task/cancel) — `POST /v1/tasks/{task_id}/cancel`
 - [Task System](/en/docs/task-system)

@@ -207,12 +207,12 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 `generate_audio` 是第二个计费维度：开启后按同一分辨率的**带声档**结算，带声档高于静音档。参考图、首尾帧、负向提示词与画面比例都不单独计费。
 
 <Note>
-各模型的单价见 `GET /v1/models` 返回的 `price_config`，或控制台「模型市场」。
+各模型的实时单价见 [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/cn/api-reference/account/quote) 或控制台「模型市场」。
 
-看这一单实际花了多少：任务响应里的 `cost`（整数 quota，500,000 quota = 1 USD）。
+单次调用的实际美元扣费：见任务响应里的 `cost_usd`（6 位小数 USD）。
 </Note>
 
-只有成功出片才计费。任务失败、取消，或上游返回成功但没有可交付视频时，全额退款。最终费用以任务响应里的 `cost` 为准，`cost` 是整数 quota 不是美元（500,000 quota = 1 USD）。
+只有成功出片才计费。任务失败、取消，或上游返回成功但没有可交付视频时，全额退款。最终美元扣费以任务响应里的 `cost_usd`（6 位小数 USD）为准。
 
 ## 响应
 
@@ -222,27 +222,24 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
   "model": "pixverse-v6",
   "action": "generate",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1775285160,
-  "completed_at": 1775285260,
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.045,
   "result": {
+    "images": [],
     "videos": [
       {
-        "expires_at": 1775371560,
-        "url": ["https://cdn.example.com/result.mp4"]
+        "url": "https://cdn.example.com/result.mp4"
       }
-    ]
+    ],
+    "audios": []
   },
-  "billing_status": "settled",
-  "cost": 22500,
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499/cancel"
-  }
+  "created_at": 1775285160,
+  "finished_at": 1775285260
 }
 ```
 
-`result.videos` 返回生成的视频，`url` 是数组，`expires_at` 是链接过期时间（Unix 秒），过期前请自行转存。完整字段说明见[查询任务状态](/cn/api-reference/task/status)。
+`result.videos[].url` 返回生成的视频地址字符串，完成后请及时下载转存。完整字段说明见[查询任务状态](/cn/api-reference/task/status)。
 
 ## 可用模型
 

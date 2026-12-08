@@ -1,13 +1,17 @@
 ---
 title: "GPT Image 1 and 1.5 Official"
-description: "Text-to-image, reference editing and masked inpainting, billed from token usage"
+description: "Retired archive: migrate to GPT Image 2.6 or GPT Image 2"
 api: "POST https://api.qingbo.ai/v1/tasks"
 ---
 
-`gpt-image-1` and `gpt-image-1.5` are two generations of image model on the official OpenAI API line, covering text-to-image, editing with up to 15 reference images, and masked inpainting. Their actions, parameters, value sets and limits are identical — switching between them only changes the `model` field. Every operation uses the unified `POST /v1/tasks` endpoint.
+<Warning>
+`gpt-image-1` and `gpt-image-1.5` have been retired and are kept here for historical archive reference only. For new integrations, use [GPT Image 2.6](/en/api-reference/image/gpt-image/gpt-image-2.6) or [GPT Image 2 Official](/en/api-reference/image/gpt-image/gpt-image-2) (or Economy `-rev` editions in [GPT Image Series](/en/api-reference/image/gpt-image/overview)).
+</Warning>
+
+`gpt-image-1` and `gpt-image-1.5` are two earlier generations of image model on the official OpenAI API route, covering text-to-image, editing with up to 15 reference images, and masked inpainting. Their actions, parameters, value sets and limits are identical — switching between them only changes the `model` field. Every operation uses the unified `POST /v1/tasks` endpoint.
 
 <Note>
-Neither model accepts `resolution`, and the aspect ratios are limited to `1:1`, `2:3` and `3:2`. Use [GPT Image 2 Official](/en/api-reference/image/gpt-image/gpt-image-2) for resolution tiers, more aspect ratios, or WebP output, and [GPT Image 2 Reverse](/en/api-reference/image/gpt-image/gpt-image-2-rev) for fixed per-image pricing. The model ID selects the model; QWave never switches automatically.
+Neither model supports `resolution`, and the aspect ratios are limited to `1:1`, `2:3` and `3:2`. Use [GPT Image 2 Official](/en/api-reference/image/gpt-image/gpt-image-2) for resolution tiers, more aspect ratios, or WebP output, and [GPT Image 2 Economy](/en/api-reference/image/gpt-image/gpt-image-2-rev) for fixed per-image pricing. The model ID selects the model; WaveAPI never switches automatically.
 </Note>
 
 ## Quick start
@@ -173,7 +177,7 @@ Ordinary failures, cancellation, or an upstream success with no deliverable imag
 }
 ```
 
-Generated images are returned in `result.images`. Ordinary failures and cancellation release the hold in full; a charged content-review rejection settles verified input only and refunds the remainder. If an upstream success response contains no deliverable image, QWave marks the task as failed and refunds it.
+Generated images are returned in `result.images`. Ordinary failures and cancellation release the hold in full; a charged content-review rejection settles verified input only and refunds the remainder. If an upstream success response contains no deliverable image, WaveAPI marks the task as failed and refunds it.
 
 ## Available models
 
@@ -188,11 +192,11 @@ Both models share the same actions, parameters, value sets and limits, so every 
 
 - [GPT Image Series](/en/api-reference/image/gpt-image/overview)
 - [GPT Image 2 Official](/en/api-reference/image/gpt-image/gpt-image-2)
-- [GPT Image 2 Reverse](/en/api-reference/image/gpt-image/gpt-image-2-rev)
+- [GPT Image 2 Economy](/en/api-reference/image/gpt-image/gpt-image-2-rev)
 - [Submit Task](/en/api-reference/task/submit)
 - [Query Task Status](/en/api-reference/task/status)
 - [Task System](/en/docs/task-system)
 
 <Warning>
-**Official-channel moderation input fees**: New tasks rejected by upstream content safety review may incur input processing charges. When a charge is confirmed, only verified input tokens are priced at this model's input tariff; undelivered output is not billed, and the remaining reservation is refunded. An explicitly free upstream receipt receives a full refund. Missing cost or input usage keeps `billing_status` as `pending` until verified, within the reservation and caller's cost ceiling. Ordinary failures, cancellation, and economy / ext routes retain their applicable refund rules. Existing tasks are not repriced.
+**Official-route moderation input fees**: New tasks rejected by upstream content safety review may incur input processing charges. When a charge is confirmed, only verified input tokens are priced at this model's input tariff; undelivered output is not billed, and the remaining reservation is refunded. An explicitly free upstream receipt receives a full refund. Missing cost or input usage keeps `billing_status` as `pending` until verified, within the reservation and caller's cost ceiling. Ordinary failures, cancellation, and economy / ext routes retain their applicable refund rules. Existing tasks are not repriced.
 </Warning>

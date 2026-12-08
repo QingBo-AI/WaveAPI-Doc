@@ -5,7 +5,7 @@ api: "POST https://api.qingbo.ai/v1/tasks"
 ---
 
 <Warning>
-**Upstream shutdown notice**: Google turns the `gemini-omni-flash-preview` endpoint off on **2026-09-30** and QWave API delists the model the same day. Migrate by changing `model` to `gemini-omni-1.1-flash`; details in [Service Notices](/en/changelog/notices).
+**Upstream shutdown notice**: Google turns the `gemini-omni-flash-preview` endpoint off on **2026-09-30** and WaveAPI delists the model the same day. Migrate by changing `model` to `gemini-omni-1.1-flash`; details in [Service Notices](/en/changelog/notices).
 </Warning>
 
 This page covers the two Omni models whose length is decided by the model: `gemini-omni-1.1-flash` and `gemini-omni-flash-preview`. They share one request shape and one billing model (resolution tier × seconds); they differ in resolution tiers, reference-material limits, and which image parameters they accept — switching between them means changing `model` and nothing else. When the clip has to land on exactly 4, 6, 8 or 10 seconds, use [Omni-Flash-Ext](/en/api-reference/video/omni/omni-flash-ext).
@@ -184,10 +184,10 @@ Billing runs on **resolution tier × output seconds**: each resolution tier has 
 
 Because the length is the model's choice and is unknown at submission, the hold is placed at the model's maximum length (10 seconds); the task then settles on the actual generated result and the difference is released.
 
-You are only billed for a successfully generated video. Failed and cancelled tasks, and tasks that return no usable video, are refunded in full. What a call actually cost is the `cost` field on the task response — an integer quota at **500,000 quota = 1 USD**, not dollars.
+You are only billed for a successfully generated video. Failed and cancelled tasks, and tasks that return no usable video, are refunded in full. The actual USD charge for a call is the `cost_usd` field on the task response (6-decimal USD).
 
 <Note>
-Per-model rates are in `price_config` on `GET /v1/models` and in the console's Model Market.
+Per-model live rates are available via [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/en/api-reference/account/quote) and in the console's Model Market.
 
 This section describes the billing dimensions only; it carries no amounts.
 </Note>
@@ -200,27 +200,24 @@ This section describes the billing dimensions only; it carries no amounts.
   "model": "gemini-omni-1.1-flash",
   "action": "generate",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1788783072,
-  "completed_at": 1788783101,
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.304162,
   "result": {
+    "images": [],
     "videos": [
       {
-        "expires_at": 1789089508,
-        "url": ["https://cdn.example.com/result.mp4"]
+        "url": "https://cdn.example.com/result.mp4"
       }
-    ]
+    ],
+    "audios": []
   },
-  "billing_status": "settled",
-  "cost": 152081,
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/{task_id}",
-    "cancel": "https://api.qingbo.ai/v1/tasks/{task_id}/cancel"
-  }
+  "created_at": 1788783072,
+  "finished_at": 1788783101
 }
 ```
 
-The generated video is returned in `result.videos`, where `url` is an array and `expires_at` is the link's expiry as a Unix timestamp in seconds. See [Query Task Status](/en/api-reference/task/status) for every field.
+The generated video URL is returned in `result.videos[].url`; download and archive the file promptly after completion. See [Query Task Status](/en/api-reference/task/status) for every field.
 
 ## Available models
 

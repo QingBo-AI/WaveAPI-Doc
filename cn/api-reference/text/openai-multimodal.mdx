@@ -1,10 +1,10 @@
 ---
 title: "Responses 接口"
-description: "OpenAI Responses 协议入口，除 deepseek-v3.1-terminus 外的全部文本模型可用"
+description: "OpenAI Responses 协议入口，覆盖绝大多数在售文本模型及 Pro / Codex 专属模型"
 api: "POST https://api.qingbo.ai/v1/responses"
 ---
 
-OpenAI Responses 协议入口，除 `deepseek-v3.1-terminus` 外的全部文本模型都可调用。`gpt-5-pro`、`gpt-5.2-pro`、`gpt-5.4-pro`、`gpt-5.3-codex` 与 `o3-pro` 五个模型只接受本接口，不接受 Chat Completions。
+OpenAI Responses 协议入口，目录 `supported_endpoints` 含 `openai_responses` 的文本模型均可调用（除 `gemini-4-carbon` 与 `gemini-4-hydrogen` 仅开放 Chat Completions 外，其余在售文本模型均已支持）。`gpt-5-pro`、`gpt-5.2-pro`、`gpt-5.4-pro`、`gpt-5.3-codex` 与 `o3-pro` 五个模型只接受本接口，不接受 Chat Completions。
 
 <RequestExample>
 ```bash cURL
@@ -277,7 +277,7 @@ public class Main {
 <ParamField body="model" type="string" required>
   模型 ID
 
-  除 `deepseek-v3.1-terminus` 外的全部文本模型都可调用本接口。**只接受本接口的五个模型**：
+  除 `gemini-4-carbon` 与 `gemini-4-hydrogen` 外的在售文本模型均可调用本接口。**只接受本接口的五个模型**：
 
   * `gpt-5-pro`
   * `gpt-5.2-pro`
@@ -286,7 +286,7 @@ public class Main {
   * `o3-pro`
 
   <Note>
-  这五个模型发到 `/v1/chat/completions` 会返回 `400`；`deepseek-v3.1-terminus` 发到本接口同样返回 `400`。各模型的计费方式见[文本模型总览](/cn/api-reference/text/overview)。
+  这五个模型发到 `/v1/chat/completions` 会返回 `400`；`gemini-4-carbon` 与 `gemini-4-hydrogen` 发到本接口同样返回 `400`。各模型的计费方式见[文本模型总览](/cn/api-reference/text/overview)。
   </Note>
 </ParamField>
 

@@ -2,6 +2,59 @@
 title: "Pricing Updates"
 ---
 
+<Update label="2026-12-08" description="HappyWan & Prime launch pricing">
+**Alibaba Omni-Modal Video `happywan` & `happywan-prime` Launch Rates (USD / second)**
+
+| Model ID | Tier | 480P | 720P | 1080P (Default) | Input Video Rate (Reference / Edit) |
+|---|---|---|---|---|---|
+| `happywan` | Standard | \$0.0429 / s | \$0.0857 / s | \$0.1714 / s | Same as output rate |
+| `happywan-prime` | Prime (Faster) | \$0.0643 / s | \$0.1286 / s | \$0.2571 / s | 60% of output rate (\$0.0386 / \$0.0771 / \$0.1543) |
+
+Native synchronized audio is included by default (silent output is priced identically), reference images (up to 50) and reference audio clips (up to 10) are free, and smart duration (`duration: -1`) settles on actual generated seconds. See [HappyWan Series](/en/api-reference/video/happywan).
+</Update>
+
+<Update label="2026-12-06" description="Seedream 5.5 4K & FLUX / Grok rate update">
+**Seedream 5.5 4K Tier Pricing & FLUX / Official Grok Rate Adjustments**
+
+- **`seedream-5.5`**: Added `4k` output billed at **\$0.0711 / image**; `1k` / `1.5k` (\$0.018 / image), `2k` (\$0.0315 / image), and reference image add-ons (\$0.0072 / image) remain unchanged.
+- **`vidu-q4-preview`**: Per-second rates are unchanged across all 5 modes, with zero surcharge for reference images, audio, or videos.
+- **Upstream rate alignment**:
+
+| Model Family | Models | Previous | Updated | Representative New Rates |
+|---|---|---|---|---|
+| FLUX Image & Video | 9 | 90% of list | **100% of list** | `flux-2-pro` 1MP **\$0.03/img**; `flux-3-image` 2K **\$0.10/img**; `flux-3-video` HD **\$0.15/sec** |
+| Official Grok Text & Media | 11 | 90% of list | **95% of list** | `grok-4.5 / 4.6 / 4.7` **\$1.90 / \$5.70** (per 1M tokens); `grok-imagine-image` **\$0.019/img** |
+
+Claude models remain at **82% of official list prices**, and Grok `-rev` Economy routes are unchanged.
+</Update>
+
+<Update label="2026-12-05" description="39 models reduced to 82% of list">
+**Claude, GPT-5.4 / 6.x & Seedance Reduced to 82% of List; Veo 3.1 Economy Lowered**
+
+WaveAPI reduced rates across **39 text and multimodal models** (no changes to API keys or model IDs required):
+
+| Model ID | Previous (In / Out per 1M Tokens) | Updated (In / Out) | Cache Read (New) | vs. List |
+|---|---|---|---|---|
+| `claude-sonnet-4-6` | \$2.70 / \$13.50 | **\$2.46 / \$12.30** | \$0.246 | 82% |
+| `claude-opus-4-6` | \$4.50 / \$22.50 | **\$4.10 / \$20.50** | \$0.410 | 82% |
+| `claude-fable-5.2` | \$2.70 / \$13.50 | **\$2.46 / \$12.30** | \$0.246 | 82% |
+| `gpt-5.4` | \$2.25 / \$13.50 | **\$2.05 / \$12.30** | \$0.205 | 82% |
+| `gpt-6.2-sol` | \$1.80 / \$9.00 | **\$1.64 / \$8.20** | \$0.164 | 82% |
+| `gpt-6.2-astra` | \$7.20 / \$36.00 | **\$6.56 / \$32.80** | \$0.656 | 82% |
+
+Representative multimodal rate cuts (covering Seedance 2.0 / 2.5, Official Nano Banana, Kling 3.0 Motion Control, and Veo 3.1 Economy):
+
+| Model ID | Billing Unit | Previous | Updated | Change |
+|---|---|---|---|---|
+| `seedance-2.5` | 720p default / sec | \$0.243 | **\$0.2214** | -8.9% |
+| `seedance-2.0-fast` | 720p default / sec | \$0.1089 | **\$0.0992** | -8.9% |
+| `gemini-3-pro-image` | Image output / 1M tokens | \$108.00 | **\$102.00** | -5.6% |
+| `gemini-3.1-flash-image` | Image output / 1M tokens | \$54.00 | **\$51.00** | -5.6% |
+| `kling-v3-motion-control` | 720p / 1080p per sec | \$0.1134 / \$0.1512 | **\$0.1071 / \$0.1428** | -5.6% |
+| `veo3.1-fast-rev` | 720p / video (Economy) | \$0.675 | **\$0.630** | -6.7% |
+| `veo3.1-quality-rev` | 720p / video (Economy) | \$5.0625 | **\$4.725** | -6.7% |
+</Update>
+
 <Update label="2026-11-28" description="Cached reads for GLM, Kimi, Step, and Grok">
 Rates are in USD per million cached input tokens. Uncached input and output tokens use the rates for the applicable tier.
 
@@ -12,34 +65,34 @@ Rates are in USD per million cached input tokens. Uncached input and output toke
 | `kimi-k2.6` | $0.144 | — |
 | `kimi-k2.7-code` | $0.171 | — |
 | `step-3.7-flash` | $0.036 | — |
-| `grok-4.20-0309-non-reasoning`, `grok-4.20-0309-reasoning`, `grok-4.3` | $0.18 | $0.36 |
-| `grok-4.5` | $0.27 | $0.54 |
+| `grok-4.20-0309-non-reasoning`, `grok-4.20-0309-reasoning`, `grok-4.3` | \$0.18 | \$0.36 |
+| `grok-4.5` | \$0.27 | \$0.54 |
 
 The long-context tier for these Grok models starts at 200,001 input tokens. Once a request reaches that tier, its input, cached reads, and output all use the long-context rates. Cached reads are based on the reported API usage.
 </Update>
 
 <Update label="2026-11-25" description="Gemini, Seedream and Veo rates">
-- Gemini 3.6 Flash input, cache reads and output cost $0.675, $0.0675 and $3.375 per million tokens.
-- Seedream 5.5 costs $0.018 per 1K or 1.5K image, $0.0315 per 2K image and $0.0072 per reference image.
+- Gemini 3.6 Flash input, cache reads and output cost \$0.675, \$0.0675 and \$3.375 per million tokens.
+- Seedream 5.5 costs \$0.018 per 1K or 1.5K image, \$0.0315 per 2K image and \$0.0072 per reference image.
 - Veo 3.1 Fast Economy, Quality Economy and Lite use eight billable seconds per generation task.
 
 | Model | 720p per task | 1080p per task | 4K per task |
 | --- | ---: | ---: | ---: |
-| Fast Economy | $0.675 | $0.84375 | $2.025 |
-| Quality Economy | $5.0625 | $5.23125 | $6.4125 |
-| Lite | $0.3375 | $0.50625 | $1.6875 |
+| Fast Economy | \$0.675 | \$0.84375 | \$2.025 |
+| Quality Economy | \$5.0625 | \$5.23125 | \$6.4125 |
+| Lite | \$0.3375 | \$0.50625 | \$1.6875 |
 
 Seedance 2.5 and Flash reserve by duration and settle on actual token usage. See the [Seedance guide](/en/api-reference/video/seedance) for the rate lookup.
 </Update>
 
 <Update label="2026-11-13" description="Reference-image GIFs">
-Reference GIFs retain the official typed-token rates: text input $4.5, cached text $1.125, image input $7.2, cached image $1.8 and image output $27 per million tokens.
+Reference GIFs retain the official typed-token rates: text input \$4.5, cached text \$1.125, image input \$7.2, cached image \$1.8 and image output \$27 per million tokens.
 
-Reserve prompts, references and a complete output sheet per animation, then reconcile actual aggregate usage. References are not billed once per frame. An accepted Flare request for two 16-frame GIFs reserved $0.221748 and settled at $0.181422; this is an example receipt, not a fixed tariff.
+Reserve prompts, references and a complete output sheet per animation, then reconcile actual aggregate usage. References are not billed once per frame. An accepted Flare request for two 16-frame GIFs reserved \$0.221748 and settled at \$0.181422; this is an example receipt, not a fixed tariff.
 </Update>
 
 <Update label="2026-11-13" description="Second model batch">
-New tariffs: Carbon input/cache/output **$1.8 / $0.09 / $9 per million tokens**; [Omni 1.2 Economy](/en/api-reference/video/omni/gemini-omni-1-2) 720p **$0.027/s**; [Kling V4 Flash](/en/api-reference/video/kling-v4-flash) **$0.0964287/s**; [Seedream 5.5](/en/api-reference/image/seedream-5-5) 1K/1.5K **$0.014625**, 2K **$0.02559375**, plus **$0.00585** per reference.
+New tariffs: Carbon input/cache/output **\$1.8 / \$0.09 / \$9 per million tokens**; [Omni 1.2 Economy](/en/api-reference/video/omni/gemini-omni-1-2) 720p **\$0.027/s**; [Kling V4 Flash](/en/api-reference/video/kling-v4-flash) **\$0.0964287/s**; [Seedream 5.5](/en/api-reference/image/seedream-5-5) 1K/1.5K **\$0.014625**, 2K **\$0.02559375**, plus **\$0.00585** per reference.
 
 Both [MiniMax H3](/en/api-reference/image/minimax-h3) variants settle actual modality-specific tokens; per-image estimates are not final bills.
 </Update>
@@ -47,8 +100,8 @@ Both [MiniMax H3](/en/api-reference/image/minimax-h3) variants settle actual mod
 <Update label="2026-11-13" description="Cache pricing and image resolution update">
 **DeepSeek V4.1 Flash cache price reduced; GPT Image 2.6 Economy adds 2K / 4K**
 
-- `deepseek-v4.1-flash` cache reads: $0.005 per million tokens daily at UTC 00:00–14:00, and $0.0025 outside that window. Ordinary input/output rates and the time windows are unchanged.
-- `gpt-image-2.6-flare-rev` / `gpt-image-2.6-sunburst-rev`: 2K $0.03375/image and 4K $0.045/image. 1K stays approximately $0.009564/image. Quality has no surcharge.
+- `deepseek-v4.1-flash` cache reads: \$0.005 per million tokens daily at UTC 00:00–14:00, and \$0.0025 outside that window. Ordinary input/output rates and the time windows are unchanged.
+- `gpt-image-2.6-flare-rev` / `gpt-image-2.6-sunburst-rev`: 2K \$0.03375/image and 4K \$0.045/image. 1K stays approximately \$0.009564/image. Quality has no surcharge.
 - GIF remains limited to 1K text generation. Reference-image GIF and SVG on Economy are excluded.
 
 Updates apply to new requests after activation; existing tasks retain their frozen prices. See [GPT Image 2.6 Economy](/en/api-reference/image/gpt-image/gpt-image-2.6-rev) and [text models](/en/api-reference/text/overview).
@@ -62,17 +115,17 @@ Current Nano Banana economy prices (USD / image):
 | Model | 1K | 2K | 4K |
 |---|---|---|---|
 | `gemini-2.5-flash-image-preview-rev` | $0.012 | — | — |
-| `gemini-3-pro-image-rev` | $0.03 | $0.03 | $0.04 |
-| `gemini-3.1-flash-image-rev` | $0.015 | $0.02 | $0.025 |
-| `gemini-nano-banana-2.1-rev` | $0.02 | $0.025 | $0.03 |
+| `gemini-3-pro-image-rev` | \$0.03 | \$0.03 | \$0.04 |
+| `gemini-3.1-flash-image-rev` | \$0.015 | \$0.02 | \$0.025 |
+| `gemini-nano-banana-2.1-rev` | \$0.02 | \$0.025 | \$0.03 |
 | `gemini-3.1-flash-lite-image-rev` | $0.012 | — | — |
 
 Nano Banana 2 at 0.5K remains $0.016875 / image. Official token-priced variants are unchanged.
 
-- `flux-3-image-klein`: 768sq $0.0072, 1K $0.0081, 1.5K $0.0099, 2K $0.0126, 4K $0.0324 / image.
-- `hy-image-v3.5-preview`: 1K / 2K $0.0216, 4K $0.0288 / image.
-- `kling-v4`: standard generation and extension segments cost $0.1575 / $0.23625 per second at 720p / 1080p. Editing and video-reference generation cost $0.0945 / $0.14175 per billable second, with billable seconds = output seconds + max(output seconds, billed input seconds). Input durations are summed, rounded up and capped at 30 seconds. Source-length editing reserves and settles from measured source duration.
-- `pixverse-v6-max`: silent 360p / 540p / 720p / 1080p cost $0.024 / $0.036 / $0.044 / $0.088 per second; with audio, $0.036 / $0.044 / $0.06 / $0.112 per second.
+- `flux-3-image-klein`: 768sq \$0.0072, 1K \$0.0081, 1.5K \$0.0099, 2K \$0.0126, 4K \$0.0324 / image.
+- `hy-image-v3.5-preview`: 1K / 2K \$0.0216, 4K \$0.0288 / image.
+- `kling-v4`: standard generation and extension segments cost \$0.1575 / \$0.23625 per second at 720p / 1080p. Editing and video-reference generation cost \$0.0945 / \$0.14175 per billable second, with billable seconds = output seconds + max(output seconds, billed input seconds). Input durations are summed, rounded up and capped at 30 seconds. Source-length editing reserves and settles from measured source duration.
+- `pixverse-v6-max`: silent 360p / 540p / 720p / 1080p cost \$0.024 / \$0.036 / \$0.044 / \$0.088 per second; with audio, \$0.036 / \$0.044 / \$0.06 / \$0.112 per second.
 
 Applies to new calls after activation. Existing tasks retain their frozen tariff. Check the model market for live prices.
 </Update>
@@ -83,7 +136,7 @@ This page lists, newest first, each model's launch pricing and the price changes
 </Note>
 
 <Update label="2026-10-18" description="Pricing change">
-**GPT Image reverse lines: 2K / 4K rates raised**
+**GPT Image Economy routes: 2K / 4K rates raised**
 
 | Model | 2K | 4K |
 |---|---|---|
@@ -399,7 +452,7 @@ DeepSeek has retired V4-Flash: `deepseek-v4-flash` requests are now served by V4
 |---|---|
 | `whisper-1` | \$0.03 → **\$0.0271** per minute (re-based on actual supplier cost; a cut) |
 | `gpt-4o-mini-tts` | \$13.5 → **\$2.25** per 1M characters (the upstream settles in text tokens; re-based on actual cost; a cut) |
-| `kling-3.0-turbo` | 720p \$0.112 → **\$0.1287** /s, 1080p \$0.14 → **\$0.1611** /s (aligned to APIMart list price × 0.9) |
+| `kling-3.0-turbo` | 720p \$0.112 → **\$0.1287** /s, 1080p \$0.14 → **\$0.1611** /s (aligned to upstream list price × 0.9) |
 | `gemini-3-pro-image-rev` | `1k` / `2k` \$0.0375 → **\$0.03375** per image; `4k` added at **\$0.045** |
 | `gemini-3.1-flash-image-rev` | Re-based on list price × 0.9: `0.5k` / `1k` **\$0.016875**, `2k` **\$0.0225**, `4k` **\$0.028125** per image |
 | `gemini-3.1-flash-lite-image-rev` | `1k` **\$0.015626** per image |
@@ -428,7 +481,7 @@ Two more changes:
 - **`gpt-image-2` without `quality`** now generates and bills at **`low`** instead of `high` (`gpt-image-1` / `gpt-image-1.5` use `medium`), matching OpenAI's own defaults — this is a **price cut**. Passing `auto` explicitly still bills at the top tier.
 - **FLUX.2 reference images are charged by MP tier**: with exactly one reference image the surcharge follows that image's actual MP tier (1–4 MP); with two or more, each is charged at the 1 MP tier.
 
-Effective **immediately**, for calls made after the change. Live prices are in [Explore](https://wave.qingbo.ai/explore) and the console's Model Market; `POST https://api.qingbo.ai/waveapi/quote` with `video_urls` / `image_urls` returns an estimate.
+Effective **immediately**, for calls made after the change. Live prices are in [Explore](https://wave.qingbo.ai/explore) and the console's Model Market; `POST https://wave.qingbo.ai/api/qingbo/portal/quote` with `video_urls` / `image_urls` returns an estimate.
 </Update>
 
 <Update label="2026-09-03" description="Pricing change">
@@ -480,7 +533,7 @@ For the models below, reference images (`image_urls`) are now **charged per imag
 | `gpt-image-2` / `gpt-image-1.5` | $0.0025 (gpt-image-2 previously used 1–3 / 4+ image tiers; now linear) |
 | `gpt-image-1` | $0.0031 |
 
-Cost per call = output tier price + number of reference images × unit price; calls without reference images are unaffected. Seedream 4.x / 5.0-lite, Qwen Image 2.0, Wan 2.7 Image and the Nano Banana family do not charge for reference images. Live prices are on [Explore](https://wave.qingbo.ai/explore) and in the console "Model Market"; `POST https://api.qingbo.ai/waveapi/quote` with `image_urls` returns an estimate.
+Cost per call = output tier price + number of reference images × unit price; calls without reference images are unaffected. Seedream 4.x / 5.0-lite, Qwen Image 2.0, Wan 2.7 Image and the Nano Banana family do not charge for reference images. Live prices are on [Explore](https://wave.qingbo.ai/explore) and in the console "Model Market"; `POST https://wave.qingbo.ai/api/qingbo/portal/quote` with `image_urls` returns an estimate.
 </Update>
 
 <Update label="2026-09-02" description="Pricing change">

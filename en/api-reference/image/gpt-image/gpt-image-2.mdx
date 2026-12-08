@@ -7,7 +7,7 @@ api: "POST https://api.qingbo.ai/v1/tasks"
 `gpt-image-2` is the official API line for GPT Image 2. Use it for product imagery, posters, illustration, and edits based on visual references. Every operation uses the unified `POST /v1/tasks` endpoint.
 
 <Note>
-For fixed per-image pricing, see [`gpt-image-2-rev`](/en/api-reference/image/gpt-image/gpt-image-2-rev). Both lines use the same task endpoint, but have separate model IDs, parameters, and billing. QWave never switches between them automatically.
+For fixed per-image pricing, see [`gpt-image-2-rev`](/en/api-reference/image/gpt-image/gpt-image-2-rev). Both routes use the same task endpoint, but have separate model IDs, parameters, and billing. WaveAPI never switches between them automatically.
 </Note>
 
 ## Quick start
@@ -140,7 +140,7 @@ The official line does not support `seed`. Any other parameter returns `400` and
 
 The official line is **billed from actual token usage** across five dimensions: text input, cached text input, image input, cached image input and image output.
 
-Rates are in `price_config` on `GET /v1/models` and in the console's Model Market. What a single call actually cost is the `cost` field on the task response — an integer quota at **500,000 quota = 1 USD**, not dollars.
+Live rates are available via [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/en/api-reference/account/quote) and in the console's Model Market. The actual USD charge for a call is the `cost_usd` field on the task response (6-decimal USD).
 
 Image input includes reference images and masks. Cached rates apply only when the upstream response reports cache usage that can be settled. Otherwise, billing uses ordinary input and image-output usage.
 
@@ -154,7 +154,7 @@ Submitting a task places a hold for the estimated usage; the task then settles f
 
 Output token counts vary enormously: at a given aspect ratio, `high` is estimated at roughly **36×** the tokens of `low`, and `4k` is several times `1k` again — combined, per-image cost spans two orders of magnitude. `quality` is the parameter with the largest effect on cost on this line, and it defaults to `low`. Aspect ratio matters too: at the same quality, `16:9` uses fewer output tokens than `1:1`.
 
-The estimated output tokens for every aspect-ratio / resolution / quality combination are in `price_config.image_usage_reservation` on `GET /v1/models`.
+The estimated output tokens for every aspect-ratio / resolution / quality combination are in `price_config.image_usage_reservation` on `GET https://wave.qingbo.ai/api/qingbo/portal/catalog` (or quote directly with [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/en/api-reference/account/quote)).
 
 Ordinary failures, cancellation, or an upstream success with no deliverable image receive a full refund. Content-review input fees are the exception described below. See [Task status](/en/api-reference/task/status) for the billing fields.
 
@@ -166,26 +166,29 @@ Ordinary failures, cancellation, or an upstream success with no deliverable imag
   "model": "gpt-image-2",
   "action": "edit",
   "status": "completed",
-  "progress": "100%",
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.012736,
   "result": {
     "images": [
       {
-        "url": ["https://cdn.example.com/result.png"]
+        "url": "https://cdn.example.com/result.png"
       }
-    ]
+    ],
+    "videos": [],
+    "audios": []
   },
-  "billing_status": "settled",
-  "cost": 6368
+  "created_at": 1775285160,
+  "finished_at": 1775285184
 }
 ```
 
-Generated images are returned in `result.images`. Ordinary failures and cancellation release the hold in full; a charged content-review rejection settles verified input only and refunds the remainder. If an upstream success response contains no deliverable image, QWave marks the task as failed and refunds it.
+Generated images are returned in `result.images`. Ordinary failures and cancellation release the hold in full; a charged content-review rejection settles verified input only and refunds the remainder. If an upstream success response contains no deliverable image, WaveAPI marks the task as failed and refunds it.
 
 ## Related
 
 - [GPT Image Series](/en/api-reference/image/gpt-image/overview)
-- [GPT Image 1 and 1.5 Official](/en/api-reference/image/gpt-image/gpt-image-1)
-- [GPT Image 2 Reverse](/en/api-reference/image/gpt-image/gpt-image-2-rev)
+- [GPT Image 2 Economy](/en/api-reference/image/gpt-image/gpt-image-2-rev)
 - [Submit Task](/en/api-reference/task/submit)
 - [Query Task Status](/en/api-reference/task/status)
 - [Task System](/en/docs/task-system)

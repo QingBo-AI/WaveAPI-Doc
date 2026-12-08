@@ -235,7 +235,7 @@ The `inspo` action takes 1 to 4 reference audio URLs.
 
 **Billed per call, with a different price per action.** Each action has its own flat rate, and that rate does not change with `version`, track length or prompt length. Full-generation actions (`generate`, `extend`, `cover`, `remaster` and similar) and full stem separation (`stems_all`) sit at the top; light actions such as `lyrics`, `bpm` and `wav` cost far less.
 
-Rates are in `price_config.audio_prices` on `GET /v1/models`, keyed by action, and in the console's Model Market. What a single call actually cost is the `cost` field on the task response — an integer quota at **500,000 quota = 1 USD**, not dollars.
+Live per-action rates are available via [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/en/api-reference/account/quote), `price_config.audio_prices` on `GET https://wave.qingbo.ai/api/qingbo/portal/catalog` (keyed by action), and the console's Model Market. The actual USD charge for a call is the `cost_usd` field on the task response (6-decimal USD).
 
 Only a successful result is billed. Failed and cancelled tasks, and tasks that return nothing deliverable, are refunded in full.
 
@@ -249,27 +249,23 @@ Only a successful result is billed. Failed and cancelled tasks, and tasks that r
   "model": "suno",
   "action": "generate",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1788768570,
-  "completed_at": 1788768689,
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.05625,
   "result": {
+    "images": [],
+    "videos": [],
     "audios": [
       {
-        "expires_at": 1789089508,
-        "url": ["https://cdn.example.com/result.mp3"]
+        "url": "https://cdn.example.com/result.mp3"
       },
       {
-        "expires_at": 1789089508,
-        "url": ["https://cdn.example.com/result.mp3"]
+        "url": "https://cdn.example.com/result.mp3"
       }
     ]
   },
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238/cancel"
-  },
-  "billing_status": "settled",
-  "cost": 28125
+  "created_at": 1788768570,
+  "finished_at": 1788768689
 }
 ```
 
@@ -279,32 +275,26 @@ Only a successful result is billed. Failed and cancelled tasks, and tasks that r
   "model": "suno",
   "action": "lyrics",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1788769423,
-  "completed_at": 1788769434,
-  "result": {
-    "audios": {
-      "lyrics": [
-        {
-          "prompt": "[Verse]\nStone tower stands so tall\n...",
-          "tags": "[\"acoustic, melancholic, male vocals\"]",
-          "title": "The Beacon's Call"
-        }
-      ]
-    }
-  },
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238/cancel"
-  },
+  "progress": 100,
   "billing_status": "settled",
-  "cost": 4500
+  "cost_usd": 0.009,
+  "result": {
+    "images": [],
+    "videos": [],
+    "audios": [
+      {
+        "url": "lyrics"
+      }
+    ]
+  },
+  "created_at": 1788769423,
+  "finished_at": 1788769434
 }
 ```
 
 </CodeGroup>
 
-Audio-producing actions return their output in `result.audios[]`: `url` is an array of audio links and `expires_at` is when those links stop working. Use a 1-based `audio_index` following the original result order for later actions; do not assume every task returns two tracks.
+Audio-producing actions return their output in `result.audios[]`, where `url` is the audio URL string; download and archive the file promptly after completion. Use a 1-based `audio_index` following the original result order for later actions; do not assume every task returns two tracks.
 
 Play or download the returned audio URL directly, regardless of its file extension. Call `download` only when an additional export format is needed.
 

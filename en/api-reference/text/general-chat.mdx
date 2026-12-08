@@ -371,7 +371,7 @@ public class Main {
 <ParamField body="response_format" type="object">
   Structured output.
 
-  `{"type": "json_schema", "json_schema": {...}}` constrains the reply to a JSON Schema; `{"type": "json_object"}` only guarantees valid JSON. Available only on models marked `✓` on the left of the JSON / Tools column. The whole Claude line returns `400`; `deepseek-v3.2-exp` and `deepseek-v3.1-terminus` do not guarantee strict schema adherence.
+  `{"type": "json_schema", "json_schema": {...}}` constrains the reply to a JSON Schema; `{"type": "json_object"}` only guarantees valid JSON. Available only on models marked `✓` on the left of the JSON / Tools column; the whole Claude line returns `400`.
 </ParamField>
 
 <ParamField body="tools" type="array">

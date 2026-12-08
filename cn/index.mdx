@@ -1,9 +1,9 @@
 ---
-title: "清波 API"
-description: "统一 AI 模型 API 网关 — 一个接口调用所有主流大模型"
+title: "WaveAPI"
+description: "清波旗下统一 AI 模型 API 网关 — 一把密钥调用主流文本、图像、视频与音频模型"
 ---
 
-OpenAI 兼容的统一 API 端点，一行代码调用 GPT-4o、Claude、Gemini、VEO 等主流模型。只需更换 `base_url`，无需改动现有代码。
+OpenAI 兼容的统一多模态 API 网关，一把密钥调用 GPT、Claude、Gemini、HappyWan、Seedance、Veo、Kling、Nano Banana、MiniMax 等主流模型。文本接口只需替换 `base_url`，图像、视频与音乐模型统一通过 `/v1/tasks` 异步任务接口接入。
 
 <CodeGroup>
 
@@ -53,29 +53,29 @@ curl https://api.qingbo.ai/v1/chat/completions \
 
 ## AI 模型能力
 
-通过 清波 API 调用各类 AI 模型。
+通过 WaveAPI 统一调用全模态生成与理解模型。
 
 <CardGroup cols={3}>
   <Card
     title="文本生成"
     img="/images/cards/text-generation.svg"
-    href="/cn/api-reference/text/general-chat"
+    href="/cn/api-reference/text/overview"
   >
-    GPT、Claude、Gemini、DeepSeek 等主流大语言模型，支持流式输出
+    GPT、Claude、Gemini、DeepSeek、Qwen、GLM、MiniMax 等大语言模型，支持流式与工具调用
   </Card>
   <Card
     title="图像生成"
     img="/images/cards/image-generation.svg"
     href="/cn/api-reference/image/overview"
   >
-    GPT Image、Nano Banana、Seedream、FLUX 等图像生成模型
+    GPT Image、Nano Banana、Seedream 5.5、FLUX 3、Kling Image、MAI-Image 等图像生成与编辑模型
   </Card>
   <Card
     title="视频生成"
     img="/images/cards/video-generation.svg"
     href="/cn/api-reference/video/overview"
   >
-    Veo、Kling、海螺、Seedance 等视频生成模型
+    HappyWan、Seedance 2.5、Veo 3.1、Kling 4.0、Vidu Q4、MiniMax H3、Gemini Omni 等视频生成模型
   </Card>
 </CardGroup>
 
@@ -85,51 +85,51 @@ curl https://api.qingbo.ai/v1/chat/completions \
     img="/images/cards/audio.svg"
     href="/cn/api-reference/audio/tts"
   >
-    Whisper 语音识别、TTS 文字转语音，Suno 与 Flow Music 音乐生成
+    Whisper 语音转写、TTS 语音合成，Suno 与 Flow Music 音乐生成
   </Card>
   <Card
     title="任务管理"
     img="/images/cards/task-management.svg"
-    href="/cn/api-reference/task/status"
+    href="/cn/api-reference/task/submit"
   >
-    异步任务状态查询，跟踪图像和视频生成进度
+    统一 `/v1/tasks` 异步媒体任务接口，前置参数校验与预算上限保护
   </Card>
   <Card
-    title="OpenAI 兼容"
+    title="门户控制台"
     img="/images/cards/openai-compatible.svg"
-    href="/cn/guides/quickstart"
+    href="/cn/guides/console"
   >
-    完全兼容 OpenAI SDK，换个 URL 即可接入
+    实时报价试算、精细权限密钥、多通道充值与微美元级调用对账
   </Card>
 </CardGroup>
 
-## 为什么选择 清波 API
+## 为什么选择 WaveAPI
 
 <CardGroup cols={2}>
   <Card title="零成本迁移" icon="rotate">
-    兼容 OpenAI API 格式，已有代码只需修改 base_url 即可使用
+    兼容 OpenAI / Anthropic / Gemini 协议格式，已有 SDK 只需修改 `base_url` 即可接入
   </Card>
-  <Card title="多模型聚合" icon="layer-group">
-    一个 API Key 访问所有主流大模型，通过 model 参数灵活切换
+  <Card title="规范模型命名与线路隔离" icon="layer-group">
+    全站使用官方标准 Slug，经济版统一带 `-rev` 后缀，两条路线物理隔离、绝不隐式降级
   </Card>
-  <Card title="异步任务体系" icon="clock-rotate-left">
-    图像和视频生成支持异步处理，实时查询任务状态和进度
+  <Card title="统一异步媒体网关" icon="clock-rotate-left">
+    图像、视频、音乐统一走 `POST /v1/tasks`，未声明参数在扣费前直接拦截（`X-WaveAPI-Billing-Status: not_started`）
   </Card>
-  <Card title="稳定可靠" icon="shield-check">
-    高性能 API 网关，智能路由，保障服务稳定性
+  <Card title="透明实时计价与预算保护" icon="shield-check">
+    按量美元结算、余额永不过期，支持实时报价试算与 `X-WaveAPI-Max-Cost-USD` 单次费用护栏
   </Card>
 </CardGroup>
 
 ## 快速开始
 
 <Steps>
-  <Step title="获取 API Key">
-    前往 [Dashboard](https://wave.qingbo.ai/dashboard/keys) 注册并获取你的 API Key
+  <Step title="登录控制台并获取 API Key">
+    前往 [WaveAPI 控制台](https://wave.qingbo.ai/dashboard/keys) 登录并创建 API Key
   </Step>
-  <Step title="替换 Base URL">
-    将 OpenAI SDK 的 base URL 替换为 `https://api.qingbo.ai/v1`
+  <Step title="配置 Base URL">
+    将 SDK 的 Base URL 设为 `https://api.qingbo.ai/v1`
   </Step>
-  <Step title="选择模型并调用">
-    通过 `model` 参数指定想要使用的模型，发送请求即可
+  <Step title="选择模型标准 Slug 并调用">
+    通过 `model` 参数指定目标模型即可发起同步对话或 `/v1/tasks` 异步生成任务
   </Step>
 </Steps>

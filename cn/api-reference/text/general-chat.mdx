@@ -371,7 +371,7 @@ public class Main {
 <ParamField body="response_format" type="object">
   结构化输出
 
-  `{"type": "json_schema", "json_schema": {...}}` 按 JSON Schema 约束返回，`{"type": "json_object"}` 只保证是合法 JSON。只在总览表「JSON / 工具」一列左侧为 `✓` 的模型上可用。Claude 全系不支持，会返回 `400`；`deepseek-v3.2-exp` 与 `deepseek-v3.1-terminus` 不保证严格遵循 schema。
+  `{"type": "json_schema", "json_schema": {...}}` 按 JSON Schema 约束返回，`{"type": "json_object"}` 只保证是合法 JSON。只在总览表「JSON / 工具」一列左侧为 `✓` 的模型上可用；Claude 全系不支持，会返回 `400`。
 </ParamField>
 
 <ParamField body="tools" type="array">

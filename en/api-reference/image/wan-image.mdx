@@ -161,7 +161,7 @@ This series does not accept `quality` or `mask_url`. Any other parameter returns
 
 Billed at a **fixed price per successfully generated image**, with one price per model; a request for `n` images is charged `n` times the unit price, and the hold at submission is sized by `n`.
 
-Rates are in `price_config` on `GET /v1/models` and in the console's Model Market. What a single call actually cost is the `cost` field on the task response — an integer quota at **500,000 quota = 1 USD**, not dollars.
+Live rates are available via [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/en/api-reference/account/quote) and in the console's Model Market. The actual USD charge for a call is the `cost_usd` field on the task response (6-decimal USD).
 
 Within a model, `generate` and `edit` cost the same, and resolution, aspect ratio, input image count, `thinking_mode` and `color_palette` do not affect the price — the unit price times `n` is the whole cost of a call, known before it is sent.
 
@@ -175,27 +175,24 @@ You are only billed for a successfully generated image. Failed and cancelled tas
   "model": "wan2.7-image",
   "action": "edit",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1788754231,
-  "completed_at": 1788754279,
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.027,
   "result": {
     "images": [
       {
-        "expires_at": 1789089508,
-        "url": ["https://cdn.example.com/result.jpg"]
+        "url": "https://cdn.example.com/result.jpg"
       }
-    ]
+    ],
+    "videos": [],
+    "audios": []
   },
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238/cancel"
-  },
-  "billing_status": "settled",
-  "cost": 13500
+  "created_at": 1788754231,
+  "finished_at": 1788754279
 }
 ```
 
-Generated images come back in `result.images`, and `expires_at` is when that link stops working. See [Query Task Status](/en/api-reference/task/status) for the full field list.
+Generated image URLs are returned in `result.images[].url`; download and archive the file promptly after completion. See [Query Task Status](/en/api-reference/task/status) for the full field list.
 
 ## Available models
 

@@ -146,9 +146,9 @@ Nano Banana 2.1 不支持 `mask_url`、`quality`、`seed`，也不接受 Nano Ba
 参考图越多、分辨率越高、`n` 越大，单次费用越高。
 
 <Note>
-单价见 `GET /v1/models` 返回的 `price_config`，或控制台「模型市场」。
+实时单价见 [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/cn/api-reference/account/quote) 或控制台「模型市场」。
 
-单次调用的实际花费见任务响应里的 `cost`：整数 quota，500,000 quota = 1 USD，不是美元。
+单次调用的实际美元扣费见任务响应里的 `cost_usd`（6 位小数 USD）。
 </Note>
 
 ### 冻结与结算
@@ -160,7 +160,7 @@ Nano Banana 2.1 不支持 `mask_url`、`quality`、`seed`，也不接受 Nano Ba
 - **文本输入**：按提示词的字节数预留，不足 64 按 64 计
 - **参考图**：按 768 像素分块，每块 258 token
 
-输出文本按上限预留，所以冻结的额度通常明显高于最终结算金额，差额在任务完成时退回。各分辨率的预计输出 token 见 `GET /v1/models` 的 `price_config.image_usage_reservation`。
+输出文本按上限预留，所以冻结的额度通常明显高于最终结算金额，差额在任务完成时退回。各分辨率的预计输出 token 见 `GET https://wave.qingbo.ai/api/qingbo/portal/catalog` 的 `price_config.image_usage_reservation`（或直接调用 [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/cn/api-reference/account/quote) 试算）。
 
 只有成功出图才计费。任务失败、取消，或没有返回可用图片时，全额退款。
 
@@ -172,31 +172,27 @@ Nano Banana 2.1 不支持 `mask_url`、`quality`、`seed`，也不接受 Nano Ba
   "model": "gemini-nano-banana-2.1",
   "action": "generate",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1791564843,
-  "completed_at": 1791564885,
+  "progress": 100,
   "billing_status": "settled",
-  "cost": 41873,
+  "cost_usd": 0.083746,
   "result": {
     "images": [
       {
-        "expires_at": 1792169685,
-        "url": ["https://cdn.example.com/result-1.jpg"]
+        "url": "https://cdn.example.com/result-1.jpg"
       },
       {
-        "expires_at": 1792169685,
-        "url": ["https://cdn.example.com/result-2.jpg"]
+        "url": "https://cdn.example.com/result-2.jpg"
       }
-    ]
+    ],
+    "videos": [],
+    "audios": []
   },
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1791564843b950000001",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1791564843b950000001/cancel"
-  }
+  "created_at": 1791564843,
+  "finished_at": 1791564885
 }
 ```
 
-上例是 `n: 2` 的结果。`result.images` 每张图一项，`url` 是数组，`expires_at` 是图片链接的过期时间戳。完整字段说明见[查询任务状态](/cn/api-reference/task/status)。
+上例是 `n: 2` 的结果。`result.images` 每张图一项，`url` 为图片地址字符串，完成后请及时下载转存。完整字段说明见[查询任务状态](/cn/api-reference/task/status)。
 
 ## 相关文档
 

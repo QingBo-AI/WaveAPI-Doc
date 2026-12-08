@@ -1,21 +1,27 @@
 ---
 title: "Omni 视频系列"
-description: "Gemini Omni 一体化视频模型：三个模型 ID，两种时长控制方式与两种计费维度"
+description: "Gemini Omni 一体化视频模型：五个模型 ID，覆盖 1.1、1.2 官方版/经济版与 Ext 路线"
 ---
 
-Omni 是 Gemini 的一体化视频模型线，文生视频、图生视频、参考视频改写都在同一个模型里完成，统一走 `POST /v1/tasks`，换模型只改 `model`。三个模型的主要差别在**时长怎么定**（自己传档位还是由模型决定）、**参考素材怎么给**，以及**按什么维度计费**。
+Omni 是 Gemini 的一体化视频模型线，文生视频、图生视频、参考视频编辑与续写都在同一系列内完成，统一走 `POST /v1/tasks`，换模型只改 `model`。各模型的主要差别在**时长控制方式**（固定档位、自定义 3–15 秒或模型自定）、**参考素材与编辑续写能力**，以及**计费结算口径**。
 
 ## 可用模型
 
 <CardGroup cols={2}>
+  <Card title="Gemini Omni 1.2 Flash" href="/cn/api-reference/video/omni/gemini-omni-1-2">
+    `gemini-omni-1.2-flash` · 新一代官方版，3–15 秒自定义时长，360p 到 4K，支持首帧与最多 10 张参考图；按实际用量结算
+  </Card>
+  <Card title="Gemini Omni 1.2 Flash 经济版" href="/cn/api-reference/video/omni/gemini-omni-1-2">
+    `gemini-omni-1.2-flash-rev` · 新一代经济版，3–15 秒、360p 到 4K，支持 `generate` / `edit` / `extend`（1 段 ≤15s 源视频 + 最多 10 张参考图）；按分辨率 × 秒数计费
+  </Card>
   <Card title="Omni-Flash-Ext" href="/cn/api-reference/video/omni/omni-flash-ext">
-    `omni-flash-ext` · 4 / 6 / 8 / 10 秒固定时长，360p 到 4K，单张首帧、1 或 3 张参考图融合、参考视频作动作参考；按分辨率 × 时长档的整片价计费，带参考视频时按参考视频秒数计费
+    `omni-flash-ext` · 4 / 6 / 8 / 10 秒固定时长，360p 到 4K，单张首帧、1 或 3 张参考图融合、参考视频作动作参考；按分辨率 × 时长档整片价计费
   </Card>
   <Card title="Gemini Omni 1.1 Flash" href="/cn/api-reference/video/omni/gemini-omni-flash">
     `gemini-omni-1.1-flash` · 模型自定 3–10 秒时长，360p 到 4K，支持首尾帧与最多 10 张参考图；按分辨率档 × 秒数计费
   </Card>
   <Card title="Gemini Omni Flash Preview" href="/cn/api-reference/video/omni/gemini-omni-flash">
-    `gemini-omni-flash-preview` · 模型自定 3–10 秒时长，固定 720p，最多 16 张参考图、最长 24 秒的参考视频；按分辨率档 × 秒数计费
+    `gemini-omni-flash-preview` · 模型自定 3–10 秒时长，固定 720p，最多 16 张参考图、最长 24 秒参考视频；按分辨率档 × 秒数计费
   </Card>
 </CardGroup>
 
@@ -23,6 +29,8 @@ Omni 是 Gemini 的一体化视频模型线，文生视频、图生视频、参�
 
 | 需求 | 推荐模型 | 原因 |
 |---|---|---|
+| 新一代 3–15 秒自选时长 + 最高 4K 画质 | `gemini-omni-1.2-flash` 或 `gemini-omni-1.2-flash-rev` | 1.2 系列支持 `3–15` 秒连续整数秒与 `360p`–`4k` |
+| 源视频编辑（`edit`）或镜头续写（`extend`） | `gemini-omni-1.2-flash-rev` | 支持传入 1 段 ≤15 秒源视频并同时附带最多 10 张参考图 |
 | 成片时长必须是确定的秒数 | `omni-flash-ext` | `duration` 是请求参数，取 `4` / `6` / `8` / `10` |
 | 提交前就要算出这一单的价格 | `omni-flash-ext` | 不带参考视频时，分辨率与时长档是仅有的两个计费维度 |
 | 首帧 + 尾帧之间做过渡 | `gemini-omni-1.1-flash` | 提供 `first_frame_image` 与 `last_frame_image` |
@@ -65,6 +73,7 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 
 ## 相关文档
 
+- [Gemini Omni 1.2 Flash](/cn/api-reference/video/omni/gemini-omni-1-2)
 - [Omni-Flash-Ext](/cn/api-reference/video/omni/omni-flash-ext)
 - [Gemini Omni Flash](/cn/api-reference/video/omni/gemini-omni-flash)
 - [视频生成概述](/cn/api-reference/video/overview)

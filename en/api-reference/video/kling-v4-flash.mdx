@@ -23,7 +23,7 @@ curl https://api.qingbo.ai/v1/tasks \
 }'
 ```
 
-Poll the original task with [`GET /v1/tasks/{task_id}`](/en/api-reference/task/status). Check both `status` and `billing_status`. Output URLs are in `result.videos[0].url[]`; download them before expiration. A client timeout does not justify a new submission.
+Poll the original task with [`GET /v1/tasks/{task_id}`](/en/api-reference/task/status). Check both `status` and `billing_status`. Output URLs are in `result.videos[0].url`; download them before expiration. A client timeout does not justify a new submission.
 
 ## Accepted parameters
 
@@ -40,7 +40,12 @@ This release exposes text/image generation. Video editing, video references and 
 
 ## Billing
 
-Reserve and bill the requested output duration at **$0.0964287/second**, 720p. A 3-second quote is approximately **$0.289288**. Video-input modes are not exposed and their fees are not added to ordinary generation.
+Billed per second at the `720p` tier across the requested output duration, with identical hold and completion settlement. Video-input modes are unavailable and incur no reference-video fees; failed or cancelled tasks release all held balance in full (`cost_usd: 0`).
+
+<Note>
+Live per-second rates are available in [Explore](https://wave.qingbo.ai/explore), [Pricing](https://wave.qingbo.ai/pricing), and `POST https://wave.qingbo.ai/api/qingbo/portal/quote`.
+Reconcile final charges against `cost_usd` (USD, up to 6 decimal places) once `billing_status` is `"settled"`.
+</Note>
 
 ## Real outputs
 

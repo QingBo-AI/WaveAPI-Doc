@@ -150,9 +150,9 @@ Billed by **resolution tier times seconds**: the resolution sets the per-second 
 `generate_audio`, `seed`, the aspect ratio and the number of reference images do not affect the price. Without `resolution` the `720p` default tier applies.
 
 <Note>
-Per-model rates are in `price_config` on `GET /v1/models`, and in the console's Model Market.
+Per-model live rates are available via [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/en/api-reference/account/quote) and in the console's Model Market.
 
-What a single call actually cost is the `cost` field on the task response — an integer quota at 500,000 quota = 1 USD.
+The actual USD charge for a call is the `cost_usd` field on the task response (6-decimal USD).
 </Note>
 
 You are only billed for a video that is produced. Failed and cancelled tasks, and tasks that return no usable video, are refunded in full.
@@ -165,27 +165,24 @@ You are only billed for a video that is produced. Failed and cancelled tasks, an
   "model": "vidu-q3-pro",
   "action": "generate",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1788769966,
-  "completed_at": 1788770002,
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.063,
   "result": {
+    "images": [],
     "videos": [
       {
-        "url": ["https://cdn.example.com/result.mp4"],
-        "expires_at": 1789089508
+        "url": "https://cdn.example.com/result.mp4"
       }
-    ]
+    ],
+    "audios": []
   },
-  "billing_status": "settled",
-  "cost": 31500,
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1788769966b950814242",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1788769966b950814242/cancel"
-  }
+  "created_at": 1788769966,
+  "finished_at": 1788770002
 }
 ```
 
-`result.videos` holds the generated video and `expires_at` is when the link stops working (Unix seconds) — copy the file to your own storage before then. Full field reference in [Query Task Status](/en/api-reference/task/status).
+`result.videos[].url` holds the generated video URL string — copy the file to your own storage promptly after completion. Full field reference in [Query Task Status](/en/api-reference/task/status).
 
 ## Available models
 

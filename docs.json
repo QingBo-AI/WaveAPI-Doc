@@ -1,6 +1,6 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "name": "QWave API",
+  "name": "WaveAPI",
   "theme": "maple",
   "colors": {
     "primary": "#0EA5E9",
@@ -54,8 +54,8 @@
   "navbar": {
     "primary": {
       "type": "button",
-      "label": "Dashboard",
-      "href": "https://qingbo.dev/dashboard/keys"
+      "label": "Console",
+      "href": "https://wave.qingbo.ai/dashboard/keys"
     }
   },
   "redirects": [
@@ -96,6 +96,16 @@
     "global": {
       "anchors": [
         {
+          "anchor": "Explore",
+          "icon": "compass",
+          "href": "https://wave.qingbo.ai/explore"
+        },
+        {
+          "anchor": "Pricing",
+          "icon": "tag",
+          "href": "https://wave.qingbo.ai/pricing"
+        },
+        {
           "anchor": "Status",
           "icon": "signal",
           "href": "https://status.qingbo.ai"
@@ -103,7 +113,7 @@
         {
           "anchor": "GitHub",
           "icon": "github",
-          "href": "https://github.com/Kaiho1015/docs"
+          "href": "https://github.com/QingBo-AI/WaveAPI-Doc"
         }
       ]
     },
@@ -120,6 +130,7 @@
                 "pages": [
                   "cn/index",
                   "cn/guides/quickstart",
+                  "cn/guides/console",
                   "cn/docs/authentication"
                 ]
               },
@@ -169,7 +180,6 @@
                     "root": "cn/api-reference/image/gpt-image/overview",
                     "expanded": true,
                     "pages": [
-                      "cn/api-reference/image/gpt-image/gpt-image-1",
                       "cn/api-reference/image/gpt-image/gpt-image-2",
                       "cn/api-reference/image/gpt-image/gpt-image-2.5",
                       "cn/api-reference/image/gpt-image/gpt-image-2.6",
@@ -180,6 +190,7 @@
                   },
                   "cn/api-reference/image/seedream",
                   "cn/api-reference/image/seedream-5-5",
+                  "cn/api-reference/image/kling-image",
                   "cn/api-reference/image/minimax-h3",
                   "cn/api-reference/image/qwen-image",
                   "cn/api-reference/image/wan-image",
@@ -197,6 +208,7 @@
                 "group": "视频生成",
                 "pages": [
                   "cn/api-reference/video/overview",
+                  "cn/api-reference/video/happywan",
                   "cn/api-reference/video/veo",
                   {
                     "group": "Seedance 系列",
@@ -262,6 +274,7 @@
                 "pages": [
                   "cn/api-reference/task/submit",
                   "cn/api-reference/task/status",
+                  "cn/api-reference/task/artifacts",
                   "cn/api-reference/task/cancel"
                 ]
               },
@@ -269,6 +282,7 @@
                 "group": "账户与用量",
                 "pages": [
                   "cn/api-reference/account/balance",
+                  "cn/api-reference/account/quote",
                   "cn/api-reference/account/usage",
                   "cn/api-reference/account/subscription"
                 ]
@@ -328,6 +342,7 @@
                 "pages": [
                   "en/index",
                   "en/guides/quickstart",
+                  "en/guides/console",
                   "en/docs/authentication"
                 ]
               },
@@ -377,7 +392,6 @@
                     "root": "en/api-reference/image/gpt-image/overview",
                     "expanded": true,
                     "pages": [
-                      "en/api-reference/image/gpt-image/gpt-image-1",
                       "en/api-reference/image/gpt-image/gpt-image-2",
                       "en/api-reference/image/gpt-image/gpt-image-2.5",
                       "en/api-reference/image/gpt-image/gpt-image-2.6",
@@ -388,6 +402,7 @@
                   },
                   "en/api-reference/image/seedream",
                   "en/api-reference/image/seedream-5-5",
+                  "en/api-reference/image/kling-image",
                   "en/api-reference/image/minimax-h3",
                   "en/api-reference/image/qwen-image",
                   "en/api-reference/image/wan-image",
@@ -405,6 +420,7 @@
                 "group": "Video Generation",
                 "pages": [
                   "en/api-reference/video/overview",
+                  "en/api-reference/video/happywan",
                   "en/api-reference/video/veo",
                   {
                     "group": "Seedance Series",
@@ -470,6 +486,7 @@
                 "pages": [
                   "en/api-reference/task/submit",
                   "en/api-reference/task/status",
+                  "en/api-reference/task/artifacts",
                   "en/api-reference/task/cancel"
                 ]
               },
@@ -477,6 +494,7 @@
                 "group": "Account & Usage",
                 "pages": [
                   "en/api-reference/account/balance",
+                  "en/api-reference/account/quote",
                   "en/api-reference/account/usage",
                   "en/api-reference/account/subscription"
                 ]
@@ -528,8 +546,8 @@
   },
   "footer": {
     "socials": {
-      "github": "https://github.com/Kaiho1015/WaveAPI-Doc",
-      "website": "https://qingbo.dev"
+      "github": "https://github.com/QingBo-AI/WaveAPI-Doc",
+      "website": "https://wave.qingbo.ai"
     }
   }
 }

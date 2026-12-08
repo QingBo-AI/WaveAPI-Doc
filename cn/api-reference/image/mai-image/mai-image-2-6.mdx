@@ -1,10 +1,10 @@
 ---
-title: "MAI-Image-2.6"
-description: "微软 MAI-Image-2.6 与 Flash 版：文生图、单图编辑与最多 5 张参考图合成，可指定精确像素尺寸，按实际 token 用量结算"
+title: "MAI-Image 系列"
+description: "微软 MAI-Image 2.7 与 2.6 系列（含 Flash 版）：1K / 2K 文生图与最多 5 张参考图合成编辑，按实际 token 用量结算"
 api: "POST https://api.qingbo.ai/v1/tasks"
 ---
 
-MAI-Image-2.6 是微软的图像模型，支持文生图、单图编辑和最多 5 张参考图的多图合成，输出固定为 PNG。本页覆盖标准版 `mai-image-2.6` 与高速低价版 `mai-image-2.6-flash`：两个模型的动作、参数和计费方式相同，只有单价不同，换模型只改 `model`。需要蒙版局部重绘时用 [`gpt-image-2`](/cn/api-reference/image/gpt-image/gpt-image-2)。
+MAI-Image 是微软的图像生成与编辑模型系列，支持 `1K` / `2K` 文生图、单图编辑和最多 5 张参考图的多图合成，输出固定为 PNG，按实际 token 用量结算。本页覆盖四款在售模型：新一代 `mai-image-2.7` 与高速版 `mai-image-2.7-flash`，以及支持精确像素宽高与实时联网检索的 `mai-image-2.6` 与 `mai-image-2.6-flash`。需要蒙版局部重绘时用 [`gpt-image-2.6-flare`](/cn/api-reference/image/gpt-image/gpt-image-2.6) 或 [`gpt-image-2`](/cn/api-reference/image/gpt-image/gpt-image-2)。
 
 ## 快速开始
 
@@ -16,7 +16,7 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: mai-demo-001" \
   -d '{
-    "model": "mai-image-2.6",
+    "model": "mai-image-2.7",
     "action": "generate",
     "prompt": "黄昏时分的大学图书馆前广场，写实摄影，暖色逆光",
     "aspect_ratio": "16:9",
@@ -44,7 +44,7 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: mai-edit-001" \
   -d '{
-    "model": "mai-image-2.6",
+    "model": "mai-image-2.7",
     "action": "edit",
     "prompt": "把杯子改成深绿色，在桌面上加一束干花",
     "image_urls": ["https://cdn.example.com/source.png"]
@@ -73,7 +73,7 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 ## 请求参数
 
 <ParamField body="model" type="string" required>
-  二选一：`mai-image-2.6` 或 `mai-image-2.6-flash`。
+  四选一：`mai-image-2.7`、`mai-image-2.7-flash`、`mai-image-2.6` 或 `mai-image-2.6-flash`。
 </ParamField>
 
 <ParamField body="action" type="string" default="generate">
@@ -92,9 +92,9 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 </ParamField>
 
 <ParamField body="aspect_ratio" type="string" default="1:1">
-  画面比例：`auto`、`1:1`、`4:3`、`3:4`、`3:2`、`2:3`、`16:9`、`9:16`、`2:1`、`1:2`、`21:9`、`9:21`、`4:1`、`1:4`。`auto` 表示由模型按提示词选择比例。
+  画面比例：`1:1`、`4:3`、`3:4`、`3:2`、`2:3`、`16:9`、`9:16`、`2:1`、`1:2`、`21:9`、`9:21`、`4:1`、`1:4`。`mai-image-2.6` 与 `mai-image-2.6-flash` 另支持 `auto`（由模型按提示词选择比例）。
 
-  只对 `generate` 生效；传了 `width` 与 `height` 时以像素尺寸为准。
+  只对 `generate` 生效；在 2.6 系列上传了 `width` 与 `height` 时以像素尺寸为准。
 </ParamField>
 
 <ParamField body="resolution" type="string" default="1k">
@@ -108,17 +108,17 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 </ParamField>
 
 <ParamField body="web_grounding" type="boolean" default="false">
-  生成前检索实时信息，适合涉及真实人物、地点或事件的图片。`generate` 与 `edit` 都可用。
+  仅 `mai-image-2.6` 与 `mai-image-2.6-flash` 支持：生成前检索实时信息，适合涉及真实人物、地点或事件的图片（`generate` 与 `edit` 均可用）。2.7 系列不接受此参数。
 </ParamField>
 
 <ParamField body="width" type="integer">
-  精确输出宽度（像素），须与 `height` 成对传入；至少 `768`，宽 × 高不超过 2,359,296（即 1536 × 1536 的像素量），向下取整到 32 的倍数。传了之后优先于 `aspect_ratio` 和 `resolution`。仅 `action: "generate"`，`edit` 时传入返回 `400`。
+  仅 `mai-image-2.6` 与 `mai-image-2.6-flash` 在 `action: "generate"` 下支持：精确输出宽度（像素），须与 `height` 成对传入；至少 `768`，宽 × 高不超过 2,359,296（即 1536 × 1536 的像素量），向下取整到 32 的倍数，优先于 `aspect_ratio` 和 `resolution`。`edit` 或 2.7 系列传入返回 `400`。
 
   上限是总像素，不是单边长度：`2048 × 1152`、`3072 × 768` 都可以。不是 32 的倍数时向下取整，例如 `1000 × 1000` 实际输出 `992 × 992`。
 </ParamField>
 
 <ParamField body="height" type="integer">
-  精确输出高度（像素），须与 `width` 成对传入，限制同 `width`。仅 `action: "generate"`。
+  仅 `mai-image-2.6` 与 `mai-image-2.6-flash` 在 `action: "generate"` 下支持：精确输出高度（像素），须与 `width` 成对传入，限制同 `width`。
 </ParamField>
 
 通用的 `callback_url`、`callback_events`、`Prefer: wait`、`Idempotency-Key` 和费用上限请求头见[提交任务](/cn/api-reference/task/submit)。
@@ -165,58 +165,58 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 
 ### 冻结与结算
 
-提交任务时按预估用量冻结一笔额度，任务完成后按实际用量结算，差额退回。预估用量的算法是：
+提交任务时按预估用量冻结一笔余额，任务完成后按实际用量结算，差额退回。预估用量的算法是：
 
-- **图片输出**：按最大输出尺寸预留 2,304 token，与画幅和档位无关
+- **图片输出**：2.7 系列按 4,096 token 上限预留，2.6 系列按 2,304 token 上限预留
 - **文本输入**：不足 64 token 按 64 计
 - **参考图**：每张按宽 × 高 ÷ 1024 估算；读不到尺寸时按 4,096 token 计
 
-图片输出按上限预留，输出小于最大尺寸时（例如 `1k` 的 `1:1`，或编辑），冻结额度会高于最终结算金额，差额在任务完成时退回。
+图片输出按上限预留，输出小于上限尺寸时（例如 `1k` 的 `1:1`，或编辑），冻结金额会高于最终结算金额，差额在任务完成时自动退回。
 
 <Note>
-各模型的单价见 `GET /v1/models` 返回的 `price_config`，或控制台「模型市场」。
-
-看这一单实际花了多少：任务响应里的 `cost`（整数 quota，500,000 quota = 1 USD）。
+各模型实时单价见 [模型市场](https://wave.qingbo.ai/explore)、[模型价目表](https://wave.qingbo.ai/pricing) 或实时报价接口 `POST https://wave.qingbo.ai/api/qingbo/portal/quote`。
+单次任务实际扣费以终态响应（`billing_status: "settled"`）中的 `cost_usd`（USD，最多 6 位小数）为准。
 </Note>
 
-只有成功出图才计费。任务失败、取消，或没有返回可用图片时，全额退款。最终费用以任务响应里的 `cost` 为准，它是整数 quota 不是美元。
+只有成功出图才计费。任务失败、取消，或没有返回可用图片时，冻结余额全额退回（`cost_usd: 0`）。
 
 ## 响应
 
 ```json 任务完成
 {
   "task_id": "task-wave1791564844b950137402",
-  "model": "mai-image-2.6",
+  "model": "mai-image-2.7",
   "action": "generate",
+  "platform": "microsoft",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1791564844,
-  "completed_at": 1791564896,
+  "progress": 100,
   "billing_status": "settled",
-  "cost": 17533,
+  "cost_usd": 0.035066,
+  "fail_reason": "",
   "result": {
     "images": [
       {
-        "expires_at": 1792169696,
-        "url": ["https://cdn.example.com/result.png"]
+        "url": "https://cdn.example.com/result.png"
       }
-    ]
+    ],
+    "videos": [],
+    "audios": []
   },
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1791564844b950137402",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1791564844b950137402/cancel"
-  }
+  "created_at": 1791564844,
+  "finished_at": 1791564896
 }
 ```
 
-`result.images` 返回生成的图片（PNG），`url` 是数组，`expires_at` 是图片链接的过期时间戳。完整字段说明见[查询任务状态](/cn/api-reference/task/status)。
+`result.images[].url` 返回生成的图片（PNG）链接，请在有效期内下载归档。完整字段说明见[查询任务状态](/cn/api-reference/task/status)。
 
 ## 可用模型
 
-| 模型 ID | 定位 | 计费 |
-|---|---|---|
-| `mai-image-2.6` | 标准版 | 按实际 token 用量 |
-| `mai-image-2.6-flash` | 高速低价版，能力与参数同 `mai-image-2.6` | 按实际 token 用量，单价更低 |
+| 模型 ID | 定位 | 专有能力 | 计费 |
+|---|---|---|---|
+| `mai-image-2.7` | 新一代标准版 | 13 种固定画幅、1K / 2K、最多 5 图编辑 | 按实际 token 用量 |
+| `mai-image-2.7-flash` | 新一代高速低价版 | 与 `mai-image-2.7` 同参数，单价更低 | 按实际 token 用量 |
+| `mai-image-2.6` | 2.6 标准版 | 另支持 `auto` 画幅、精确 `width`/`height` 与 `web_grounding` | 按实际 token 用量 |
+| `mai-image-2.6-flash` | 2.6 高速低价版 | 与 `mai-image-2.6` 同参数，单价更低 | 按实际 token 用量 |
 
 ## 相关文档
 

@@ -1,49 +1,70 @@
 ---
-title: "模型列表"
-description: "查看可用模型与定价信息"
+title: "模型列表与命名规范"
+description: "查询在架模型目录、对外标准 Slug 规范与计费模式分类"
 ---
 
 ## 查询可用模型
+
+使用 API Key 查询当前密钥可调用的模型列表（接口会根据请求头自动返回 OpenAI、Anthropic 或 Gemini 兼容格式）：
 
 ```bash
 curl https://api.qingbo.ai/v1/models \
   -H "Authorization: Bearer YOUR_API_KEY"
 ```
 
-## 查询单个模型
+查询单个模型元数据：
 
 ```bash
 curl https://api.qingbo.ai/v1/models/{model_name} \
   -H "Authorization: Bearer YOUR_API_KEY"
 ```
 
+若需要免鉴权获取包含中文/英文展示名、多模态 `capabilities` 参数白名单与实时 `price_config` 的完整公开目录，可调用门户目录接口：
+
+```bash
+curl https://wave.qingbo.ai/api/qingbo/portal/catalog
+```
+
+## 对外模型命名规范
+
+WaveAPI 全站对外遵循统一的模型标识（Slug）规范，隐藏上游供应商私有后缀：
+
+| 线路档位 | Slug 规则 | 展示名称 | 路由与计费特点 |
+|---|---|---|---|
+| **官方标准版** | 官方标准小写连字符 Slug（如 `veo3.1-fast`、`gpt-image-2.6-flare`、`seedance-2.5`、`happywan`） | 模型标准名 | 对齐官方原生能力集与计费维度（Token 用量、按秒或按张），不暴露任何上游私有后缀 |
+| **经济版（Economy）** | 标准 Slug + **`-rev`** 后缀（如 `veo3.1-fast-rev`、`gpt-image-2.6-flare-rev`、`gemini-3.1-flash-image-rev`） | 标准名 + **经济版**（英文 **Economy**） | 高性价比经济路线，通常按固定张价或整片/秒价计费；参数集合以对应经济版文档为准 |
+
+<Note>
+**严格物理隔离**：官方标准版与 `-rev` 经济版使用完全独立的路由池，平台**绝不会**在两条路线之间隐式互相回落或自动替换。调用哪条路线完全由请求中的 `model` 字段决定。
+</Note>
+
 ## 计费类型
 
-| 类型 | 说明 | 适用 |
-|------|------|------|
-| Token 计费 | 按输入/输出 token 数量 | 文本生成、嵌入 |
-| 按次计费 | 每次请求固定费用 | 部分特殊端点 |
-| 图像计费 | 按生成数量和分辨率 | 图像生成 |
-| 视频计费 | 按时长和分辨率 | 视频生成 |
-| 音频计费 | 按音频时长 | TTS、STT |
+| 类型 | 计费维度与结算口径 | 适用范围 |
+|---|---|---|
+| **Token 阶梯 / 时段计费** | 按输入、输出、缓存读/写 Token 计费；部分模型含长上下文整单阶梯或 UTC 峰谷时段费率 | 文本对话、推理、嵌入 |
+| **图像 Token 用量计费** | 提交时按预估用量冻结，完成后按实际文本输入 + 图片输入 + 图片输出 Token 结算退差 | GPT Image 官方版、Nano Banana 官方版、MAI-Image、MiniMax H3 Image |
+| **图像按张计费** | 按成功出图张数 × 分辨率/画质档位固定单价计费（部分模型参考图按张另计） | `-rev` 经济版图像、Seedream、FLUX、Qwen Image、Wan Image、Kling Image 等 |
+| **视频按秒 / 整片 / Token 计费** | 按分辨率档 × 输出秒数（带参考/编辑视频时部分模型加计输入视频秒数）、整片固定价或视频输出 Token 结算 | HappyWan、Seedance、Veo 3.1、Kling、Vidu、MiniMax H3、Hailuo、Omni 等 |
+| **音频按字符 / 分钟 / 动作计费** | TTS 按输入字符数、转写按音频时长、音乐生成按动作（`generate` / `lyrics` / `extend` 等）计费 | TTS、Whisper / GPT-4o Transcribe、Suno、Flow Music |
 
 ## 支持的模型类别
 
 <CardGroup cols={2}>
   <Card title="文本生成" icon="comments" href="/cn/api-reference/text/overview">
-    完整模型目录、长上下文分档与各模型已验证能力
+    GPT-5 / GPT-6.2、Claude 4.6 / 5.5 / Fable 5.2、Gemini 4、DeepSeek V4、Qwen 3.8 / 4、GLM 5.3、MiniMax M4 等
   </Card>
   <Card title="图像生成" icon="image" href="/cn/api-reference/image/overview">
-    Gemini(Nano Banana)、GPT-Image、Seedream、Qwen Image、Wan Image 等
+    Nano Banana 2.1、GPT Image 2.6、Seedream 5.5、FLUX 3、Kling Image 4.0、MAI-Image 2.7、Midjourney 等
   </Card>
   <Card title="视频生成" icon="video" href="/cn/api-reference/video/overview">
-    Veo、Seedance、Kling、Hailuo、Vidu、Wan、Skyreels、HappyHorse 等
+    HappyWan / Prime、Seedance 2.0 / 2.5、Veo 3.1、Kling 3.0 / 4.0、Vidu Q4、MiniMax H3、Wan 3.0、Gemini Omni 1.2 等
   </Card>
   <Card title="音频处理" icon="headphones" href="/cn/api-reference/audio/tts">
-    Whisper、TTS、Suno、Flow Music
+    GPT-4o mini TTS、Whisper / GPT-4o Transcribe、Suno V6、Flow Music
   </Card>
 </CardGroup>
 
 <Tip>
-具体模型列表和定价请访问 [Explore](https://wave.qingbo.ai/explore) 查看最新信息。
+各模型实时单价与交互式算价器请访问 [模型市场](https://wave.qingbo.ai/explore) 与 [模型价目表](https://wave.qingbo.ai/pricing)，或调用[实时报价接口](/cn/api-reference/account/quote)。
 </Tip>

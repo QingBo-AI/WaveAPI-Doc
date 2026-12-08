@@ -1,0 +1,247 @@
+---
+title: "HappyWan Series"
+description: "Alibaba omni-modal video generation models: up to 45s long video and up to 70 omni-modal references across T2V, I2V, reference, edit, and extend workflows"
+api: "POST https://api.qingbo.ai/v1/tasks"
+---
+
+HappyWan is Alibaba's next-generation native audio-visual omni-modal video family, comprising `happywan` (HappyWan Standard) and `happywan-prime` (HappyWan Prime). Both models share `POST /v1/tasks`, supporting up to **45-second** single-pass generation (including `duration: -1` smart duration) and up to **70 omni-modal reference inputs** (50 images + 10 videos + 10 audio clips) across text-to-video, first/last-frame image-to-video, omni-modal reference-to-video, precision video editing, and video extension.
+
+## Quick start
+
+<CodeGroup>
+
+```bash Text-to-Video
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "happywan",
+    "action": "generate",
+    "prompt": "Cinematic aerial shot over misty snow-capped alpine gorges at dawn, golden sunlight breaking through clouds onto a mountain stream with natural wind and water ambience",
+    "resolution": "1080p",
+    "aspect_ratio": "16:9",
+    "duration": 10,
+    "generate_audio": true
+  }'
+```
+
+```bash First & Last Frame I2V
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "happywan-prime",
+    "action": "generate",
+    "prompt": "Smooth dolly-in as the flower bud unfolds in warm morning light",
+    "first_frame_image": "https://cdn.example.com/bud.jpg",
+    "last_frame_image": "https://cdn.example.com/bloom.jpg",
+    "resolution": "1080p",
+    "duration": 6
+  }'
+```
+
+```bash Omni-Modal Reference
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "happywan",
+    "action": "reference",
+    "prompt": "Preserve the protagonist outfit from the reference photos and camera rhythm from the reference video, walking down a neon street synced to the reference audio beat",
+    "image_urls": [
+      "https://cdn.example.com/char-front.jpg",
+      "https://cdn.example.com/char-side.jpg"
+    ],
+    "video_urls": ["https://cdn.example.com/camera-motion.mp4"],
+    "audio_urls": ["https://cdn.example.com/beat.mp3"],
+    "resolution": "1080p",
+    "aspect_ratio": "16:9",
+    "duration": -1
+  }'
+```
+
+```bash Video Edit
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "happywan-prime",
+    "action": "edit",
+    "prompt": "Transform the sunny street into a rainy cyberpunk night scene while preserving subject motion and camera trajectory",
+    "video_urls": ["https://cdn.example.com/source-clip.mp4"],
+    "resolution": "1080p",
+    "aspect_ratio": "adaptive",
+    "duration": -1
+  }'
+```
+
+```bash Video Extend
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "happywan",
+    "action": "extend",
+    "prompt": "As the train exits the tunnel, the view opens onto a panoramic sunlit coastline",
+    "video_urls": ["https://cdn.example.com/tunnel-clip.mp4"],
+    "resolution": "1080p",
+    "aspect_ratio": "adaptive",
+    "duration": 10
+  }'
+```
+
+</CodeGroup>
+
+Submission returns a `task_id`. Poll [`GET /v1/tasks/{task_id}`](/en/api-reference/task/status) for progress and terminal results, or pass `callback_url` for webhook delivery.
+
+## Request parameters
+
+<ParamField body="model" type="string" required>
+  Model slug: `happywan` (Standard) or `happywan-prime` (Prime — faster inference with discounted input-video billing).
+</ParamField>
+
+<ParamField body="action" type="string" default="generate">
+  Workflow action:
+  - `generate` — Text-to-video or first/last-frame image-to-video (also supports omni-reference when reference arrays are provided)
+  - `reference` — Omni-modal reference-to-video combining image, video, and audio references
+  - `edit` — Precision video editing (requires `video_urls`, forces `aspect_ratio: "adaptive"`, and automatically uses smart duration `-1`)
+  - `extend` — Video continuation (requires `video_urls` and `aspect_ratio: "adaptive"`)
+</ParamField>
+
+<ParamField body="prompt" type="string">
+  Scene, camera movement, dialogue/audio cue, or editing instruction. Required whenever no media inputs are provided.
+</ParamField>
+
+<ParamField body="resolution" type="string" default="1080p">
+  Output resolution tier: `480p`, `720p`, or `1080p`.
+</ParamField>
+
+<ParamField body="aspect_ratio" type="string" default="adaptive">
+  Output aspect ratio: `adaptive`, `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, or `21:9`. Both `edit` and `extend` require `adaptive`.
+</ParamField>
+
+<ParamField body="duration" type="integer">
+  Output video length in seconds:
+  - Fixed integer seconds: `2`–`45` (step `1`)
+  - Smart duration: `-1` (`0` is also normalized to `-1`), letting the model choose an optimal length between `2` and `45` seconds and settling on actual output seconds; `edit` always uses smart duration `-1`
+</ParamField>
+
+<ParamField body="generate_audio" type="boolean" default="true">
+  Generate native synchronized audio (dialogue, ambience, and music). Enabled by default; setting `false` produces silent video at the same rate.
+</ParamField>
+
+<ParamField body="first_frame_image" type="string">
+  First-frame image URL for `generate` frame-controlled I2V (cannot be combined with `image_urls`, `video_urls`, or `audio_urls` reference media).
+</ParamField>
+
+<ParamField body="last_frame_image" type="string">
+  Last-frame image URL used alongside `first_frame_image` for keyframe transitions.
+</ParamField>
+
+<ParamField body="image_urls" type="string[]">
+  Reference image URLs, up to **50 images** per task. Acts as omni-modal reference images by default, or as frame inputs under `generate` when `generation_type: "frame"` is specified.
+</ParamField>
+
+<ParamField body="video_urls" type="string[]">
+  Reference or source video URLs, up to **10 videos** per task (`2–45s` each, total combined length `<= 45s`). Required for `edit` and `extend`.
+</ParamField>
+
+<ParamField body="audio_urls" type="string[]">
+  Reference audio URLs, up to **10 audio clips** per task (`2–45s` each, total combined length `<= 45s`).
+</ParamField>
+
+<ParamField body="omni_reference_task_type" type="string">
+  Explicit workflow hint: `auto`, `reference`, `edit`, or `extend`. Normally omitted in favor of the top-level `action` field.
+</ParamField>
+
+<ParamField body="generation_type" type="string">
+  Role of `image_urls`: `frame` (first/last frame) or `reference` (reference images).
+</ParamField>
+
+<ParamField body="image_with_roles" type="object[]">
+  Role-tagged image objects `{"url": "https://...", "role": "..."}`, where `role` is one of `first_frame`, `last_frame`, or `reference_image`.
+</ParamField>
+
+<ParamField body="return_last_frame" type="boolean" default="false">
+  Return the final video frame as an additional JPEG image in `result.images` for multi-shot chaining.
+</ParamField>
+
+<ParamField body="watermark" type="boolean" default="false">
+  Apply a watermark to the output video.
+</ParamField>
+
+For shared task options (`callback_url`, `callback_events`, `Prefer: wait`, `Idempotency-Key`, and `X-WaveAPI-Max-Cost-USD`), see [Submit Task](/en/api-reference/task/submit).
+
+Neither model supports `n`, `seed`, `quality`, `prompt_extend`, or `output_format`. Any parameter outside those above returns HTTP `400` at zero cost.
+
+## Limits
+
+- Up to 50 images, 10 videos (total `<= 45s`), and 10 audio clips (total `<= 45s`) are supported — up to 70 omni-modal reference assets in a single task.
+- A prompt or at least one media input is required.
+- Frame controls cannot be mixed with reference media.
+- Video edit requires `video_urls` and `adaptive` aspect ratio (duration automatically uses smart duration `-1`).
+- Video extend requires `video_urls` and `adaptive` aspect ratio.
+- Each individual input video or input audio clip must be `2–45` seconds long, and each task outputs 1 video.
+
+## Pricing
+
+Both models bill by **resolution tier (`480p` / `720p` / `1080p`) × seconds**, with native synchronized audio included by default (setting `generate_audio: false` does not change the per-second rate):
+
+| Billable Component | `happywan` (Standard) | `happywan-prime` (Prime) |
+|---|---|---|
+| Output video duration | Resolution per-second rate × actual output seconds | Resolution per-second rate × actual output seconds |
+| Reference images (up to 50) | Free (no extra surcharge) | Free (no extra surcharge) |
+| Reference audio (up to 10, ≤45s) | Free (no extra surcharge) | Free (no extra surcharge) |
+| Input video duration (`video_urls`, ≤45s) | Billed at **100%** of the resolution's output per-second rate | Billed at **60%** of the resolution's output per-second rate |
+
+- **Smart duration (`duration: -1`) & `edit` settlement**: At submission, funds are held against the 45-second ceiling plus any input video seconds (`billing_status: "pending"`). Once completed, `cost_usd` (`billing_status: "settled"`) settles on **actual generated output seconds + input video seconds**, releasing unused held balance automatically.
+- Failed, cancelled, or empty-output tasks release all held funds in full (`cost_usd: 0`).
+
+<Note>
+Live per-second rates are available in [Explore](https://wave.qingbo.ai/explore), [Pricing](https://wave.qingbo.ai/pricing), and `POST https://wave.qingbo.ai/api/qingbo/portal/quote`.
+Reconcile final charges against `cost_usd` (USD, up to 6 decimal places) once `billing_status` is `"settled"`.
+</Note>
+
+## Response
+
+```json
+{
+  "task_id": "task-wave1789004688b950049238",
+  "model": "happywan",
+  "action": "generate",
+  "platform": "alibaba",
+  "status": "completed",
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 1.714,
+  "fail_reason": "",
+  "result": {
+    "images": [],
+    "videos": [
+      {
+        "url": "https://cdn.example.com/output/task-wave1789004688b950049238.mp4"
+      }
+    ],
+    "audios": []
+  },
+  "created_at": 1765152000,
+  "finished_at": 1765152062
+}
+```
+
+`result.videos[].url` delivers the generated MP4 video URL; when `return_last_frame: true` is set, the extracted last-frame JPEG URL appears in `result.images[].url`. See [Query Task Status](/en/api-reference/task/status) for full response field definitions.
+
+## Available models
+
+| Model ID | Tier | Actions | Resolutions | Duration (s) | Omni-Reference Caps |
+|---|---|---|---|---|---|
+| `happywan` | Standard | `generate` · `reference` · `edit` · `extend` | `480p` · `720p` · `1080p` | `2–45` or `-1` (smart) | 50 images + 10 videos (≤45s) + 10 audios (≤45s) |
+| `happywan-prime` | Prime (60% input video rate) | `generate` · `reference` · `edit` · `extend` | `480p` · `720p` · `1080p` | `2–45` or `-1` (smart) | 50 images + 10 videos (≤45s) + 10 audios (≤45s) |
+
+## Related
+
+- [Video Generation Overview](/en/api-reference/video/overview)
+- [Real-Time Quote & Spend Guard](/en/api-reference/account/quote)
+- [Submit Task](/en/api-reference/task/submit)
+- [Query Task Status](/en/api-reference/task/status)
+- [Task System](/en/docs/task-system)

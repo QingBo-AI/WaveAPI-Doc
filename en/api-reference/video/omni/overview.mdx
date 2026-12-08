@@ -1,15 +1,21 @@
 ---
 title: "Omni Video Series"
-description: "The all-in-one Gemini Omni video models: three model IDs, two ways to set the length, two billing shapes"
+description: "The all-in-one Gemini Omni video family: five model IDs spanning 1.2 Official/Economy, 1.1, and Ext routes"
 ---
 
-Omni is Gemini's all-in-one video line: text-to-video, image-to-video and reference-video editing all run on the same model, served on `POST /v1/tasks`. Switching models means changing `model` and nothing else. The three models differ in **how the length is decided** (a duration you send, or one the model picks), **how reference material is supplied**, and **what they are billed on**.
+Omni is Gemini's all-in-one video line: text-to-video, image-to-video, and video editing/continuation run through `POST /v1/tasks`. Switching models means changing `model` and nothing else. The five models differ in **how clip length is controlled** (fixed tiers, custom 3–15s integer seconds, or model-chosen length), **reference and editing capabilities**, and **settlement rules**.
 
 ## Available models
 
 <CardGroup cols={2}>
+  <Card title="Gemini Omni 1.2 Flash" href="/en/api-reference/video/omni/gemini-omni-1-2">
+    `gemini-omni-1.2-flash` · Official 1.2 route, 3–15s custom duration, 360p to 4K, first frame and up to 10 reference images; settled on actual usage
+  </Card>
+  <Card title="Gemini Omni 1.2 Flash Economy" href="/en/api-reference/video/omni/gemini-omni-1-2">
+    `gemini-omni-1.2-flash-rev` · Economy 1.2 route, 3–15s, 360p to 4K, `generate` / `edit` / `extend` (1 source video ≤15s + up to 10 reference images); billed by resolution × seconds
+  </Card>
   <Card title="Omni-Flash-Ext" href="/en/api-reference/video/omni/omni-flash-ext">
-    `omni-flash-ext` · fixed 4 / 6 / 8 / 10 second clips, 360p to 4K, a single first frame, 1 or 3 fused reference images, or a reference video as motion reference; billed at a whole-clip price by resolution × duration, or per second of the reference video
+    `omni-flash-ext` · fixed 4 / 6 / 8 / 10 second clips, 360p to 4K, a single first frame, 1 or 3 fused reference images, or a reference video as motion reference; billed at a whole-clip price by resolution × duration
   </Card>
   <Card title="Gemini Omni 1.1 Flash" href="/en/api-reference/video/omni/gemini-omni-flash">
     `gemini-omni-1.1-flash` · model-chosen length of 3–10 s, 360p to 4K, first/last frames and up to 10 reference images; billed by resolution tier × seconds
@@ -23,6 +29,8 @@ Omni is Gemini's all-in-one video line: text-to-video, image-to-video and refere
 
 | Need | Recommended model | Why |
 |---|---|---|
+| Custom 3–15s integer duration up to 4K on the latest generation | `gemini-omni-1.2-flash` or `gemini-omni-1.2-flash-rev` | Version 1.2 accepts any integer `3–15s` across `360p`–`4k` |
+| Source video editing (`edit`) or continuation (`extend`) | `gemini-omni-1.2-flash-rev` | Accepts 1 source video up to 15s alongside up to 10 reference images |
 | An exact clip length | `omni-flash-ext` | `duration` is a request parameter: `4`, `6`, `8` or `10` |
 | A price you can compute before submitting | `omni-flash-ext` | Without a reference video, resolution and duration are the only billing dimensions |
 | A transition between a first and a last frame | `gemini-omni-1.1-flash` | It accepts `first_frame_image` and `last_frame_image` |
@@ -65,6 +73,7 @@ A successful submission returns a `task_id`. Retrieve the result with [`GET /v1/
 
 ## Related
 
+- [Gemini Omni 1.2 Flash](/en/api-reference/video/omni/gemini-omni-1-2)
 - [Omni-Flash-Ext](/en/api-reference/video/omni/omni-flash-ext)
 - [Gemini Omni Flash](/en/api-reference/video/omni/gemini-omni-flash)
 - [Video Generation Overview](/en/api-reference/video/overview)

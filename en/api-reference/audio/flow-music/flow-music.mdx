@@ -110,7 +110,7 @@ Lyrics generation requires a prompt.
 
 **Billed per call, with a different price for each action.** `generate` has one flat rate and `lyrics` another, and `generate` costs distinctly more. Neither `length`, `bpm`, `version` nor lyric length changes the rate — the action is the only billing dimension, so the cost of a call is known in advance.
 
-Rates are in `price_config.audio_prices` on `GET /v1/models`, keyed by action, and in the console's Model Market. What a single call actually cost is the `cost` field on the task response — an integer quota at **500,000 quota = 1 USD**, not dollars.
+Live per-action rates are available via [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/en/api-reference/account/quote), `price_config.audio_prices` on `GET https://wave.qingbo.ai/api/qingbo/portal/catalog` (keyed by action), and the console's Model Market. The actual USD charge for a call is the `cost_usd` field on the task response (6-decimal USD).
 
 Only a successful result is billed. Failed and cancelled tasks, and tasks that return nothing deliverable, are refunded in full.
 
@@ -124,23 +124,20 @@ Only a successful result is billed. Failed and cancelled tasks, and tasks that r
   "model": "flow-music",
   "action": "generate",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1788768730,
-  "completed_at": 1788768792,
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.0675,
   "result": {
+    "images": [],
+    "videos": [],
     "audios": [
       {
-        "expires_at": 1789089508,
-        "url": ["https://cdn.example.com/result.m4a"]
+        "url": "https://cdn.example.com/result.m4a"
       }
     ]
   },
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238/cancel"
-  },
-  "billing_status": "settled",
-  "cost": 33750
+  "created_at": 1788768730,
+  "finished_at": 1788768792
 }
 ```
 
@@ -150,31 +147,26 @@ Only a successful result is billed. Failed and cancelled tasks, and tasks that r
   "model": "flow-music",
   "action": "lyrics",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1788769450,
-  "completed_at": 1788769485,
-  "result": {
-    "audios": {
-      "lyrics": [
-        {
-          "lyrics": "[Verse 1]\nSalt on my shoulders\n...",
-          "title": "Wed to Ground"
-        }
-      ]
-    }
-  },
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238/cancel"
-  },
+  "progress": 100,
   "billing_status": "settled",
-  "cost": 11250
+  "cost_usd": 0.0225,
+  "result": {
+    "images": [],
+    "videos": [],
+    "audios": [
+      {
+        "url": "lyrics"
+      }
+    ]
+  },
+  "created_at": 1788769450,
+  "finished_at": 1788769485
 }
 ```
 
 </CodeGroup>
 
-`generate` returns its output in `result.audios[]`, one track per task: `url` is an array of audio links and `expires_at` is when those links stop working.
+`generate` returns its output in `result.audios[]`, one track per task, where `url` is the audio URL string; download and archive the file promptly after completion.
 
 `lyrics` returns no audio: the lyric text sits in the `lyrics` field of each `result.audios.lyrics[]` entry, alongside `title`. Both feed straight back into `generate` as `lyrics` and `title`.
 

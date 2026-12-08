@@ -2,7 +2,7 @@
 
 > 后台按**组**逐批上架模型，每上架一组就按本文更新一次文档。
 > 目的：不同人在不同时间写出的页面形状一致，且每个字都能在模型组里查到出处。
-> 建立：2026-09-06（随 GPT Image 组上架）。
+> 建立：2026-09-06；2026-12-08 升级对齐 WaveAPI v3（实时目录 SSoT、`cost_usd` 结算响应、`-rev` 经济版命名规范与预算保护头）。
 
 ---
 
@@ -38,9 +38,10 @@
 
 | 来源 | 取什么 | 备注 |
 |---|---|---|
-| `GET /v1/models`（需 Key） | 已启用模型的 `id` / `tags` / `price_config` / `description` | 与 C 端看到的完全一致 |
-| `GET /v1/models/{id}` | 单个模型；**注意它能解析到"停用"组**，判断是否上架要以列表为准 | |
-| 管理端 `GET /admin/waveapi/model-groups?modality=image&page_size=500` | `capabilities` 全量（`supported_actions` / `supported_common_params` / `specific_parameters` / `constraints` / `aspect_ratios` / `resolutions` / `qualities` / `max_image_inputs` / `default_*`）、`active_route_count`、`enable` | 后台会话下调用 |
+| `GET https://wave.qingbo.ai/api/qingbo/portal/catalog` | 已启用且有有效定价模型的 `code` / `display_name` / `descriptions` / `capabilities` / `price_config` / `billing_mode` | WaveAPI v3 公开单一真相源（含 fail-closed 零价过滤） |
+| `GET /v1/models`（需 Key） | API 侧可用模型列表与协议适配视图 | 与客户端 SDK 看到的列表一致 |
+| `POST https://wave.qingbo.ai/api/qingbo/portal/quote` | 按 `slug` + `action` + `params` 实时试算零售美元报价 | 验证 `billing_expr` / `plugin_billing_expr` 与 `price_config` 一致性 |
+| `WaveAPI/plugins/tasks/*/plugin.js` | 内置任务插件参数归一化、默认智能时长（`duration: -1`）与完成态 `extractUsageOnComplete` 结算维度 | 代码级转发与计量真相源 |
 
 **字段 → 文档位置对照**
 
@@ -149,14 +150,14 @@ APIMart 的 `midjourney/` 有 17 页、`audios/suno/` 有 30 页，是因为**�
   （文本类的教训：契约相同却一模型一页，74 页里 55 页是复制品，只差模型名和日期。）
 
 > 两个已判过的例子：
-> **GPT Image** 官方 vs 逆向——5 个专有参数 vs 0 个、有画质档 vs 无、按 token vs 按张，
+> **GPT Image** 官方版 vs 经济版——5 个专有参数 vs 0 个、有画质档 vs 无、按 token vs 按张，
 > 三条结构性差异 → **拆页**。
 > **Nano Banana 经济版**三档——同 action、同参数集（都无专有参数）、同计费模型（按张），
 > 只差画幅数量（11 / 15）、分辨率档（`1k 2k` / 仅 `1k`）和单价 → **合成一页**，
 > 用一张四列模型表区分。
 
-> GPT Image 的判定：官方线路有 5 个专有参数、3 档画质、16 张参考图上限、按 token 结算；
-> 逆向线路 0 个专有参数、无画质档、15 张上限、按张固定价 → **拆页**。
+> GPT Image 的判定：官方版有 5 个专有参数、3 档画质、16 张参考图上限、按 token 结算；
+> 经济版（`-rev`）0 个专有参数、无画质档、15 张上限、按张固定价 → **拆页**。
 
 ---
 
@@ -211,7 +212,7 @@ frontmatter: title · description · api（写全 URL，Mintlify 的 Try it 读�
 | 9 | 流式 | Streaming | 流式事件与非流式响应结构不同时 |
 | 10 | 用量与计费 | Usage and billing | 文本类必写 |
 | 11 | 当前不支持 | Not supported | 有会返回 400 的请求形状时；写成列表，收尾一句「以上请求返回 `400`，不计费」 |
-| 12 | 与官方线路的区别 | Official vs reverse | 逆向线路页 |
+| 12 | 与官方版的区别 | Official vs Economy | `-rev` 经济版页面 |
 | 13 | 相关文档 | Related | 必写 |
 
 ### 4.4 开头一段的写法
@@ -234,7 +235,7 @@ Anthropic 原生 Messages 接口，为已有 Anthropic SDK 的应用保留，只
 ## 相关文档
 
 - [GPT Image 系列](/cn/api-reference/image/gpt-image/overview)
-- [GPT Image 2 逆向版](/cn/api-reference/image/gpt-image/gpt-image-2-rev)
+- [GPT Image 2 经济版](/cn/api-reference/image/gpt-image/gpt-image-2-rev)
 - [提交任务](/cn/api-reference/task/submit)
 - [查询任务状态](/cn/api-reference/task/status)
 - [任务系统](/cn/docs/task-system)
@@ -247,9 +248,10 @@ Anthropic 原生 Messages 接口，为已有 Anthropic SDK 的应用保留，只
 
 | 概念 | 全站写法 | 不要写 |
 |---|---|---|
-| 计费单位 | quota（`500,000 quota = 1 USD`） | 额度 / credits / 点数 |
-| 模型 | 模型 | 型号 |
-| 线路 | 官方版 / 逆向版 | 官方线路 / 逆向线路（作标题时）|
+| 品牌名 | WaveAPI | QWave API / 清波 API（仅可作生态说明“清波旗下 WaveAPI”） |
+| 计费单位 | 异步任务响应 `cost_usd`（美元，6 位小数）；文本响应 `usage.cost` 为整数 quota（`500,000 quota = 1 USD`） | 额度 / credits / 点数 |
+| 模型 | 模型（全站统一官方标准 Slug，经济版统一 `-rev` 后缀） | 型号 / 供应商私有后缀（如 `-YH`、`-apimart`） |
+| 线路档位 | 官方版 / 经济版（英文 Official / Economy） | 逆向 / 逆向版 / 逆向线路 / 官转 / Official vs reverse |
 | 家族 | XX 系列 | XX 模型家族 |
 
 跨页锚点先在本地站点点开验证：Mintlify 的中文锚点会去掉全角括号和冒号，
@@ -269,17 +271,15 @@ Anthropic 原生 Messages 接口，为已有 Anthropic SDK 的应用保留，只
 
 三种模板都要带的两句：
 
-- 失败、取消或上游成功但无可交付结果 → 预扣**全额退回**。
-- 最终费用以任务响应里的 `cost` 为准，`cost` 是**整数 quota 不是美元**（500,000 quota = 1 USD）。
+- 失败、取消或上游成功但无可交付结果 → 冻结资金**全额退回**（`cost_usd: 0`）。
+- 最终费用以终态任务响应（`billing_status: "settled"`）里的 `cost_usd`（美元，精确到 6 位小数）为准；内部底层账本按 `500,000 quota = 1 USD` 核算。
 
 以及这段固定的实时价指引，直接抄进「计费」小节（英文版在 `en/` 同位置页里取）：
 
 ```mdx
 <Note>
-**本站文档不列具体单价。** 单价会随上游调整，写进文档迟早和实际对不上；本节只讲**计费维度与口径**。
-
-看实时单价：`GET /v1/models` 的 `price_config`，或控制台「模型市场」。
-看这一单实际花了多少：任务响应里的 `cost`（整数 quota，500,000 quota = 1 USD）。
+各模型实时单价见 [模型市场](https://wave.qingbo.ai/explore)、[模型价目表](https://wave.qingbo.ai/pricing) 或实时报价接口 `POST https://wave.qingbo.ai/api/qingbo/portal/quote`。
+单次任务实际扣费以终态响应（`billing_status: "settled"`）中的 `cost_usd`（USD）为准。
 </Note>
 ```
 
@@ -379,8 +379,8 @@ Anthropic 原生 Messages 接口，为已有 Anthropic SDK 的应用保留，只
 ### 7.4 自查
 
 ```bash
-grep -rnE "验收|渠道|预扣|实测|联调|本轮|本批|模型组|不承诺|照抄" --include=*.mdx cn/api-reference
-grep -rnE "acceptance|not accepted|route-declared|quota is reserved|exercised" --include=*.mdx en/api-reference
+grep -rnE "验收|渠道|预扣|实测|联调|本轮|本批|模型组|不承诺|照抄|逆向|官转" --include=*.mdx cn/api-reference
+grep -rnE "acceptance|not accepted|route-declared|quota is reserved|exercised|Official vs reverse|\(Reverse\)|reverse route|reverse line" --include=*.mdx en/api-reference
 grep -rnE "本页未列出|见上一节|写在表下|怎么选|拿全|就够|花多少|型号|我们|本站" --include=*.mdx cn/api-reference
 grep -rnE "do not budget|when unsure|before you send it|not listed on this page" --include=*.mdx en/api-reference
 ```

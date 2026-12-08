@@ -1,51 +1,192 @@
 ---
-title: "Gemini Omni 1.2 Flash 经济版"
-description: "异步生成、参数范围、实际用量计费与真实效果示例"
+title: "Gemini Omni 1.2 Flash"
+description: "Google Gemini Omni 1.2 Flash 官方版与经济版（-rev）：3–15 秒、360p 至 4K 视频生成，经济版另支持视频编辑与续写"
 api: "POST https://api.qingbo.ai/v1/tasks"
 ---
 
-模型 ID：`gemini-omni-1.2-flash-rev`.
-
-`-rev` 对应 **经济版 / Economy**。1.2 是独立型号，不会替换旧 1.1 或 `omni-flash-ext`。
+Gemini Omni 1.2 Flash 是独立的新一代一体化视频模型，包含官方版 `gemini-omni-1.2-flash` 与经济版 `gemini-omni-1.2-flash-rev`（不会替换 1.1 系列或 `omni-flash-ext`）。两款模型共用 `POST /v1/tasks`，均支持 `3–15` 秒、`360p` 至 `4k` 分辨率的文生视频、首帧图生视频与最多 10 张参考图融合；经济版 `gemini-omni-1.2-flash-rev` 在此基础上额外开放 `edit`（视频编辑）与 `extend`（视频续写）动作。
 
 ## 快速开始
 
-```bash
-curl https://api.qingbo.ai/v1/tasks \
+<CodeGroup>
+
+```bash 官方版文生视频
+curl -X POST https://api.qingbo.ai/v1/tasks \
   -H "Authorization: Bearer $WAVE_API_KEY" \
   -H "Content-Type: application/json" \
-  -H "Idempotency-Key: gemini-omni-1.2-flash-example-001" \
+  -H "Idempotency-Key: gemini-omni-1.2-official-001" \
+  -d '{
+    "model": "gemini-omni-1.2-flash",
+    "action": "generate",
+    "prompt": "Warm sunset caustics move across an amber glass orb resting in a shallow reflecting pool, subtle camera glide, no text.",
+    "resolution": "1080p",
+    "aspect_ratio": "16:9",
+    "duration": 6
+  }'
+```
+
+```bash 经济版参考图生视频
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
   -d '{
     "model": "gemini-omni-1.2-flash-rev",
     "action": "generate",
-    "prompt": "Warm sunset caustics move across an amber glass orb resting in a shallow reflecting pool, subtle camera glide, no text.",
+    "prompt": "保持参考图角色外观，在海边栈道迎风缓步前行，镜头侧向跟随",
+    "image_urls": ["https://cdn.example.com/character.png"],
     "resolution": "720p",
     "aspect_ratio": "16:9",
-    "duration": 3
-}'
+    "duration": 5
+  }'
 ```
 
-提交后用 [`GET /v1/tasks/{task_id}`](/cn/api-reference/task/status) 查询原任务。`completed` 表示生成完成；同时检查 `billing_status`。结果链接在 `result.videos[0].url[]`，请及时下载归档；轮询超时后继续查询原任务，避免重复提交。
+```bash 经济版视频编辑
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gemini-omni-1.2-flash-rev",
+    "action": "edit",
+    "prompt": "将午后阳光改为黄昏紫金色霞光，保留海浪与主体运动轨迹",
+    "video_urls": ["https://cdn.example.com/source-clip.mp4"],
+    "resolution": "1080p"
+  }'
+```
 
-## 参数范围
+```bash 经济版视频续写
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gemini-omni-1.2-flash-rev",
+    "action": "extend",
+    "prompt": "镜头继续向前推进，穿过拱门展现开阔庭院",
+    "video_urls": ["https://cdn.example.com/source-clip.mp4"],
+    "resolution": "1080p",
+    "duration": 5
+  }'
+```
 
-| 参数 | 范围 |
-|---|---|
-| `action` | `generate` |
-| `duration` | 3–15 整数秒，默认 10 |
-| `resolution` | 360p / 720p / 1080p / 4k，默认 720p |
-| `aspect_ratio` | `16:9` / `9:16`，默认 16:9 |
-| 图片输入 | `image_urls` 或 `first_frame_image`，最多 10 张 |
-| `watermark` | 默认 false |
+</CodeGroup>
 
-本次开放文生视频与图片输入生成；视频编辑、视频参考和续写尚未开放。
+提交成功后返回 `task_id`。通过 [`GET /v1/tasks/{task_id}`](/cn/api-reference/task/status) 轮询进度与生成结果；轮询超时后请继续查询原任务，避免重复提交。
+
+## 请求参数
+
+<ParamField body="model" type="string" required>
+  模型标识：`gemini-omni-1.2-flash`（官方版）或 `gemini-omni-1.2-flash-rev`（经济版）。两条路线物理隔离，不会自动回退或串线。
+</ParamField>
+
+<ParamField body="action" type="string" default="generate">
+  - `generate` — 文生视频、首帧图生视频或参考图生视频（官方版与经济版均支持）
+  - `edit` — 视频编辑，须传 `video_urls`（仅 `gemini-omni-1.2-flash-rev` 支持）
+  - `extend` — 视频续写，须传 `video_urls`（仅 `gemini-omni-1.2-flash-rev` 支持）
+</ParamField>
+
+<ParamField body="prompt" type="string" required>
+  画面内容、运镜方式或编辑续写指令。
+</ParamField>
+
+<ParamField body="resolution" type="string" default="720p">
+  输出分辨率档位：`360p`、`720p`、`1080p`、`4k`。
+</ParamField>
+
+<ParamField body="aspect_ratio" type="string" default="16:9">
+  画面宽高比：`16:9` 或 `9:16`。经济版 `extend` 续写时画幅自动沿用源视频。
+</ParamField>
+
+<ParamField body="duration" type="integer">
+  输出视频时长（秒）：
+  - `generate`：`3`–`15` 整数秒
+  - `edit`（仅经济版）：输出沿用源视频时长，请省略 `duration`（或传 `0`）
+  - `extend`（仅经济版）：续写新增时长，支持 `3`–`10` 整数秒
+</ParamField>
+
+<ParamField body="first_frame_image" type="string">
+  首帧图片 URL，作为视频起始画面。
+</ParamField>
+
+<ParamField body="image_urls" type="string[]">
+  参考图片 URL 数组，最多 **10 张**。经济版在 `edit` 与 `extend` 时也允许连同源视频一并提供参考图。
+</ParamField>
+
+<ParamField body="video_urls" type="string[]">
+  仅 `gemini-omni-1.2-flash-rev` 在 `edit` 或 `extend` 动作下支持：传入 1 段最长 15 秒的源视频 URL。官方版 `gemini-omni-1.2-flash` 不接受此字段。
+</ParamField>
+
+<ParamField body="watermark" type="boolean" default="false">
+  是否在输出视频中添加水印。
+</ParamField>
+
+通用的 `callback_url`、`callback_events`、`Prefer: wait`、`Idempotency-Key` 与 `X-WaveAPI-Max-Cost-USD` 预算上限请求头见 [提交任务](/cn/api-reference/task/submit)。
+
+两款模型均不接受 `n`、`seed`、`quality` 与 `audio_urls`。以上之外的参数会返回 `400`，不计费。
+
+## 限制
+
+- 每次任务输出 1 条视频；参考图片最多 10 张。
+- `gemini-omni-1.2-flash-rev` 编辑或续写须使用源视频 URL：请提供 1 段最长 15 秒的源视频，可以同时提供参考图。
+- `gemini-omni-1.2-flash-rev` 编辑沿用源视频时长，请省略 `duration`；续写新增 `3–10` 秒，画幅沿用源视频。
 
 ## 计费
 
-官方版目前未通过可用性验收，暂未开放。经济版按生成秒数计费：360p **$0.018/s**，720p / 1080p **$0.027/s**，4K **$0.063/s**。
+官方版与经济版采用不同的结算口径，请按需求显式选择对应 `model`：
 
-## 真实效果
+| 模型 ID | 路线定位 | 计费结算方式 |
+|---|---|---|
+| `gemini-omni-1.2-flash` | 官方版 | 按分辨率档预估冻结（最低起计 10 秒），完成后按上游实际用量（`settle_video_by_usage: true`）结算并退还差额 |
+| `gemini-omni-1.2-flash-rev` | 经济版 | 按输出分辨率档（`360p` / `720p` / `1080p` / `4k`）× 秒数固定档位结算 |
+
+只有成功出片才计费；任务失败、取消或无可用视频产出时冻结余额全额退回（`cost_usd: 0`）。
+
+<Note>
+各模型实时单价见 [模型市场](https://wave.qingbo.ai/explore)、[模型价目表](https://wave.qingbo.ai/pricing) 或实时报价接口 `POST https://wave.qingbo.ai/api/qingbo/portal/quote`。
+单次任务实际扣费以终态响应（`billing_status: "settled"`）中的 `cost_usd`（USD，最多 6 位小数）为准。
+</Note>
+
+## 响应
+
+```json
+{
+  "task_id": "task-wave1789004688b950049270",
+  "model": "gemini-omni-1.2-flash-rev",
+  "action": "generate",
+  "platform": "gemini",
+  "status": "completed",
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.135,
+  "fail_reason": "",
+  "result": {
+    "images": [],
+    "videos": [
+      {
+        "url": "https://cdn.example.com/output/task-wave1789004688b950049270.mp4"
+      }
+    ],
+    "audios": []
+  },
+  "created_at": 1765152800,
+  "finished_at": 1765152838
+}
+```
+
+`result.videos[].url` 返回生成的视频链接，请在有效期内下载归档。完整响应字段说明见 [查询任务状态](/cn/api-reference/task/status)。
 
 <video controls playsInline loop muted src="https://s3.qingbo.ai/qingbo-public/waveapi/site/assets/2026/11/7819af30-f94e-4558-a577-de1af8673e7a.mp4" />
 
-以上素材由对应型号真实生成并转存。
+## 可用模型
+
+| 模型 ID | 路线 | 动作 | 分辨率 | 时长（秒） | 媒体输入 |
+|---|---|---|---|---|---|
+| `gemini-omni-1.2-flash` | 官方版 | `generate` | `360p` · `720p` · `1080p` · `4k` | `3–15` | 首帧图、最多 10 张参考图 |
+| `gemini-omni-1.2-flash-rev` | 经济版 | `generate` · `edit` · `extend` | `360p` · `720p` · `1080p` · `4k` | `generate` `3–15`；`edit` 沿用源视频；`extend` `3–10` | 首帧图、最多 10 张参考图、1 段 ≤15s 源视频 |
+
+## 相关文档
+
+- [Omni 视频系列](/cn/api-reference/video/omni/overview)
+- [Gemini Omni Flash](/cn/api-reference/video/omni/gemini-omni-flash)
+- [Omni-Flash-Ext](/cn/api-reference/video/omni/omni-flash-ext)
+- [提交任务](/cn/api-reference/task/submit)
+- [查询任务状态](/cn/api-reference/task/status)
+- [任务系统](/cn/docs/task-system)

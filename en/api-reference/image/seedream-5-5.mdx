@@ -1,51 +1,154 @@
 ---
 title: "Seedream 5.5"
-description: "Asynchronous generation, accepted parameters, metered billing and real output examples"
+description: "ByteDance Seedream 5.5 image generation and multi-reference editing: up to 4K (8.29MP) output, 10 reference images, and native transparent PNG backgrounds"
 api: "POST https://api.qingbo.ai/v1/tasks"
 ---
 
-Model IDs: `seedream-5.5`.
+ByteDance's `seedream-5.5` image generation and editing model runs on `POST /v1/tasks`. It supports `1k`, `1.5k`, `2k`, and `4k` resolutions (up to 8.29 megapixels, such as `3840×2160` at `16:9` or `2880×2880` at `1:1`), 10 aspect ratios, multi-image editing with up to 10 reference images, and native transparent RGBA output. For synchronous generation or earlier `seedream-4.x` / `5.0-lite` variants, see [Seedream Series](/en/api-reference/image/seedream).
 
 ## Quick start
 
-```bash
-curl https://api.qingbo.ai/v1/tasks \
+<CodeGroup>
+
+```bash 4K Text-to-Image
+curl -X POST https://api.qingbo.ai/v1/tasks \
   -H "Authorization: Bearer $WAVE_API_KEY" \
   -H "Content-Type: application/json" \
-  -H "Idempotency-Key: seedream-5.5-example-001" \
+  -H "Idempotency-Key: seedream-5.5-4k-001" \
   -d '{
     "model": "seedream-5.5",
     "action": "generate",
     "prompt": "A sculptural translucent glass vase with one white calla lily on pale limestone, exquisite daylight, restrained editorial composition, no text.",
-    "resolution": "2k",
-    "aspect_ratio": "3:4",
-    "n": 1,
+    "resolution": "4k",
+    "aspect_ratio": "16:9",
     "output_format": "png"
-}'
+  }'
 ```
 
-Poll the original task with [`GET /v1/tasks/{task_id}`](/en/api-reference/task/status). Check both `status` and `billing_status`. Output URLs are in `result.images[].url[]`; download them before expiration. A client timeout does not justify a new submission.
+```bash Multi-Reference Edit
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "seedream-5.5",
+    "action": "edit",
+    "prompt": "Combine the vessel silhouette from reference 1 with the ceramic glaze texture from reference 2 on a transparent background",
+    "image_urls": [
+      "https://cdn.example.com/vessel-shape.png",
+      "https://cdn.example.com/glaze-texture.png"
+    ],
+    "resolution": "2k",
+    "aspect_ratio": "1:1",
+    "output_format": "png",
+    "background": "transparent"
+  }'
+```
 
-## Accepted parameters
+</CodeGroup>
 
-| Parameter | Range |
-|---|---|
-| `action` | `generate` / `edit`; editing requires `image_urls` |
-| `resolution` | `1k` / `1.5k` / `2k`; default `2k` |
-| `n` | 1 only |
-| `image_urls` | Up to 10 editing references; every reference is billed |
-| `output_format` | `png` (default) / `jpeg` |
-| `background` | `auto` / `opaque` / `transparent`; transparency requires PNG |
-| `watermark` | Boolean; default false |
+Submission returns a `task_id`. Poll [`GET /v1/tasks/{task_id}`](/en/api-reference/task/status) for completion, or include [`Prefer: wait=60`](/en/api-reference/task/submit#in-request-waiting-prefer-wait) to wait inline.
 
-Exact pixel sizes, layered output and 3K / 4K are not yet exposed. Upstream launch limits can cause HTTP 429 or queues; reduce concurrency and keep polling already submitted tasks.
+## Request parameters
 
-## Billing
+<ParamField body="model" type="string" required>
+  Always `seedream-5.5`.
+</ParamField>
 
-Per output: 1K / 1.5K **$0.014625**, 2K **$0.02559375**. Add **$0.00585** for every input reference, including the first. Exact sizes that can cross pixel-price tiers are not exposed.
+<ParamField body="action" type="string" default="generate">
+  - `generate` — Text-to-image generation
+  - `edit` — Reference-guided editing and multi-image composition (requires `image_urls`)
+</ParamField>
 
-## Real outputs
+<ParamField body="prompt" type="string" required>
+  Visual description or editing instruction.
+</ParamField>
+
+<ParamField body="resolution" type="string" default="2k">
+  Output resolution tier: `1k`, `1.5k`, `2k`, or `4k` (up to ~8.29 megapixels at `4k`).
+</ParamField>
+
+<ParamField body="aspect_ratio" type="string" default="1:1">
+  Output aspect ratio: `1:1`, `4:3`, `3:4`, `16:9`, `9:16`, `3:2`, `2:3`, `21:9`, `2:1`, `1:2`.
+</ParamField>
+
+<ParamField body="image_urls" type="string[]">
+  Reference image URLs (`1–10` images under `action: "edit"`).
+</ParamField>
+
+<ParamField body="output_format" type="string" default="png">
+  Output image encoding: `png` or `jpeg`. Must be `png` when requesting a transparent background.
+</ParamField>
+
+<ParamField body="background" type="string" default="auto">
+  Background alpha mode: `auto`, `opaque`, or `transparent` (`transparent` requires `output_format: "png"`).
+</ParamField>
+
+<ParamField body="watermark" type="boolean" default="false">
+  Apply a watermark to the generated image.
+</ParamField>
+
+<ParamField body="n" type="integer" default="1">
+  Number of images to generate; fixed at `1`.
+</ParamField>
+
+For shared task options (`callback_url`, `callback_events`, `Prefer: wait`, `Idempotency-Key`, and `X-WaveAPI-Max-Cost-USD`), see [Submit Task](/en/api-reference/task/submit).
+
+This model does not support `quality` or `seed`. Any parameter outside those above returns HTTP `400` at zero cost.
+
+## Limits
+
+- Each task outputs `1` image; `edit` accepts up to `10` reference images.
+- `background: "transparent"` requires `output_format: "png"`.
+- During peak upstream load, tasks may queue longer — continue polling the original `task_id` (or retry with the same `Idempotency-Key`) rather than creating duplicate jobs.
+
+## Pricing
+
+Billed **per output image by resolution tier (`1k` / `1.5k` / `2k` / `4k`)**, plus a `ref_image` add-on fee for every input reference image supplied:
+
+- `1k` and `1.5k` share the base resolution tier, while `2k` and `4k` use their respective higher resolution tiers; omitting `resolution` bills at the `2k` default.
+- In `edit` mode, every reference image in `image_urls` (including the first image) adds one `ref_image` fee.
+- You pay only for successful outputs; failed or cancelled tasks release all held balance in full (`cost_usd: 0`).
+
+<Note>
+Live per-image rates are available in [Explore](https://wave.qingbo.ai/explore), [Pricing](https://wave.qingbo.ai/pricing), and `POST https://wave.qingbo.ai/api/qingbo/portal/quote`.
+Reconcile final charges against `cost_usd` (USD, up to 6 decimal places) once `billing_status` is `"settled"`.
+</Note>
+
+## Response
+
+```json
+{
+  "task_id": "task-wave1789004688b950049260",
+  "model": "seedream-5.5",
+  "action": "generate",
+  "platform": "doubao",
+  "status": "completed",
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.0711,
+  "fail_reason": "",
+  "result": {
+    "images": [
+      {
+        "url": "https://cdn.example.com/output/task-wave1789004688b950049260.png"
+      }
+    ],
+    "videos": [],
+    "audios": []
+  },
+  "created_at": 1765152600,
+  "finished_at": 1765152615
+}
+```
+
+`result.images[].url` delivers the generated image URL; download and archive it before expiration. See [Query Task Status](/en/api-reference/task/status) for complete response fields.
 
 ![seedream55](https://s3.qingbo.ai/qingbo-public/waveapi/site/assets/2026/11/7ac21375-519a-4ed9-accf-351d8ba1c6c4.png)
 
-Generated by the named models and archived for public display.
+## Related
+
+- [Seedream Series](/en/api-reference/image/seedream)
+- [Image Generation Overview](/en/api-reference/image/overview)
+- [Submit Task](/en/api-reference/task/submit)
+- [Query Task Status](/en/api-reference/task/status)
+- [Task System](/en/docs/task-system)

@@ -146,9 +146,9 @@ Billed from actual token usage across four dimensions:
 More reference images, a higher resolution and a larger `n` all raise the cost of a call.
 
 <Note>
-Rates are in `price_config` on `GET /v1/models` and in the console's Model Market.
+Live rates are available via [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/en/api-reference/account/quote) and in the console's Model Market.
 
-What a single call actually cost is the `cost` field on the task response: an integer quota at 500,000 quota = 1 USD, not dollars.
+The actual USD charge for a call is the `cost_usd` field on the task response (6-decimal USD).
 </Note>
 
 ### Holds and settlement
@@ -160,7 +160,7 @@ Submitting a task places a hold for the estimated usage; the task then settles f
 - **Text input** — reserved by the prompt's byte length, with a floor of 64
 - **Reference images** — 768px tiles at 258 tokens per tile
 
-Because text output is reserved at the model's ceiling, the hold is usually well above the final settled amount, and the difference is released when the task finishes. The estimated output tokens per resolution are in `price_config.image_usage_reservation` on `GET /v1/models`.
+Because text output is reserved at the model's ceiling, the hold is usually well above the final settled amount, and the difference is released when the task finishes. The estimated output tokens per resolution are in `price_config.image_usage_reservation` on `GET https://wave.qingbo.ai/api/qingbo/portal/catalog` (or quote directly with [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/en/api-reference/account/quote)).
 
 You are only billed for a successfully generated image. Failed and cancelled tasks, and tasks that return no usable image, are refunded in full.
 
@@ -172,31 +172,27 @@ You are only billed for a successfully generated image. Failed and cancelled tas
   "model": "gemini-nano-banana-2.1",
   "action": "generate",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1791564843,
-  "completed_at": 1791564885,
+  "progress": 100,
   "billing_status": "settled",
-  "cost": 41873,
+  "cost_usd": 0.083746,
   "result": {
     "images": [
       {
-        "expires_at": 1792169685,
-        "url": ["https://cdn.example.com/result-1.jpg"]
+        "url": "https://cdn.example.com/result-1.jpg"
       },
       {
-        "expires_at": 1792169685,
-        "url": ["https://cdn.example.com/result-2.jpg"]
+        "url": "https://cdn.example.com/result-2.jpg"
       }
-    ]
+    ],
+    "videos": [],
+    "audios": []
   },
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1791564843b950000001",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1791564843b950000001/cancel"
-  }
+  "created_at": 1791564843,
+  "finished_at": 1791564885
 }
 ```
 
-The example above is the result of `n: 2`. `result.images` has one entry per image, where `url` is an array and `expires_at` is when the link stops working. See [Query Task Status](/en/api-reference/task/status) for the full field list.
+The example above is the result of `n: 2`. `result.images` has one entry per image, where `url` is the image URL string; download and archive the files promptly after completion. See [Query Task Status](/en/api-reference/task/status) for the full field list.
 
 ## Related
 

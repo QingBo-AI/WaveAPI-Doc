@@ -150,9 +150,9 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 `generate_audio`、`seed`、画面比例、参考图张数都不影响价格。没带 `resolution` 时按默认档 `720p` 计费。
 
 <Note>
-各模型的单价见 `GET /v1/models` 返回的 `price_config`，或控制台「模型市场」。
+各模型的实时单价见 [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/cn/api-reference/account/quote) 或控制台「模型市场」。
 
-看这一单实际花了多少：任务响应里的 `cost`（整数 quota，500,000 quota = 1 USD）。
+单次调用的实际美元扣费：见任务响应里的 `cost_usd`（6 位小数 USD）。
 </Note>
 
 只有成功出片才计费。任务失败、取消，或没有返回可用视频时，全额退款。
@@ -165,27 +165,24 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
   "model": "vidu-q3-pro",
   "action": "generate",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1788769966,
-  "completed_at": 1788770002,
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.063,
   "result": {
+    "images": [],
     "videos": [
       {
-        "url": ["https://cdn.example.com/result.mp4"],
-        "expires_at": 1789089508
+        "url": "https://cdn.example.com/result.mp4"
       }
-    ]
+    ],
+    "audios": []
   },
-  "billing_status": "settled",
-  "cost": 31500,
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1788769966b950814242",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1788769966b950814242/cancel"
-  }
+  "created_at": 1788769966,
+  "finished_at": 1788770002
 }
 ```
 
-`result.videos` 返回生成的视频，`expires_at` 是链接过期时间（Unix 秒），过期前把文件转存到自己的存储。完整字段说明见[查询任务状态](/cn/api-reference/task/status)。
+`result.videos[].url` 返回生成的视频地址字符串，完成后请及时把文件转存到自己的存储。完整字段说明见[查询任务状态](/cn/api-reference/task/status)。
 
 ## 可用模型
 

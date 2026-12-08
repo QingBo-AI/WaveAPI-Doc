@@ -1,0 +1,192 @@
+---
+title: "Kling Image 4.0 Series"
+description: "Kuaishou Kling 4.0 image and long-scroll layout models: up to 8K ultra-HD generation, 10-image editing, and webpage / e-commerce detail page layouts"
+api: "POST https://api.qingbo.ai/v1/tasks"
+---
+
+The Kling Image 4.0 family includes the general ultra-HD image model `kling-image-4.0` and the specialized vertical-scroll design model `kling-image-4.0-long-image`. Both run on `POST /v1/tasks`: `kling-image-4.0` delivers `2K` / `4K` / `8K` single-image generation and editing with up to 10 reference images, while `kling-image-4.0-long-image` generates `1K` / `2K` webpage layouts and e-commerce product detail pages from 1–3 product photos.
+
+## Quick start
+
+<CodeGroup>
+
+```bash 8K Text-to-Image (kling-image-4.0)
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "kling-image-4.0",
+    "action": "generate",
+    "prompt": "Macro studio photograph of a minimalist brushed-titanium mechanical watch, cool diffused light refracting across the sapphire crystal",
+    "resolution": "8k",
+    "aspect_ratio": "16:9"
+  }'
+```
+
+```bash Multi-Reference Edit (kling-image-4.0)
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "kling-image-4.0",
+    "action": "edit",
+    "prompt": "Place the subject from reference 1 onto the Nordic aurora cabin deck from reference 2 with natural ambient lighting",
+    "image_urls": [
+      "https://cdn.example.com/person.png",
+      "https://cdn.example.com/cabin.png"
+    ],
+    "resolution": "4k",
+    "aspect_ratio": "3:2"
+  }'
+```
+
+```bash Webpage Long Image (kling-image-4.0-long-image)
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "kling-image-4.0-long-image",
+    "action": "generate",
+    "prompt": "Modern dark-mode AI developer platform landing page featuring a hero banner, bento feature grid, and pricing comparison table",
+    "resolution": "2k",
+    "image_with_roles": [
+      {"url": "https://cdn.example.com/brand-style.png", "role": "style"}
+    ]
+  }'
+```
+
+```bash Product Detail Page (kling-image-4.0-long-image)
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "kling-image-4.0-long-image",
+    "action": "edit",
+    "prompt": "Premium portable espresso maker e-commerce detail page highlighting stainless build, extraction pressure specs, and outdoor camping scenes",
+    "image_urls": [
+      "https://cdn.example.com/product-main.png",
+      "https://cdn.example.com/product-detail.png"
+    ],
+    "resolution": "2k",
+    "length": "long"
+  }'
+```
+
+</CodeGroup>
+
+Submission returns a `task_id`. Poll [`GET /v1/tasks/{task_id}`](/en/api-reference/task/status) for completion, or attach [`Prefer: wait=60`](/en/api-reference/task/submit#in-request-waiting-prefer-wait) to wait inline.
+
+## Request parameters
+
+<ParamField body="model" type="string" required>
+  Model slug: `kling-image-4.0` or `kling-image-4.0-long-image`.
+</ParamField>
+
+<ParamField body="action" type="string" default="generate">
+  Operation mode:
+  - `kling-image-4.0`: `generate` (text-to-image without reference inputs) or `edit` (reference-guided editing; requires `image_urls`)
+  - `kling-image-4.0-long-image`: `generate` (webpage layout generation) or `edit` (e-commerce product detail page from 1–3 product images)
+</ParamField>
+
+<ParamField body="prompt" type="string" required>
+  Visual description, layout brief, or editing instruction. Required on both models.
+</ParamField>
+
+<ParamField body="resolution" type="string">
+  Output resolution tier:
+  - `kling-image-4.0`: `2k` (default), `4k`, `8k`
+  - `kling-image-4.0-long-image`: `1k` (default), `2k`
+</ParamField>
+
+<ParamField body="aspect_ratio" type="string" default="1:1">
+  Supported on `kling-image-4.0` only: `1:1`, `auto`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`, `21:9`. Unsupported on `kling-image-4.0-long-image` (proportions follow the long-scroll layout).
+</ParamField>
+
+<ParamField body="image_urls" type="string[]">
+  Reference or product image URLs (used under `action: "edit"` only):
+  - `kling-image-4.0`: 1–10 reference images
+  - `kling-image-4.0-long-image`: 1–3 product images
+</ParamField>
+
+<ParamField body="length" type="string" default="medium">
+  Supported on `kling-image-4.0-long-image` under `action: "edit"` only: product page length — `short`, `medium` (default), or `long`.
+</ParamField>
+
+<ParamField body="image_with_roles" type="object[]">
+  Supported on `kling-image-4.0-long-image` under `action: "generate"` only: optional array of `{"url": "https://...", "role": "style" | "subject"}`, using at most one `style` reference and one `subject` reference.
+</ParamField>
+
+<ParamField body="n" type="integer" default="1">
+  Number of output images; fixed at `1` per task.
+</ParamField>
+
+For shared task options (`callback_url`, `callback_events`, `Prefer: wait`, `Idempotency-Key`, and `X-WaveAPI-Max-Cost-USD`), see [Submit Task](/en/api-reference/task/submit).
+
+Neither model supports `quality`, `seed`, `output_format`, or `watermark`. Any parameter outside those above returns HTTP `400` at zero cost.
+
+## Limits
+
+- Provide a prompt. Each task returns one image.
+- `kling-image-4.0`: Use `edit` for references; `edit` requires 1–10 reference images, whereas `generate` rejects `image_urls`.
+- `kling-image-4.0-long-image`: Product images are available in the `edit` action — choose a `length` (`short` / `medium` / `long`) and supply 1–3 product images. Webpage layouts (`generate`) optionally take at most one `style` and one `subject` entry in `image_with_roles`.
+
+## Pricing
+
+Both models use **tiered per-image base pricing plus a per-reference-image fee** (`reference_image_charge_scope: "per_request"`):
+
+| Model ID | Action | Base Pricing Dimension | Reference Image Add-On |
+|---|---|---|---|
+| `kling-image-4.0` | `generate` / `edit` | Per image by `resolution` (`2k` / `4k` / `8k`) | `ref_image` fee multiplied by the number of reference images supplied |
+| `kling-image-4.0-long-image` | `generate` | Per webpage image by `resolution` (`1k` / `2k`) | `ref_image` fee per entry supplied in `image_with_roles` |
+| `kling-image-4.0-long-image` | `edit` | Per detail page across 6 tiers (`resolution` `1k`/`2k` × `length` `short`/`medium`/`long`) | `ref_image` fee multiplied by product image count (1–3) |
+
+You are charged only for successful outputs; failed or cancelled tasks release all held balance in full (`cost_usd: 0`).
+
+<Note>
+Live per-image rates are available in [Explore](https://wave.qingbo.ai/explore), [Pricing](https://wave.qingbo.ai/pricing), and `POST https://wave.qingbo.ai/api/qingbo/portal/quote`.
+Reconcile final charges against `cost_usd` (USD, up to 6 decimal places) once `billing_status` is `"settled"`.
+</Note>
+
+## Response
+
+```json
+{
+  "task_id": "task-wave1789004688b950049251",
+  "model": "kling-image-4.0",
+  "action": "generate",
+  "platform": "kling",
+  "status": "completed",
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.160714,
+  "fail_reason": "",
+  "result": {
+    "images": [
+      {
+        "url": "https://cdn.example.com/output/task-wave1789004688b950049251.png"
+      }
+    ],
+    "videos": [],
+    "audios": []
+  },
+  "created_at": 1765152400,
+  "finished_at": 1765152418
+}
+```
+
+`result.images[].url` contains the generated image URL. See [Query Task Status](/en/api-reference/task/status) for complete response fields.
+
+## Available models
+
+| Model ID | Actions | Resolutions | Aspect Ratio / Length | Reference Caps |
+|---|---|---|---|---|
+| `kling-image-4.0` | `generate` · `edit` | `2k` · `4k` · `8k` | 9 `aspect_ratio` values (default `1:1`) | Up to 10 in `edit` |
+| `kling-image-4.0-long-image` | `generate` · `edit` | `1k` · `2k` | `length` (`short` / `medium` / `long`) in `edit` | 1 `style` + 1 `subject` in `generate`; 1–3 product images in `edit` |
+
+## Related
+
+- [Image Generation Overview](/en/api-reference/image/overview)
+- [Real-Time Quote & Spend Guard](/en/api-reference/account/quote)
+- [Submit Task](/en/api-reference/task/submit)
+- [Query Task Status](/en/api-reference/task/status)
+- [Task System](/en/docs/task-system)

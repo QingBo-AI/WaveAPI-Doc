@@ -92,14 +92,15 @@ console.log(data.total_available_usd);
 ## 口径说明
 
 - **余额属于账号，不属于某一把 Key。** Key 只是鉴权单元；同一账号下不同的 Key 查到的是同一个钱包。
-- **美元是换算值。** 内部计量单位是整数 quota，**500,000 quota = 1 USD**；任务与文本响应里的 `cost` 就是 quota，不是美元。
+- **美元是换算值。** 内部计量单位是整数 quota，**500,000 quota = 1 USD**；同步文本响应里的 `usage.cost` 是整数 quota，而异步任务 `/v1/tasks` 响应里的 `cost_usd` 已直接折算为美元（最多 6 位小数）。
 - 本端点只返回你自己的账号数据。
 
 ## 如何选择
 
 | 需要的数据 | 端点 |
 |---|---|
-| 余额、已用量与总额度，一次请求取全 | **本端点**，新接入推荐 |
+| 余额、已用量与总额度，一次请求全部返回 | **本端点**，新接入推荐 |
+| 调用前试算单次请求美元价格与预算指纹 | [实时报价与预算保护](/cn/api-reference/account/quote) |
 | 仅累计已用量（OpenAI 口径，单位美分） | [查询已用量](/cn/api-reference/account/usage) |
 | 仅总额度（OpenAI 口径 `hard_limit_usd`） | [查询总额度](/cn/api-reference/account/subscription) |
 

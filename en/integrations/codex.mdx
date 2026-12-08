@@ -75,7 +75,7 @@ A reply means the configuration works.
 
 ## Available models
 
-Every text model except `deepseek-v3.1-terminus` can be used in Codex. Model IDs and prices are in the [Text models overview](/en/api-reference/text/overview).
+Every text model except Chat-only `gemini-4-carbon` and `gemini-4-hydrogen` can be used in Codex. Model IDs and billing dimensions are in the [Text models overview](/en/api-reference/text/overview).
 
 Switch models with `/model` in Codex, or pick one at launch:
 
@@ -94,4 +94,4 @@ Codex can also generate images, videos and audio through WaveAPI's MCP tools; se
 | Asks you to sign in to ChatGPT on start | `model_provider` did not take effect | Make sure `model_provider = "waveapi"` is at the top of the file, before any `[...]` table |
 | Says the `WAVEAPI_API_KEY` environment variable is missing | The Codex process cannot see the variable | Terminal: open a new terminal or run `source ~/.zshrc`. Desktop app: run `launchctl setenv`, then restart the app |
 | `401` | The API key is invalid or disabled | Check the key in the console |
-| `400` saying the model is unavailable | The model does not support the Responses endpoint | Use any model other than `deepseek-v3.1-terminus` |
+| `400` saying the model is unavailable | The model does not support the Responses endpoint | Use a model supporting `/v1/responses` (see Text Models Overview) |

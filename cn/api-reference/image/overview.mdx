@@ -1,9 +1,9 @@
 ---
 title: "图像生成概述"
-description: "通过 /v1/tasks 统一端点调用所有图像生成模型,异步任务异步取结果"
+description: "通过 /v1/tasks 统一端点调用全部图像生成、多图参考编辑与长图设计模型"
 ---
 
-清波 API 支持多家图像生成模型,**统一通过异步任务接口** `/v1/tasks` 调用。图像生成通常 1-30 秒完成,提交后返回 `task_id`,通过轮询或 Webhook 回调获取结果。
+WaveAPI 支持多家旗舰图像生成与编辑模型，**统一通过异步任务接口** `POST /v1/tasks` 调用（同时兼容 OpenAI 同步图像端点 `/v1/images/generations`）。图像任务通常在数秒至 30 秒内完成，提交后立即返回 `task_id`，支持轮询、请求内等待（`Prefer: wait`）或 Webhook 回调获取结果。
 
 ## 请求端点
 
@@ -11,146 +11,141 @@ description: "通过 /v1/tasks 统一端点调用所有图像生成模型,异步
 POST https://api.qingbo.ai/v1/tasks
 ```
 
-异步流程详见 [任务系统](/cn/docs/task-system) — Submit → Status → Result + 可选 webhook。
+完整异步状态机与结算规则见 [任务系统](/cn/docs/task-system)。
 
 ## 支持的模型
 
 <CardGroup cols={2}>
   <Card title="Gemini 图像系列" href="/cn/api-reference/image/gemini/overview">
-    Nano Banana 官方版三档与 Nano Banana 2.1 按实际 token 用量结算，经济版五档按张固定价，最多 14 张参考图
+    Nano Banana 官方版与 Nano Banana 2.1 按实际 token 用量结算；经济版（`-rev`）按张固定价，最多 14 张参考图
   </Card>
   <Card title="GPT Image 系列" href="/cn/api-reference/image/gpt-image/overview">
-    GPT Image 1 / 1.5 / 2 / 2.5 官方版按实际 token 用量结算，GPT Image 2 / 2.5 逆向版按张固定价
+    GPT Image 2 / 2.5 / 2.6 官方版按实际 token 用量结算（支持掩码重绘与透明背景）；经济版（`-rev`）按 `1k` / `2k` / `4k` 固定张价结算
   </Card>
-  <Card title="Seedream 系列" href="/cn/api-reference/image/seedream">
-    字节跳动 Seedream 4.0 / 4.5 / 5.0 Lite / 5.0 Pro / 5.0 Flash，文生图与参考图编辑
+  <Card title="Seedream 5.5 与 Seedream 系列" href="/cn/api-reference/image/seedream-5-5">
+    [Seedream 5.5](/cn/api-reference/image/seedream-5-5) 支持最高 4K（829 万像素）、10 张参考图与原生透明背景；另有 [Seedream 4.x / 5.0 系列](/cn/api-reference/image/seedream)
   </Card>
-  <Card title="Qwen Image 系列" href="/cn/api-reference/image/qwen-image">
-    阿里通义千问 Qwen Image 2.0 / 2.0 Pro / 3.0 / 3.0 Pro，文字渲染强
+  <Card title="Kling Image 4.0 系列" href="/cn/api-reference/image/kling-image">
+    快手可灵 `kling-image-4.0`（2K / 4K / 8K 超清生成与 10 图编辑）及 `kling-image-4.0-long-image`（网页长图与电商详情页排版）
   </Card>
-  <Card title="Wan Image 系列" href="/cn/api-reference/image/wan-image">
-    阿里通义万相 Wan 2.7 Image / Image Pro，文生图、参考图编辑、框选编辑与配色主题
+  <Card title="FLUX 系列与 FLUX 3 Image" href="/cn/api-reference/image/flux/flux-3-image">
+    [FLUX 3 Image](/cn/api-reference/image/flux/flux-3-image)、[FLUX 3 Image Klein](/cn/api-reference/image/flux/flux-3-image-klein) 与 [FLUX.2 / Kontext 系列](/cn/api-reference/image/flux)，最高 4K 与 10 图参考
   </Card>
-  <Card title="Z-Image" href="/cn/api-reference/image/z-image">
-    Z-Image-Turbo，轻量快速，中英双语
+  <Card title="MAI-Image 系列" href="/cn/api-reference/image/mai-image/mai-image-2-6">
+    微软 `mai-image-2.7` / `2.7-flash` 与 `2.6` / `2.6-flash`，1K / 2K 文生图与最多 5 图合成编辑，按实际 token 用量结算
   </Card>
-  <Card title="FLUX 系列" href="/cn/api-reference/image/flux">
-    Black Forest Labs FLUX.2 Pro / Max / Flex 与 Kontext Pro / Max，文生图与参考图编辑
-  </Card>
-  <Card title="FLUX 3 Image" href="/cn/api-reference/image/flux/flux-3-image">
-    Black Forest Labs FLUX 3 Image，文生图、单图编辑与最多 10 张参考图，最高 4K
+  <Card title="Qwen Image 与 Wan Image 系列" href="/cn/api-reference/image/qwen-image">
+    阿里 [Qwen Image 2.0 / 3.0](/cn/api-reference/image/qwen-image)（中英文排版渲染强）与 [Wan 2.7 Image](/cn/api-reference/image/wan-image)（组图、框选编辑与配色）
   </Card>
   <Card title="Grok Imagine 系列" href="/cn/api-reference/image/grok-imagine">
-    xAI Grok Imagine 1.5 逆向档、2.0 官方与逆向档、高质量档，文生图与参考图编辑
+    xAI Grok Imagine 2.0 官方版、高质量档及 1.5 / 2.0 经济版（`-rev`），文生图与参考图编辑
+  </Card>
+  <Card title="MiniMax H3 Image / 混元 3.5 / Z-Image" href="/cn/api-reference/image/minimax-h3">
+    [MiniMax H3 Image](/cn/api-reference/image/minimax-h3)、腾讯 [Hunyuan Image 3.5 Preview](/cn/api-reference/image/hy-image-v3-5-preview) 与轻量高速 [Z-Image-Turbo](/cn/api-reference/image/z-image)
   </Card>
   <Card title="Midjourney" href="/cn/api-reference/image/midjourney">
-    imagine 一次出四张，放大、变体、缩放、平移、重绘等 12 种链式动作
-  </Card>
-  <Card title="MAI-Image-2.6" href="/cn/api-reference/image/mai-image/mai-image-2-6">
-    微软 MAI-Image-2.6 与 Flash，文生图、单图编辑与最多 5 张参考图合成，按实际 token 用量结算
+    `imagine` 一次出四张网格图，支持放大、变体、缩放、平移、局部重绘等 12 种链式动作
   </Card>
 </CardGroup>
 
 ## 两条调用路径
 
-图像有两个入口，计费完全相同，差别在参数校验和返回方式：
+图像模型支持两个入口，底层计费一致，差别在于前置参数校验与响应形态：
 
-| | `POST /v1/tasks` | `POST /v1/images/generations` · `/v1/images/edits` |
+| 对比维度 | `POST /v1/tasks` | `POST /v1/images/generations` · `/v1/images/edits` |
 |---|---|---|
-| 返回 | 异步，先拿 `task_id` 再查结果（可用 `Prefer: wait` 在一次调用里等） | 同步，直接返回图片 |
-| 请求形状 | 任务接口的统一字段：`action` / `aspect_ratio` / `resolution` / `image_urls` | OpenAI 原生形状：`size` / `quality` / `n` / `response_format` |
-| 参数校验 | **完整**——动作、画幅、分辨率、画质、参考图张数都会校验，不合规直接返回 `400`，不计费 | 兼容层不做这层校验，参数不合规不会被提前拦下 |
-| 适合 | 新接入、需要掩码重绘 / 画质档 / 分辨率档 / 多图参考的场景 | 已有 OpenAI SDK 的项目，改 `base_url` 就能跑 |
+| 返回方式 | 异步返回 `task_id`（可加 `Prefer: wait=60` 在一次请求内等待） | 同步阻塞直至返回图片 |
+| 请求结构 | 统一任务字段：`action` / `aspect_ratio` / `resolution` / `image_urls` | OpenAI 原生字段：`size` / `quality` / `n` / `response_format` |
+| 前置校验 | **完整白名单与枚举校验**——不合法参数在扣费前直接返回 `400`（`X-WaveAPI-Billing-Status: not_started`） | OpenAI 兼容转换层，高阶专有参数能力受限 |
+| 适用场景 | 新接入项目、4K/8K 超清、多图参考融合、掩码重绘、长图排版与预算上限保护 | 既有 OpenAI SDK 项目仅改 `base_url` 快速迁移 |
 
 <Note>
-用 OpenAI SDK 迁移时，把 `base_url` 指向 `https://api.qingbo.ai/v1`，`model` 换成对应的模型 ID 即可。
-各模型独有的能力（掩码 `mask_url`、`1k` / `2k` / `4k` 分辨率档、参考图张数上限等）以任务接口的文档为准，
-各模型页描述的都是任务接口的参数。
+使用 OpenAI SDK 迁移时，将 `base_url` 指向 `https://api.qingbo.ai/v1` 并把 `model` 替换为在售图像模型标识即可。若需使用掩码重绘（`mask_url`）、`4k` / `8k` 分辨率档、10+ 参考图或 `X-WaveAPI-Max-Cost-USD` 预算保护，推荐使用 `POST /v1/tasks`。
 </Note>
 
-## 通用参数(全系列共有)
+## 通用请求参数
 
-> 各模型实际支持范围不同,**详见各 vendor 文档**。
+各模型实际开放的字段集合以对应模型文档为准。
 
 <ParamField body="model" type="string" required>
-  模型 ID(group_name),从上面的 vendor 文档选择
+  官方标准模型标识（经济版带 `-rev` 后缀），从上方模型文档中选择。
 </ParamField>
 
 <ParamField body="action" type="string" default="generate">
-  - `generate` — 文生图(默认)
-  - `edit` — 图像编辑,配合 `image_urls` 使用
-
-  **模式不靠 action 区分,靠传什么:** 只给 `prompt` 是文生图;带一张 `image_urls` 是图生图;带多张是多图参考融合;再带 `mask_url` 就是局部重绘。
+  - `generate` — 文生图（默认）
+  - `edit` — 图像编辑或多图融合，配合 `image_urls` 使用
 </ParamField>
 
 <ParamField body="prompt" type="string" required>
-  图像描述文本,支持中英文
+  图像画面或编辑指令描述，支持中英文。
 </ParamField>
 
 <ParamField body="n" type="integer" default="1">
-  生成数量(部分 vendor 限制单次张数)
+  生成张数（多数高精度模型单次固定为 `1`）。
 </ParamField>
 
-<ParamField body="seed" type="integer" default="-1">
-  随机种子,`-1` 为随机;固定值可复现相似结果
+<ParamField body="seed" type="integer">
+  随机种子（对声明支持 `seed` 的模型生效）。
 </ParamField>
 
 <ParamField body="aspect_ratio" type="string">
-  画面宽高比,如 `16:9` / `9:16` / `1:1`,部分 vendor 支持 `auto`(智能选择)
+  画面宽高比，如 `1:1`、`16:9`、`9:16`、`3:2`；部分模型支持 `auto`。
 </ParamField>
 
 <ParamField body="resolution" type="string">
-  输出分辨率,如 `1K` / `2K` / `4K`,各 vendor 支持范围不同
+  输出分辨率档位，如 `1k`、`2k`、`4k`、`8k`。
 </ParamField>
 
 <ParamField body="image_urls" type="string[]">
-  参考图片 URL 数组(图生图 / 多图参考用)
+  参考图片 URL 数组（单图编辑或多图融合参考）。
 </ParamField>
 
 <ParamField body="callback_url" type="string">
-  Webhook 回调地址,任务终态时调用。详见 [任务系统](/cn/docs/task-system#webhook)
+  Webhook 回调地址，任务进入终态时推送结果。详见 [任务系统](/cn/docs/task-system)。
 </ParamField>
 
 ## 提交响应示例
 
 ```json
 {
-  "task_id": "task-wave1775285160b950328499",
-  "model": "seedream-5.0-lite",
+  "task_id": "task-wave1789004688b950049260",
+  "model": "seedream-5.5",
   "action": "generate",
   "status": "queued",
-  "created_at": 1775285160040,
-  "progress": 0
+  "progress": 0,
+  "billing_status": "pending",
+  "cost_usd": 0.0711,
+  "result": {
+    "images": [],
+    "videos": [],
+    "audios": []
+  },
+  "created_at": 1765152600,
+  "finished_at": 0
 }
 ```
 
-拿到 `task_id` 后调 [`GET /v1/tasks/{task_id}`](/cn/api-reference/task/status) 轮询,直到 `status = completed` 取图片 URL。
+拿到 `task_id` 后调用 [`GET /v1/tasks/{task_id}`](/cn/api-reference/task/status) 轮询，直至 `status` 为 `"completed"`，从 `result.images[].url` 读取图片地址。
 
 ## 模式速查
 
-| 模式 | 触发字段 | 典型 vendor |
+| 模式 | 触发字段 | 代表支持系列 |
 |---|---|---|
-| **文生图(T2I)** | 仅 `prompt` | 全部 |
-| **图生图 / 多图参考** | `+ image_urls`(单图或多图) | Seedream / Gemini / GPT Image / Wan / Qwen / FLUX / Grok |
-| **图像编辑(局部重绘 / 光影修改)** | `+ image_urls + action: edit` | Seedream / Gemini / GPT Image / Wan / Qwen / FLUX / Grok |
-| **局部重绘(带 mask)** | `+ image_urls + mask_url + action: edit` | [GPT Image 官方版](/cn/api-reference/image/gpt-image/overview)各模型;GPT Image 逆向版与 Nano Banana 经济版**不支持** |
-| **组图生成(主题相关一组)** | `enable_sequential: true` | Wan Image |
-| **交互式编辑(bbox 框选)** | `+ image_urls + bbox_list` | Wan Image |
-
-<Note>
-并非所有模型都支持全部模式 — 各 vendor 实际支持的 `action` 列表 + 字段范围请查看对应文档。后端会校验请求字段是否在 vendor 声明的能力范围内,不在范围会返回错误。
-</Note>
+| **文生图 (T2I)** | 仅 `prompt` | 全部图像模型 |
+| **多图参考编辑与融合** | `image_urls` + `action: "edit"` | Seedream 5.5 & 5.0 / Kling Image 4.0 / Gemini / GPT Image / MAI-Image / FLUX 3 / Wan / Qwen / Grok |
+| **掩码局部重绘 (Mask)** | `image_urls` + `mask_url` + `action: "edit"` | [GPT Image 官方版](/cn/api-reference/image/gpt-image/overview)各模型（GPT Image 经济版与 Nano Banana 经济版不支持） |
+| **网页长图与电商详情页** | `kling-image-4.0-long-image` + `length` / `image_with_roles` | [Kling Image 4.0 系列](/cn/api-reference/image/kling-image) |
+| **组图生成 / 框选编辑** | `enable_sequential: true` 或 `bbox_list` | [Wan Image 系列](/cn/api-reference/image/wan-image) |
 
 ## 字段命名规范
 
-- **媒体引用统一复数** — 一律 `image_urls`,即使单张也用单元素数组 `["one.jpg"]`
-- **画面比例统一** `aspect_ratio` — vendor 内部用 `size` / `ratio` 等是实现细节,无需感知
-- **分辨率统一** `resolution` — vendor 内部用 `quality` 等是实现细节
-- **遮罩字段** `mask_url`(GPT Image 官方版局部重绘用)
+- **媒体数组统一复数**：`image_urls` 统一传字符串数组（即使单张参考图也传 `["https://..."]`）。
+- **画面比例统一 `aspect_ratio`**，**分辨率统一 `resolution`**。
+- **局部重绘掩码统一 `mask_url`**（GPT Image 官方版专用）。
 
 ## 相关文档
 
-- [任务系统](/cn/docs/task-system) — 任务状态机 / 轮询节奏 / Webhook
-- [请求响应格式](/cn/docs/request-response) — 通用错误码 / Headers / 限流
-- [认证](/cn/docs/authentication) — API Key 申请与使用
-- [模型列表](/cn/docs/models) — 全模型查询接口
+- [提交任务](/cn/api-reference/task/submit) — `POST /v1/tasks`
+- [查询任务状态](/cn/api-reference/task/status) — `GET /v1/tasks/{task_id}`
+- [实时报价与预算保护](/cn/api-reference/account/quote) — `POST /api/qingbo/portal/quote`
+- [任务系统](/cn/docs/task-system)

@@ -92,7 +92,7 @@ console.log(data.total_available_usd);
 ## How the numbers work
 
 - **The balance belongs to the account, not to a key.** A key is only an authentication unit; every key on the same account reports the same wallet.
-- **Dollars are a conversion.** The internal unit is an integer quota at **500,000 quota = 1 USD**; the `cost` field on task and text responses is that quota, not dollars.
+- **Dollars are a conversion.** The internal unit is an integer quota at **500,000 quota = 1 USD**; synchronous text responses report `usage.cost` in integer quota, whereas unified `/v1/tasks` responses report `cost_usd` directly in US dollars (up to 6 decimal places).
 - This endpoint returns only your own account data.
 
 ## Which of the three to use
@@ -100,6 +100,7 @@ console.log(data.total_available_usd);
 | Data needed | Endpoint |
 |---|---|
 | Balance, usage and total credit in one request | **This endpoint** — recommended for new integrations |
+| Pre-flight USD cost estimate and Spend Guard digests | [Real-Time Quote & Spend Guard](/en/api-reference/account/quote) |
 | Usage to date only (OpenAI shape, in cents) | [Get usage](/en/api-reference/account/usage) |
 | Total credit only (OpenAI's `hard_limit_usd`) | [Get subscription](/en/api-reference/account/subscription) |
 

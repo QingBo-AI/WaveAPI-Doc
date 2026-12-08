@@ -1,49 +1,70 @@
 ---
-title: "Models"
-description: "Browse available models and pricing"
+title: "Models & Naming Conventions"
+description: "Query live model catalogs, canonical model slugs, Economy (-rev) tiers, and billing modes"
 ---
 
 ## List Available Models
+
+Query the models available to your API key (the gateway automatically formats the response for OpenAI, Anthropic, or Gemini clients based on your auth headers):
 
 ```bash
 curl https://api.qingbo.ai/v1/models \
   -H "Authorization: Bearer YOUR_API_KEY"
 ```
 
-## Retrieve a Single Model
+Retrieve metadata for a single model:
 
 ```bash
 curl https://api.qingbo.ai/v1/models/{model_name} \
   -H "Authorization: Bearer YOUR_API_KEY"
 ```
 
-## Billing Types
+To fetch the unauthenticated public marketplace catalog with bilingual names, multimodal `capabilities` schemas, and live `price_config`, call:
 
-| Type | Description | Used For |
-|------|-------------|----------|
-| Token-based | Per input/output token | Text generation, embeddings |
-| Per-request | Fixed cost per request | Specialized endpoints |
-| Image | By count and resolution | Image generation |
-| Video | By duration and resolution | Video generation |
-| Audio | By audio duration | TTS, STT |
+```bash
+curl https://wave.qingbo.ai/api/qingbo/portal/catalog
+```
+
+## External Model Naming Conventions
+
+WaveAPI enforces clean, canonical model slugs across all endpoints and never exposes supplier-private suffixes:
+
+| Route Tier | Slug Convention | Display Name | Routing & Billing Characteristics |
+|---|---|---|---|
+| **Official Standard** | Official lowercase hyphenated slug (e.g., `veo3.1-fast`, `gpt-image-2.6-flare`, `seedance-2.5`, `happywan`) | Standard model name | Full native parameter contract and official billing dimensions (token usage, per-second, or per-image) |
+| **Economy** | Canonical slug + **`-rev`** suffix (e.g., `veo3.1-fast-rev`, `gpt-image-2.6-flare-rev`, `gemini-3.1-flash-image-rev`) | Standard name + **Economy** | Cost-optimized tier typically billed at flat per-image or per-clip rates; supported parameters follow the Economy model page |
+
+<Note>
+**Strict route isolation**: Official models and `-rev` Economy models run on physically isolated routing pools. WaveAPI **never** silently falls back or substitutes across the two tiers — your `model` field strictly determines the route and pricing.
+</Note>
+
+## Billing Modes
+
+| Mode | Dimensions & Settlement | Typical Models |
+|---|---|---|
+| **Token tiered / scheduled** | Input, output, and cache read/write tokens; optional whole-request long-context tiers or UTC peak/off-peak schedules | Text chat, reasoning, embeddings |
+| **Usage-metered image** | Holds an estimated amount on submit, then settles on actual text input + image input + image output tokens upon completion | Official GPT Image, Official Nano Banana, MAI-Image, MiniMax H3 Image |
+| **Per-image flat rate** | Billed per delivered image × resolution/quality tier (some models add a per-reference-image fee) | `-rev` Economy image tiers, Seedream, FLUX, Qwen Image, Wan Image, Kling Image |
+| **Video per-second / per-clip / token** | Resolution tier × output seconds (plus input video seconds where applicable), flat per-clip rate, or video completion tokens | HappyWan, Seedance, Veo 3.1, Kling, Vidu, MiniMax H3, Hailuo, Omni |
+| **Audio per-char / minute / action** | TTS per input character, STT per audio minute, music per action (`generate`, `lyrics`, `extend`, etc.) | TTS, Whisper / GPT-4o Transcribe, Suno, Flow Music |
 
 ## Supported Model Categories
 
 <CardGroup cols={2}>
   <Card title="Text Generation" icon="comments" href="/en/api-reference/text/overview">
-    GPT, Claude, Gemini, DeepSeek, GLM, Kimi, and other leading LLMs
+    GPT-5 / GPT-6.2, Claude 4.6 / 5.5 / Fable 5.2, Gemini 4, DeepSeek V4, Qwen 3.8 / 4, GLM 5.3, MiniMax M4, and more
   </Card>
   <Card title="Image Generation" icon="image" href="/en/api-reference/image/overview">
-    Gemini (Nano Banana), GPT-Image, Seedream, Qwen Image, Wan Image, and more
+    Nano Banana 2.1, GPT Image 2.6, Seedream 5.5, FLUX 3, Kling Image 4.0, MAI-Image 2.7, Midjourney, and more
   </Card>
   <Card title="Video Generation" icon="video" href="/en/api-reference/video/overview">
-    Veo, Seedance, Kling, Hailuo, Vidu, Wan, Skyreels, HappyHorse, and more
+    HappyWan / Prime, Seedance 2.0 / 2.5, Veo 3.1, Kling 3.0 / 4.0, Vidu Q4, MiniMax H3, Wan 3.0, Gemini Omni 1.2, and more
   </Card>
   <Card title="Audio Processing" icon="headphones" href="/en/api-reference/audio/tts">
-    Whisper, TTS, Suno, Flow Music
+    GPT-4o mini TTS, Whisper / GPT-4o Transcribe, Suno V6, Flow Music
   </Card>
 </CardGroup>
 
 <Tip>
-For the full model catalog and current pricing, see [Explore](https://wave.qingbo.ai/explore).
+Browse live rates and interactive calculators on [Explore](https://wave.qingbo.ai/explore) and [Pricing](https://wave.qingbo.ai/pricing), or query the [Real-Time Quote API](/en/api-reference/account/quote).
 </Tip>

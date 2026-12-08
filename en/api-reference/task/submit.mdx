@@ -1,81 +1,159 @@
 ---
 title: "Submit Task"
-description: "POST /v1/tasks — Submit an asynchronous generation task"
+description: "POST /v1/tasks — Submit an asynchronous video, image, or audio generation task"
 api: "POST https://api.qingbo.ai/v1/tasks"
 ---
 
-Submit an image, video, or audio generation task and immediately receive a `task_id`.
+Submit an asynchronous video, image, or audio task. Once pre-billing parameter validation and budget checks pass, the endpoint immediately returns a `task_id`.
+
+## Request Headers
+
+<ParamField header="Authorization" type="string" required>
+  `Bearer YOUR_API_KEY`
+</ParamField>
+
+<ParamField header="X-WaveAPI-Max-Cost-USD" type="string">
+  Per-task USD spend cap (for example `"1.50"`). If the estimated maximum charge exceeds this ceiling, the gateway rejects the request with HTTP `409` (`code: "quote_changed"`) before scheduling or billing, returning `X-WaveAPI-Billing-Status: not_started`.
+</ParamField>
+
+<ParamField header="Prefer" type="string">
+  Optional in-request wait window: `wait=N` (`N ≤ 60` seconds). Returns the full terminal payload if the task finishes within the window, or the current non-terminal snapshot otherwise.
+</ParamField>
+
+<ParamField header="Idempotency-Key" type="string">
+  Unique idempotency string. Repeated submissions with the same key within 24 hours reuse the originally created task (same `task_id`, zero duplicate charges).
+</ParamField>
 
 ## Request Parameters
 
+The request body supports both **flat placement** (model parameters at the root object) and **nested placement** (model parameters inside `params`). Before channel dispatch, WaveAPI validates every field against the target model's capability contract: undeclared fields, out-of-range durations, or unsupported resolutions fail closed with HTTP `400` (`code: "invalid_params"`) at zero cost.
+
 <ParamField body="model" type="string" required>
-  Model name, such as `"veo3"`, `"gpt-4o-image"`, `"seedance-2.0"`
+  Canonical model slug (Economy routes carry the `-rev` suffix), such as `"happywan"`, `"happywan-prime"`, `"seedance-2.5"`, `"veo3.1-fast"`, `"gpt-image-2.6-flare"`, or `"seedream-5.5"`.
 </ParamField>
 
 <ParamField body="action" type="string" default="generate">
-  Action type: `generate`, `edit`, `upscale`, `variation`, `blend`
+  Task operation, validated against the model's supported actions — commonly `generate`, `reference`, `edit`, `extend`, `upscale`, or `variation`. Defaults to the model's primary action (typically `generate`).
 </ParamField>
 
 <ParamField body="prompt" type="string">
-  Generation prompt text
+  Text prompt describing the desired generation or edit.
+</ParamField>
+
+<ParamField body="params" type="object">
+  Optional nested parameter container. Placing model parameters inside `params` (such as `resolution`, `aspect_ratio`, `duration`, `generate_audio`, `image_urls`, `video_urls`, `audio_urls`) is equivalent to placing them at the root level.
 </ParamField>
 
 <ParamField body="callback_url" type="string">
-  Webhook URL invoked when the task completes
+  Webhook URL notified when the task reaches a terminal state (`completed` / `failed` / `cancelled`).
 </ParamField>
 
-<ParamField body="extra" type="object" deprecated>
-  No longer accepted. Put model-specific parameters at the root of the request body; only
-  parameters declared in the model's documentation are accepted. A non-empty `extra` is
-  rejected before any pre-deduction with HTTP 400 (`code: capability_violation`, `param: extra`).
+<ParamField body="callback_events" type="string[]">
+  Optional subset of terminal states to deliver (`"completed"`, `"failed"`, `"cancelled"`). Omit to receive all three.
 </ParamField>
 
-For more parameters, see [Image Generation Overview](/en/api-reference/image/overview) or [Video Generation Overview](/en/api-reference/video/overview).
+For model-specific resolutions, aspect ratios, smart duration (`duration: -1`), native audio (`generate_audio`), and omni-modal reference limits, see [Image Generation Overview](/en/api-reference/image/overview) and [Video Generation Overview](/en/api-reference/video/overview).
 
 ## Response
 
 ```json
 {
   "task_id": "task-wave1789004688b950049238",
-  "model": "veo3.1-fast",
+  "model": "happywan",
   "action": "generate",
   "status": "queued",
-  "created_at": 1720000000,
   "progress": 0,
-  "pre_consumed_cost": 5500
+  "billing_status": "pending",
+  "cost_usd": 0.857,
+  "result": {
+    "images": [],
+    "videos": [],
+    "audios": []
+  },
+  "created_at": 1765152000,
+  "finished_at": 0
 }
 ```
 
-<ResponseField name="pre_consumed_cost" type="integer">
-  Quota pre-deducted at submission. The final charge is the `cost` field returned
-  by the status endpoint once the task reaches a terminal state: success = actual
-  charge; ordinary failure/cancellation = full refund (`cost: 0`). On applicable official image routes, a charged moderation rejection bills verified input only and refunds the remainder; undelivered output is not charged.
+<ResponseField name="task_id" type="string">
+  Globally unique task identifier used for status polling and artifact retrieval.
 </ResponseField>
+
+<ResponseField name="model" type="string">
+  Canonical model slug submitted with the task.
+</ResponseField>
+
+<ResponseField name="action" type="string">
+  Normalized action executed for the task (for example `"generate"`, `"reference"`, `"edit"`, `"extend"`).
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  Current lifecycle state: `queued`, `processing`, `completed`, `failed`, or `cancelled`.
+</ResponseField>
+
+<ResponseField name="progress" type="integer">
+  Integer completion percentage from `0` to `100`.
+</ResponseField>
+
+<ResponseField name="billing_status" type="string">
+  Settlement state: `"pending"` while non-terminal (`queued` / `processing`, indicating estimated funds are held) and `"settled"` once terminal (`completed` / `failed` / `cancelled`).
+</ResponseField>
+
+<ResponseField name="cost_usd" type="number">
+  Charge denominated in US dollars (up to 6 decimal places). While `billing_status` is `"pending"`, this reflects the estimated hold; once `"settled"`, it reports the final settled charge (reconciled to actual seconds or tokens for smart-duration / usage-metered models, or `0` on ordinary failure/cancellation).
+</ResponseField>
+
+<ResponseField name="result" type="object">
+  Normalized media output container always carrying `images`, `videos`, and `audios` arrays (empty arrays `[]` until completion).
+</ResponseField>
+
+<ResponseField name="created_at" type="integer">
+  Task creation timestamp in Unix seconds.
+</ResponseField>
+
+<ResponseField name="finished_at" type="integer">
+  Task completion timestamp in Unix seconds (`0` while non-terminal).
+</ResponseField>
+
+## Pre-Billing Validation & Zero-Charge Guarantee
+
+Whenever any of the conditions below triggers, the gateway rejects the request before dispatching upstream or holding balance, and includes `X-WaveAPI-Billing-Status: not_started` plus `X-WaveAPI-Cost: 0` in the response headers:
+
+| HTTP Status | `error.code` | Trigger Condition |
+|---|---|---|
+| `400` | `invalid_params` | Undeclared field, unsupported `action`, invalid resolution/aspect-ratio/duration value, or reference image count exceeding the model cap (`error.param` names the offending field) |
+| `400` | `invalid_cost_limit` | `X-WaveAPI-Max-Cost-USD` is not a valid non-negative number |
+| `409` | `quote_changed` | Estimated maximum task cost exceeds the `X-WaveAPI-Max-Cost-USD` budget ceiling |
+
+```json
+{
+  "error": {
+    "message": "resolution \"4k\" is not supported by model \"happywan\" (supported: 480p, 720p, 1080p)",
+    "type": "invalid_request_error",
+    "param": "resolution",
+    "code": "invalid_params"
+  }
+}
+```
 
 ## In-Request Waiting (Prefer: wait)
 
-If you'd rather not poll, add a `Prefer: wait=N` header (N ≤ 60 seconds) to wait
-for the result within a single call:
+For fast media tasks, include `Prefer: wait=N` (`N ≤ 60` seconds) to wait for completion inside a single HTTP call:
 
-- **Completed within the window** → the full terminal result is returned directly (including `result` and `cost`)
-- **Window exceeded** → the current state plus `pre_consumed_cost` is returned; continue polling `GET /v1/tasks/{task_id}`
+- **Completed within the window** → Returns the full terminal response directly (including `result`, `cost_usd`, and `billing_status: "settled"`)
+- **Window exceeded** → Returns the current non-terminal snapshot (`billing_status: "pending"`); continue polling `GET /v1/tasks/{task_id}`
 
 ```bash
 curl -X POST https://api.qingbo.ai/v1/tasks \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Prefer: wait=60" \
   -H "Content-Type: application/json" \
-  -d '{"model": "gpt-image-2", "prompt": "A tiny blue circle"}'
+  -d '{"model": "seedream-5.5", "prompt": "A minimalist glass sculpture on basalt stone", "resolution": "2k"}'
 ```
-
-Best suited for fast tasks such as image generation, prototyping, and testing.
-For long-running tasks (video), prefer polling or webhooks.
 
 ## Idempotent Submission (Idempotency-Key)
 
-Submit with an `Idempotency-Key: <unique-string>` header and repeated requests
-with the same key within 24 hours reuse the originally created task (same
-`task_id`, no double billing). Useful for network-retry scenarios.
+Supplying `Idempotency-Key: <unique-string>` ensures any retry carrying the same key within 24 hours returns the originally created task (`task_id`) with zero duplicate holds or charges — ideal for automatic network-timeout retries.
 
 ## Examples
 
@@ -84,12 +162,16 @@ with the same key within 24 hours reuse the originally created task (same
 ```bash cURL
 curl -X POST https://api.qingbo.ai/v1/tasks \
   -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "X-WaveAPI-Max-Cost-USD: 2.00" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "veo3.1-fast",
+    "model": "happywan",
     "action": "generate",
-    "prompt": "A cat walking on the beach at sunset",
-    "duration": 8
+    "prompt": "Morning mist over an alpine lake, camera gliding low across ripples as a heron takes flight",
+    "resolution": "1080p",
+    "aspect_ratio": "16:9",
+    "duration": 5,
+    "generate_audio": true
   }'
 ```
 
@@ -98,16 +180,24 @@ import requests
 
 response = requests.post(
     "https://api.qingbo.ai/v1/tasks",
-    headers={"Authorization": "Bearer YOUR_API_KEY"},
+    headers={
+        "Authorization": "Bearer YOUR_API_KEY",
+        "X-WaveAPI-Max-Cost-USD": "2.00",
+    },
     json={
-        "model": "veo3.1-fast",
+        "model": "happywan",
         "action": "generate",
-        "prompt": "A cat walking on the beach at sunset",
-        "duration": 8
-    }
+        "prompt": "Morning mist over an alpine lake, camera gliding low across ripples as a heron takes flight",
+        "resolution": "1080p",
+        "aspect_ratio": "16:9",
+        "duration": 5,
+        "generate_audio": True,
+    },
+    timeout=30,
 )
-
-task_id = response.json()["task_id"]
+response.raise_for_status()
+task = response.json()
+print(task["task_id"], task["cost_usd"])
 ```
 
 </CodeGroup>

@@ -75,7 +75,7 @@ codex exec "用一句话介绍你自己"
 
 ## 可用模型
 
-除 `deepseek-v3.1-terminus` 外，全部文本模型都可在 Codex 中使用。模型 ID 与价格见 [文本模型总览](/cn/api-reference/text/overview)。
+除仅开放 Chat 接口的 `gemini-4-carbon` 与 `gemini-4-hydrogen` 外，全部文本模型都可在 Codex 中使用。模型 ID 与计费方式见 [文本模型总览](/cn/api-reference/text/overview)。
 
 在 Codex 中用 `/model` 切换，或启动时指定：
 
@@ -94,4 +94,4 @@ Codex 还可以通过 WaveAPI 的 MCP 工具生成图像、视频和音频，见
 | 启动后要求登录 ChatGPT | `model_provider` 没有生效 | 确认 `model_provider = "waveapi"` 位于文件开头、任何 `[...]` 段之前 |
 | 提示缺少环境变量 `WAVEAPI_API_KEY` | Codex 进程读不到变量 | 终端：重新打开终端或 `source ~/.zshrc`；桌面端：执行 `launchctl setenv` 后重启 |
 | `401` | API Key 无效或已禁用 | 在控制台检查 Key |
-| `400`，提示模型不可用 | 模型不支持 Responses 接口 | 换用 `deepseek-v3.1-terminus` 以外的模型 |
+| `400`，提示模型不可用 | 模型不支持 Responses 接口 | 换用支持 `/v1/responses` 的模型（见文本模型总览） |

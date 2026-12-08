@@ -2,6 +2,22 @@
 title: "Model Updates"
 ---
 
+<Update label="2026-12-08" description="New models & catalog sync">
+**Alibaba HappyWan Omni-Modal Video & Flagship Text/Multimodal Models**
+
+- **Video · Alibaba**: Launched `happywan` (HappyWan Standard) and `happywan-prime` (HappyWan Prime) supporting up to 45s single-pass video, `duration: -1` smart duration, 480P / 720P / 1080P native audio-visual sync, and up to 70 omni-modal reference inputs (50 images + 10 videos + 10 audios) across `generate`, `reference`, `edit`, and `extend`. See [HappyWan Series](/en/api-reference/video/happywan).
+- **Video · Expanded Lineup**: Official `gemini-omni-1.2-flash` is now live alongside `edit` / `extend` on `gemini-omni-1.2-flash-rev`; added lightweight `minimax-h3-lite` (480P / 768P, first 5 reference images free) and identity-preserving `seedance-2.0-face` / `seedance-2.0-fast-face`. See [Gemini Omni 1.2 Flash](/en/api-reference/video/omni/gemini-omni-1-2), [MiniMax H3](/en/api-reference/video/minimax-h3), and [Seedance Series](/en/api-reference/video/seedance).
+- **Image · Kling & Microsoft**: Added dedicated guides for `kling-image-4.0` (up to 8K & 10-image editing), `kling-image-4.0-long-image` (webpage & product detail layouts), and `mai-image-2.7` / `mai-image-2.7-flash`; retired earlier `gpt-image-1` and `gpt-image-1.5`. See [Kling Image 4.0 Series](/en/api-reference/image/kling-image) and [MAI-Image Series](/en/api-reference/image/mai-image/mai-image-2-6).
+- **Text · Flagship Releases**: Added `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`, `claude-fable-5.2`, `gemini-4-neon`, `qwen4-max`, `minimax-m4`, and `glm-5.3-flash`, while retiring delisted legacy models. See [Text Models Overview](/en/api-reference/text/overview).
+</Update>
+
+<Update label="2026-12-06" description="Capability upgrades">
+**Seedream 5.5 4K Output & Vidu Q4 Preview 5-Mode Upgrade**
+
+- **Image · `seedream-5.5`**: Added `resolution: "4k"` output (up to ~8.29MP, e.g. `3840×2160` at 16:9 and `2880×2880` at 1:1) alongside existing 1K / 1.5K / 2K tiers. See [Seedream 5.5](/en/api-reference/image/seedream-5-5).
+- **Video · `vidu-q4-preview`**: Expanded to 5 video workflows — text-to-video, start-frame I2V, first/last frame, multi-reference R2V (up to 15 images + 3 audio clips), and video reference editing — up to `4K` / `16s` on I2V & R2V and `720p` / `2K`, `4–15s` on T2V, first/last frame, and video edit. See [Vidu Q4 Preview](/en/api-reference/video/vidu/vidu-q4-preview).
+</Update>
+
 <Update label="2026-11-28" description="Veo 3.1 Economy video extension paused">
 Video generation remains available for Fast and Quality Economy. Extension will reopen after the upstream service recovers and output and billing pass verification. [Veo 3.1 guide](/en/api-reference/video/veo)
 </Update>
@@ -57,7 +73,7 @@ Flare / Sunburst Economy now support 2K / 4K generation and reference editing. A
 - **Image · Google**: `gemini-nano-banana-2.1` and `gemini-nano-banana-2.1-rev` — Nano Banana 2.1 with 1K / 2K / 4K output and up to 14 reference images. The official line settles on actual token usage and returns up to 4 images per request; the economy line has a fixed per-image price and returns one image.
 - **Image · Microsoft**: `mai-image-2.6` and `mai-image-2.6-flash` — MAI-Image-2.6 and its faster version: text-to-image, single-image editing and composition from up to 5 references, 1K / 2K, exact pixel sizes and optional web grounding; billed on actual token usage.
 - **Video · Vidu**: `vidu-q4-preview` — Vidu Q4 Preview: start-frame video, or video from 1–15 reference images plus up to 3 reference audio clips, 3–16 seconds, 540p to 4K, with audio by default.
-- **Docs**: [Text models overview](/en/api-reference/text/overview) · [FLUX 3 Image](/en/api-reference/image/flux/flux-3-image) · [Nano Banana 2.1](/en/api-reference/image/gemini/nano-banana-2-1) · [Nano Banana 2.1 Economy](/en/api-reference/image/gemini/nano-banana-2-1-rev) · [MAI-Image-2.6](/en/api-reference/image/mai-image/mai-image-2-6) · [Vidu Q4 Preview](/en/api-reference/video/vidu/vidu-q4-preview)
+- **Docs**: [Text models overview](/en/api-reference/text/overview) · [FLUX 3 Image](/en/api-reference/image/flux/flux-3-image) · [Nano Banana 2.1](/en/api-reference/image/gemini/nano-banana-2-1) · [Nano Banana 2.1 Economy](/en/api-reference/image/gemini/nano-banana-2-1-rev) · [MAI-Image Series](/en/api-reference/image/mai-image/mai-image-2-6) · [Vidu Q4 Preview](/en/api-reference/video/vidu/vidu-q4-preview)
 </Update>
 
 <Update label="2026-09-30" description="Model launch">
@@ -132,14 +148,14 @@ Flare / Sunburst Economy now support 2K / 4K generation and reference editing. A
 </Update>
 
 <Update label="2026-09-23" description="Capability update">
-**Image models: GPT Image 2.5 moves to the official model ID and gains a reverse line; several models now return multiple images**
+**Image models: GPT Image 2.5 moves to the official model ID and gains an Economy route; several models now return multiple images**
 
 - **`gpt-image-2.5` is renamed `gpt-image-2.5-flare`** to match OpenAI's official model ID; parameters and prices are unchanged. The old ID is disabled and now returns model-not-found — change `model` to `gpt-image-2.5-flare`.
 - **Inpainting on GPT Image 2.5**: `gpt-image-2.5-flare` and `gpt-image-2.5-sunburst` accept `mask_url` (a PNG with an alpha channel; `image_urls` required).
-- **New GPT Image 2.5 reverse line**: `gpt-image-2.5-flare-rev` · `gpt-image-2.5-sunburst-rev` — text-to-image and reference editing, `1k` / `2k` / `4k`, one image per request, fixed per-image price by resolution tier.
+- **New GPT Image 2.5 Economy route**: `gpt-image-2.5-flare-rev` · `gpt-image-2.5-sunburst-rev` — text-to-image and reference editing, `1k` / `2k` / `4k`, one image per request, fixed per-image price by resolution tier.
 - **Multiple images per request**: `grok-imagine-image-2.0` returns 1–10 images, `grok-imagine-image-2.0-rev` 1–12, `qwen-image-3.0` / `qwen-image-3.0-pro` 1–6, `seedream-5.0-lite` up to 15, and `seedream-4.0` / `seedream-4.5` up to 15 reference plus output images when editing. Multi-image requests are billed by the number of images actually returned.
 - **`z-image-turbo` no longer accepts `prompt_extend`**; sending it returns `400` and is not billed.
-- **Docs**: [GPT Image series](/en/api-reference/image/gpt-image/overview) · [GPT Image 2.5 Reverse](/en/api-reference/image/gpt-image/gpt-image-2.5-rev) · [Grok Imagine](/en/api-reference/image/grok-imagine) · [Qwen Image](/en/api-reference/image/qwen-image) · [Seedream](/en/api-reference/image/seedream)
+- **Docs**: [GPT Image series](/en/api-reference/image/gpt-image/overview) · [GPT Image 2.5 Economy](/en/api-reference/image/gpt-image/gpt-image-2.5-rev) · [Grok Imagine](/en/api-reference/image/grok-imagine) · [Qwen Image](/en/api-reference/image/qwen-image) · [Seedream](/en/api-reference/image/seedream)
 </Update>
 
 <Update label="2026-09-23" description="Capability update">
@@ -226,7 +242,7 @@ Flare / Sunburst Economy now support 2K / 4K generation and reference editing. A
 **Grok Imagine · four image tiers and the 1.5 reverse video tier**
 
 - **Model IDs**: `grok-imagine-image-2.0` · `grok-imagine-image-2.0-rev` · `grok-imagine-image-quality` · `grok-imagine-1.5-rev` · `grok-imagine-1.5-edit-rev` · `grok-imagine-video-1.5-rev`
-- **Image**: `grok-imagine-image-2.0` official and `-rev` reverse tiers; `grok-imagine-image-quality` is xAI's official quality tier with 14 aspect ratios, `1k` / `2k` tiers and editing with 1–3 reference images, each reference image billed separately; `grok-imagine-1.5-rev` (text-to-image) and `grok-imagine-1.5-edit-rev` (generate / edit) return up to 10 images per request. All are priced per image.
+- **Image**: `grok-imagine-image-2.0` official and `-rev` Economy tiers; `grok-imagine-image-quality` is xAI's official quality tier with 14 aspect ratios, `1k` / `2k` tiers and editing with 1–3 reference images, each reference image billed separately; `grok-imagine-1.5-rev` (text-to-image) and `grok-imagine-1.5-edit-rev` (generate / edit) return up to 10 images per request. All are priced per image.
 - **Video**: `grok-imagine-video-1.5-rev` does text- and image-to-video at 480p / 720p, 6–15 seconds, up to 7 reference images, billed by resolution tier × seconds.
 - **Docs**: [Grok Imagine Series](/en/api-reference/image/grok-imagine) · [Grok Imagine Video Series](/en/api-reference/video/grok-imagine-video)
 </Update>
@@ -317,19 +333,19 @@ Flare / Sunburst Economy now support 2K / 4K generation and reference editing. A
 - All three share one parameter set: served on `POST /v1/tasks` with `generate` and `edit` (up to 14 reference images), one image per request, and eleven shared aspect ratios including `auto`.
 - **Tier differences**: the flagship charges the same at `1k` and `2k`; the fast tier costs more at `2k` than `1k` and adds the extreme ratios `1:4`, `4:1`, `1:8` and `8:1`; the lightest is the cheapest, always outputs 1K and rejects `resolution`. Rates are on `GET /v1/models`.
 - **Billed at a fixed price per successful image.** Resolution is the only billing dimension — reference images and aspect ratio add nothing, so cost is known before submission.
-- The economy routes have **no line-specific parameters**: `mask_url`, `quality`, `seed`, `google_search` / `google_image_search` and `official_fallback` are all rejected before quota is reserved. Use `gpt-image-2` for masked inpainting.
+- The economy routes have **no line-specific parameters**: `mask_url`, `quality`, `seed`, `google_search` / `google_image_search` are all rejected before quota is reserved. Use `gpt-image-2` for masked inpainting.
 - **Docs**: [Nano Banana Economy](/en/api-reference/image/gemini/nano-banana-rev)
 </Update>
 
 <Update label="2026-09-06" description="Model launch">
-**GPT Image 2 is live · official and reverse lines**
+**GPT Image 2 is live · Official and Economy routes**
 
-- **Model IDs**: `gpt-image-2` (official) · `gpt-image-2-rev` (reverse)
+- **Model IDs**: `gpt-image-2` (official) · `gpt-image-2-rev` (economy)
 - Both are served on `POST /v1/tasks` with `generate` and `edit`, fifteen aspect ratios, `1k` / `2k` / `4k` resolutions, one image per request, and no `seed` support.
 - **The official line** adds masked inpainting (`mask_url`), quality tiers (`low` / `medium` / `high`) and transparent-background and output-format control (`background` / `output_format` / `output_compression` / `moderation`), with up to 16 reference images. It **settles from actual token usage**: the reservation is estimated from aspect ratio × resolution × quality, and the difference is refunded on completion.
-- **The reverse line** accepts none of those line-specific parameters and takes up to 15 reference images. It bills a **fixed price per image by output resolution**, with different rates at `1k`, `2k` and `4k`, so the cost of a call is known before you send it.
+- **The Economy route** accepts none of those line-specific parameters and takes up to 15 reference images. It bills a **fixed price per image by output resolution**, with different rates at `1k`, `2k` and `4k`, so the cost of a call is known before you send it.
 - The two lines never switch automatically — pin the model ID in your configuration as a product choice.
-- **Docs**: [GPT Image Series](/en/api-reference/image/gpt-image/overview) · [GPT Image 2 Official](/en/api-reference/image/gpt-image/gpt-image-2) · [GPT Image 2 Reverse](/en/api-reference/image/gpt-image/gpt-image-2-rev)
+- **Docs**: [GPT Image Series](/en/api-reference/image/gpt-image/overview) · [GPT Image 2 Official](/en/api-reference/image/gpt-image/gpt-image-2) · [GPT Image 2 Economy](/en/api-reference/image/gpt-image/gpt-image-2-rev)
 </Update>
 
 <Update label="2026-09-04" description="Model launch">
@@ -348,7 +364,7 @@ Flare / Sunburst Economy now support 2K / 4K generation and reference editing. A
 - **Relisted**: `kling-v2-6-motion-control` · `kling-v3-motion-control`
 - **`seedance-2.0-fast` now accepts reference videos**, matching `seedance-2.0` and `seedance-2.0-mini`.
 - Input video duration is billed on the **real file duration** (truncated to whole seconds); when it cannot be parsed the request is **rejected and not billed**. How each vendor folds the reference video into the price is on the model pages; the shared rules are in [Input video duration and billing](/en/api-reference/video/overview#input-video-duration-and-billing).
-- **Docs**: [Kling series](/en/api-reference/video/kling) · [SkyReels V4](/en/api-reference/video/skyreels) · [Omni-Flash-Ext](/en/api-reference/video/omni) · [Seedance series](/en/api-reference/video/seedance)
+- **Docs**: [Kling series](/en/api-reference/video/kling) · [SkyReels V4](/en/api-reference/video/skyreels) · [Omni-Flash-Ext](/en/api-reference/video/omni/omni-flash-ext) · [Seedance series](/en/api-reference/video/seedance)
 </Update>
 
 <Update label="2026-09-03" description="Model delisted">
@@ -583,7 +599,7 @@ To keep constraining first / last frames, use **`image_with_roles`** (unaffected
 - **Model ID**: `omni-flash-ext`
 - **Modes**: text-to-video, video-reference generation (pass `video_urls`)
 - **Resolution**: 720p / 1080p / 4K　·　**Duration**: 4 / 6 / 8 / 10 s　·　**Aspect ratios**: 16:9 / 9:16 / 1:1
-- **Docs**: [Omni video API](/en/api-reference/video/omni)
+- **Docs**: [Omni video API](/en/api-reference/video/omni/overview)
 </Update>
 
 <Update label="2026-04-30" description="Model launch">

@@ -1,0 +1,247 @@
+---
+title: "HappyWan 系列"
+description: "阿里云全模态视频生成模型：单次最长 45 秒、最多 70 个全模态参考素材，统一支持文生、首尾帧、参考生、编辑与延长"
+api: "POST https://api.qingbo.ai/v1/tasks"
+---
+
+HappyWan 是阿里云新一代原生音画同步全模态视频生成系列，包含标准版 `happywan`（HappyWan Standard）与优速版 `happywan-prime`（HappyWan Prime）。两款模型共用 `POST /v1/tasks`，单次最长支持 **45 秒**视频输出（含 `duration: -1` 智能时长）与最多 **70 个全模态参考素材**（50 张图片 + 10 段视频 + 10 段音频），覆盖文生视频、首尾帧图生视频、全模态参考生视频、视频精准编辑与视频延长五种工作流。
+
+## 快速开始
+
+<CodeGroup>
+
+```bash 文生视频
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "happywan",
+    "action": "generate",
+    "prompt": "清晨薄雾中的雪山峡谷航拍，金色阳光穿过云层照亮溪流，原生环境风声与流水声",
+    "resolution": "1080p",
+    "aspect_ratio": "16:9",
+    "duration": 10,
+    "generate_audio": true
+  }'
+```
+
+```bash 首尾帧图生视频
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "happywan-prime",
+    "action": "generate",
+    "prompt": "镜头平滑推进，花苞在晨光中缓缓绽放",
+    "first_frame_image": "https://cdn.example.com/bud.jpg",
+    "last_frame_image": "https://cdn.example.com/bloom.jpg",
+    "resolution": "1080p",
+    "duration": 6
+  }'
+```
+
+```bash 全模态参考生视频
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "happywan",
+    "action": "reference",
+    "prompt": "保持参考图中的主角穿搭与参考视频的运镜节奏，配合参考音频节拍在霓虹街区漫步",
+    "image_urls": [
+      "https://cdn.example.com/char-front.jpg",
+      "https://cdn.example.com/char-side.jpg"
+    ],
+    "video_urls": ["https://cdn.example.com/camera-motion.mp4"],
+    "audio_urls": ["https://cdn.example.com/beat.mp3"],
+    "resolution": "1080p",
+    "aspect_ratio": "16:9",
+    "duration": -1
+  }'
+```
+
+```bash 视频编辑
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "happywan-prime",
+    "action": "edit",
+    "prompt": "将晴天街道改为雨夜赛博朋克光影，保留人物动作与镜头轨迹",
+    "video_urls": ["https://cdn.example.com/source-clip.mp4"],
+    "resolution": "1080p",
+    "aspect_ratio": "adaptive",
+    "duration": -1
+  }'
+```
+
+```bash 视频延长
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "happywan",
+    "action": "extend",
+    "prompt": "列车驶出隧道后视野豁然开朗，展现海岸线全景",
+    "video_urls": ["https://cdn.example.com/tunnel-clip.mp4"],
+    "resolution": "1080p",
+    "aspect_ratio": "adaptive",
+    "duration": 10
+  }'
+```
+
+</CodeGroup>
+
+提交成功后返回 `task_id`。通过 [`GET /v1/tasks/{task_id}`](/cn/api-reference/task/status) 轮询进度与终态结果，或配置 `callback_url` 接收完成推送。
+
+## 请求参数
+
+<ParamField body="model" type="string" required>
+  模型标识：`happywan`（标准版）或 `happywan-prime`（优速版，推理更快且参考视频输入单价更低）。
+</ParamField>
+
+<ParamField body="action" type="string" default="generate">
+  操作类型：
+  - `generate` — 文生视频或首尾帧图生视频（配合 `image_urls` / `video_urls` / `audio_urls` 时也可触发参考生成）
+  - `reference` — 全模态参考生视频（图片 + 视频 + 音频组合参考）
+  - `edit` — 视频精准编辑（须传 `video_urls`，`aspect_ratio` 固定为 `"adaptive"`，时长自动采用智能时长 `-1`）
+  - `extend` — 视频延长（须传 `video_urls`，`aspect_ratio` 固定为 `"adaptive"`）
+</ParamField>
+
+<ParamField body="prompt" type="string">
+  视频画面、运镜、声音对白或编辑指令描述。未传任何媒体参考输入时必填。
+</ParamField>
+
+<ParamField body="resolution" type="string" default="1080p">
+  输出分辨率档位：`480p`、`720p`、`1080p`。
+</ParamField>
+
+<ParamField body="aspect_ratio" type="string" default="adaptive">
+  画面宽高比：`adaptive`、`16:9`、`9:16`、`1:1`、`4:3`、`3:4`、`21:9`。`edit` 与 `extend` 动作下固定要求 `adaptive`。
+</ParamField>
+
+<ParamField body="duration" type="integer">
+  输出视频时长（秒）：
+  - 自定义整数秒：`2`–`45`（步长 `1`）
+  - 智能时长：传 `-1`（传 `0` 也会自动归一化为 `-1`），由模型在 `2–45` 秒范围内自定最佳时长，终态按实际出片秒数结算；`edit` 动作固定使用智能时长 `-1`
+</ParamField>
+
+<ParamField body="generate_audio" type="boolean" default="true">
+  是否生成原生同步音频（对白、环境音与配乐）。默认开启；设为 `false` 输出静音视频（单价不变）。
+</ParamField>
+
+<ParamField body="first_frame_image" type="string">
+  首帧图片 URL（仅用于 `generate` 首尾帧控制，不可与 `image_urls` / `video_urls` / `audio_urls` 参考素材混用）。
+</ParamField>
+
+<ParamField body="last_frame_image" type="string">
+  尾帧图片 URL（配合 `first_frame_image` 进行首尾帧过渡生成）。
+</ParamField>
+
+<ParamField body="image_urls" type="string[]">
+  参考图片 URL 数组，单次最多支持 **50 张**。当在 `generate` 下配合 `generation_type: "frame"` 时可表示首尾帧图片，默认作为全模态参考图。
+</ParamField>
+
+<ParamField body="video_urls" type="string[]">
+  参考或待编辑/延长视频 URL 数组，单次最多支持 **10 段**（单段 `2–45` 秒，所有输入视频累计总时长不超过 `45` 秒）。`edit` 与 `extend` 动作下必填。
+</ParamField>
+
+<ParamField body="audio_urls" type="string[]">
+  参考音频 URL 数组，单次最多支持 **10 段**（单段 `2–45` 秒，所有输入音频累计总时长不超过 `45` 秒）。
+</ParamField>
+
+<ParamField body="omni_reference_task_type" type="string">
+  显式工作流提示：`auto`（自动推断）、`reference`（参考生视频）、`edit`（视频编辑）、`extend`（视频延长）。通常直接通过顶层 `action` 指定即可。
+</ParamField>
+
+<ParamField body="generation_type" type="string">
+  指定 `image_urls` 的角色：`frame`（按首尾帧解析）或 `reference`（按参考图解析）。
+</ParamField>
+
+<ParamField body="image_with_roles" type="object[]">
+  带显式角色的图片对象数组，每项为 `{"url": "https://...", "role": "..."}`，`role` 支持 `first_frame`、`last_frame`、`reference_image`。
+</ParamField>
+
+<ParamField body="return_last_frame" type="boolean" default="false">
+  是否在生成结果中额外返回输出视频最后一帧的 JPEG 静态图（便于多段长镜头无缝续接）。
+</ParamField>
+
+<ParamField body="watermark" type="boolean" default="false">
+  是否在输出视频中添加水印。
+</ParamField>
+
+通用的 `callback_url`、`callback_events`、`Prefer: wait`、`Idempotency-Key` 与 `X-WaveAPI-Max-Cost-USD` 预算上限请求头见 [提交任务](/cn/api-reference/task/submit)。
+
+两款模型均不接受 `n`、`seed`、`quality`、`prompt_extend` 与 `output_format`。以上之外的参数会返回 `400`，不计费。
+
+## 限制
+
+- 最多支持 50 张图片、10 段视频（总时长 `<= 45s`）和 10 段音频（总时长 `<= 45s`），单次任务合计最多 70 个全模态参考素材。
+- 必须提供提示词或至少一项媒体参考输入。
+- 首尾帧不能与参考素材混用。
+- 视频编辑必须提供 `video_urls` 且宽高比固定为 `adaptive`（时长自动使用智能时长 `-1`）。
+- 视频延长必须提供 `video_urls` 且宽高比固定为 `adaptive`。
+- 单段输入视频与单段输入音频的时长均须在 `2–45` 秒之间；每次任务固定生成 1 条视频。
+
+## 计费
+
+两款模型均按**分辨率档位（`480p` / `720p` / `1080p`）× 秒数**计费，原生同步音频默认包含在每秒单价内（关闭 `generate_audio` 不改变费率）：
+
+| 计费项 | `happywan`（标准版） | `happywan-prime`（优速版） |
+|---|---|---|
+| 输出视频秒数 | 按所选分辨率每秒单价 × 实际输出秒数 | 按所选分辨率每秒单价 × 实际输出秒数 |
+| 参考图片（最多 50 张） | 免费（不额外加价） | 免费（不额外加价） |
+| 参考音频（最多 10 段，≤45s） | 免费（不额外加价） | 免费（不额外加价） |
+| 输入视频秒数（`video_urls`，≤45s） | 按同分辨率输出每秒单价的 **100%** 计收 | 按同分辨率输出每秒单价的 **60%** 计收 |
+
+- **智能时长（`duration: -1`）与 `edit` 结算**：提交阶段按 45 秒上限加上输入视频秒数预估冻结余额（`billing_status: "pending"`）；任务完成后按**实际生成视频秒数 + 输入视频秒数**精确计算最终 `cost_usd`（`billing_status: "settled"`），未用完的冻结差额自动释放回账户余额。
+- 任务失败、取消或无可用视频产出时，冻结资金全额退回（`cost_usd: 0`）。
+
+<Note>
+各模型实时单价见 [模型市场](https://wave.qingbo.ai/explore)、[模型价目表](https://wave.qingbo.ai/pricing) 或实时报价接口 `POST https://wave.qingbo.ai/api/qingbo/portal/quote`。
+单次任务实际扣费以终态响应（`billing_status: "settled"`）中的 `cost_usd`（USD，最多 6 位小数）为准。
+</Note>
+
+## 响应
+
+```json
+{
+  "task_id": "task-wave1789004688b950049238",
+  "model": "happywan",
+  "action": "generate",
+  "platform": "alibaba",
+  "status": "completed",
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 1.714,
+  "fail_reason": "",
+  "result": {
+    "images": [],
+    "videos": [
+      {
+        "url": "https://cdn.example.com/output/task-wave1789004688b950049238.mp4"
+      }
+    ],
+    "audios": []
+  },
+  "created_at": 1765152000,
+  "finished_at": 1765152062
+}
+```
+
+`result.videos[].url` 返回生成的 MP4 视频地址；若开启了 `return_last_frame: true`，尾帧 JPEG 地址同步填入 `result.images[].url`。完整字段说明见 [查询任务状态](/cn/api-reference/task/status)。
+
+## 可用模型
+
+| 模型 ID | 定位 | 动作 | 分辨率 | 时长（秒） | 全模态参考上限 |
+|---|---|---|---|---|---|
+| `happywan` | 标准版 | `generate` · `reference` · `edit` · `extend` | `480p` · `720p` · `1080p` | `2–45` 或 `-1`（智能时长） | 50 图 + 10 视频（≤45s）+ 10 音频（≤45s） |
+| `happywan-prime` | 优速版（输入视频 6 折） | `generate` · `reference` · `edit` · `extend` | `480p` · `720p` · `1080p` | `2–45` 或 `-1`（智能时长） | 50 图 + 10 视频（≤45s）+ 10 音频（≤45s） |
+
+## 相关文档
+
+- [视频生成概述](/cn/api-reference/video/overview)
+- [实时报价与预算保护](/cn/api-reference/account/quote)
+- [提交任务](/cn/api-reference/task/submit)
+- [查询任务状态](/cn/api-reference/task/status)
+- [任务系统](/cn/docs/task-system)

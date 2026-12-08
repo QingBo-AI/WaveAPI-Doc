@@ -11,7 +11,7 @@ Only tasks in the `queued` state can be cancelled. Tasks in `processing` have
 already started and cannot be cancelled — the endpoint returns HTTP 400
 (`code: task_not_cancellable`). Queue turnaround is measured in seconds, so the
 cancellation window is small; callers should handle the 400 case. A cancelled
-task reports `cost: 0` when queried (quota refunded).
+task reports `cost_usd: 0` and `billing_status: "settled"` when queried (reserved balance released).
 </Note>
 
 ## Response

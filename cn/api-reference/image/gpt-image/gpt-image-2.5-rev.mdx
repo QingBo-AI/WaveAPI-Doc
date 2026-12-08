@@ -1,13 +1,13 @@
 ---
-title: "GPT Image 2.5 逆向版"
+title: "GPT Image 2.5 经济版"
 description: "GPT Image 2.5 Flare 与 Sunburst 的文生图与参考图编辑，按输出分辨率固定张价"
 api: "POST https://api.qingbo.ai/v1/tasks"
 ---
 
-GPT Image 2.5 逆向版通过聚合供应商提供 GPT Image 2.5 的文生图和参考图编辑，覆盖 `gpt-image-2.5-flare-rev`（Flare，出图更快）与 `gpt-image-2.5-sunburst-rev`（Sunburst，偏重编辑精度）两个模型。两者的请求参数、取值范围和单价完全相同，按输出分辨率固定计费，适合按固定预算生成日常配图、视觉草稿与商品素材；选型只改 `model` 字段。
+GPT Image 2.5 经济版提供 GPT Image 2.5 的文生图和参考图编辑能力，覆盖 `gpt-image-2.5-flare-rev`（Flare，出图更快）与 `gpt-image-2.5-sunburst-rev`（Sunburst，偏重编辑精度）两个模型。两者的请求参数、取值范围和单价完全相同，按输出分辨率固定计费，适合按固定预算生成日常配图、视觉草稿与商品素材；选型只改 `model` 字段。
 
 <Warning>
-这是逆向线路，并非 OpenAI 官方 API。需要画质档位、掩码、透明背景或输出格式控制时，请使用 [GPT Image 2.5 官方版](/cn/api-reference/image/gpt-image/gpt-image-2.5)。平台不会在两条线路之间自动切换。
+这是经济版（`-rev`）路线，并非 OpenAI 官方直连 API。需要画质档位、掩码、透明背景或输出格式控制时，请使用 [GPT Image 2.5 官方版](/cn/api-reference/image/gpt-image/gpt-image-2.5)。平台不会在两条路线之间自动切换。
 </Warning>
 
 ## 快速开始
@@ -82,7 +82,7 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 
 通用的 `callback_url`、`callback_events`、`Prefer: wait`、`Idempotency-Key` 和费用上限请求头见[提交任务](/cn/api-reference/task/submit)。
 
-逆向版不支持 `quality`、`mask_url`、`background`、`output_format`、`output_compression` 和 `moderation`，这些只在官方版提供；也不支持 `seed`。以上之外的参数会返回 `400`，不计费。
+经济版不支持 `quality`、`mask_url`、`background`、`output_format`、`output_compression` 和 `moderation`，这些只在官方版提供；也不支持 `seed`。以上之外的参数会返回 `400`，不计费。
 
 ## 限制
 
@@ -96,7 +96,7 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 
 按成功生成的图片**固定张价**收费，`1k` / `2k` / `4k` 三档价格不同，两个模型单价相同。
 
-单价见 `GET /v1/models` 返回的 `price_config`，或控制台「模型市场」。单次调用的实际花费见任务响应里的 `cost`——整数 quota，**500,000 quota = 1 USD**，不是美元。
+实时单价见 [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/cn/api-reference/account/quote) 或控制台「模型市场」。单次调用的实际美元扣费见任务响应里的 `cost_usd`（6 位小数 USD）。
 
 `generate` 与 `edit` 同价，参考图不加价，画幅与提示词长度都不影响单张价格——**分辨率是唯一的计费维度，提交前即可确定单次费用**。不传 `resolution` 时按默认的 `1k` 出图，并按 `1k` 档计费。
 
@@ -110,21 +110,24 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
   "model": "gpt-image-2.5-flare-rev",
   "action": "generate",
   "status": "completed",
-  "progress": "100%",
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.009562,
   "result": {
     "images": [
       {
-        "url": ["https://cdn.example.com/result.png"],
-        "expires_at": 1789568757
+        "url": "https://cdn.example.com/result.png"
       }
-    ]
+    ],
+    "videos": [],
+    "audios": []
   },
-  "billing_status": "settled",
-  "cost": 4781
+  "created_at": 1775285160,
+  "finished_at": 1775285184
 }
 ```
 
-`result.images` 返回生成的图片，`expires_at` 是该链接的删除时刻（产物保留 7 天）。完整字段说明见[任务状态](/cn/api-reference/task/status)。
+`result.images[].url` 返回生成的图片地址字符串（建议完成后及时下载转存）。完整字段说明见[任务状态](/cn/api-reference/task/status)。
 
 ## 可用模型
 
@@ -135,12 +138,12 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 
 两个模型的参数、取值范围和单价相同，差别只在生成结果本身；本页的每一节对两者都适用。
 
-## 与官方线路的区别
+## 与官方版的区别
 
-| | 逆向版 | [官方版](/cn/api-reference/image/gpt-image/gpt-image-2.5) |
+| | 经济版 | [官方版](/cn/api-reference/image/gpt-image/gpt-image-2.5) |
 |---|---|---|
 | 模型 ID | `gpt-image-2.5-flare-rev` `gpt-image-2.5-sunburst-rev` | `gpt-image-2.5-flare` `gpt-image-2.5-sunburst` |
-| 接入 | 聚合供应商逆向线路 | 官方 API 线路 |
+| 接入 | 经济版路线（`-rev`） | 官方 API 路线 |
 | 计费 | 按分辨率固定张价 | 按实际 token 用量 |
 | 文生图 / 参考图编辑 | 支持，最多 16 张参考图 | 支持，最多 16 张参考图 |
 | 画幅 | `auto` 与 10 种 | 15 种，含 `2:1` `1:2` `3:1` `1:3` `9:21`，无 `auto` |
@@ -153,7 +156,7 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 
 - [GPT Image 系列](/cn/api-reference/image/gpt-image/overview)
 - [GPT Image 2.5 官方版](/cn/api-reference/image/gpt-image/gpt-image-2.5)
-- [GPT Image 2 逆向版](/cn/api-reference/image/gpt-image/gpt-image-2-rev)
+- [GPT Image 2 经济版](/cn/api-reference/image/gpt-image/gpt-image-2-rev)
 - [提交任务](/cn/api-reference/task/submit)
 - [查询任务状态](/cn/api-reference/task/status)
 - [任务系统](/cn/docs/task-system)

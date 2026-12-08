@@ -27,7 +27,7 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 }'
 ```
 
-Read `task_id` after submission and poll `GET /v1/tasks/{task_id}`. Download files from `result.images[].url[]` on success. Continue polling the original task after a timeout; do not submit a duplicate.
+Read `task_id` after submission and poll `GET /v1/tasks/{task_id}`. Download files from `result.images[].url` on success. Continue polling the original task after a timeout; do not submit a duplicate.
 
 ## Parameters
 
@@ -93,9 +93,7 @@ Both official routes support `output_format: "gif"` for text or reference-image 
 }
 ```
 
-Poll the same task endpoint and download the GIF from `result.images[].url[]`. Reservation uses the full sprite-sheet output token tier plus prompt and reference-input allowance for each animation. Settlement uses actual typed tokens within the hold and refunds the difference; it does not multiply a static-image price by frame count.
-
-For example, 512x512 / 9 frames / low reserves 1172 output tokens ($0.031644), plus prompt allowance. A real receipt used 68 text input + 1172 image output tokens and settled at $0.03195. This is an example receipt; obtain a fresh quote before submission.
+Poll the same task endpoint and download the GIF from `result.images[].url`. Reservation holds the full sprite-sheet output token tier plus prompt and reference-input allowance for each animation (for example, `512x512` / 9 frames / `low` reserves `1,172` image-output tokens plus text-input tokens). Settlement reconciles `cost_usd` against actual typed tokens within the hold and releases the difference; it never multiplies a static-image price by frame count.
 
 ### Reference image to GIF
 
@@ -134,13 +132,14 @@ Native looping GIFs from the named models, verified for frame count, duration an
 
 ## Billing
 
-Charged by actual typed token usage, in USD per million tokens:
+Charged by actual typed token usage across five dimensions: **text input**, **cached text input**, **image input**, **cached image input**, and **image output**.
 
-| Text input | Cached text | Image input | Cached image | Image output |
-|---|---|---|---|---|
-| 4.5 | 1.125 | 7.2 | 1.8 | 27 |
+Submission holds an estimate covering prompt, reference, and output token ceilings (`quality: "auto"` reserves at the `max` tier), then settles `cost_usd` on reported usage upon completion and releases any difference. Version 2.6 `low` / `medium` token budgets differ from 2.5, so check a fresh quote when migrating. Upstream content-safety rejections that incur verified input processing settle only processed input tokens, with zero charge for ungenerated output.
 
-Quotes reserve prompt, reference and output usage. `quality: "auto"` reserves max; successful tasks settle actual usage within the hold. Version 2.6 low/medium usage differs from 2.5, so request a new quote. Safety rejections may charge processed input, with no charge for ungenerated output. Unconfirmed cost or usage remains billing_status pending until reconciliation.
+<Note>
+Live token rates are available in [Explore](https://wave.qingbo.ai/explore), [Pricing](https://wave.qingbo.ai/pricing), and `POST https://wave.qingbo.ai/api/qingbo/portal/quote`.
+Reconcile final charges against `cost_usd` (USD, up to 6 decimal places) once `billing_status` is `"settled"`.
+</Note>
 
 ## Limits
 

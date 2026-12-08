@@ -2,6 +2,22 @@
 title: "模型动态"
 ---
 
+<Update label="2026-12-08" description="新模型上线与目录对齐">
+**阿里云 HappyWan 全模态视频系列及新一代旗舰文本/多模态模型上线**
+
+- **视频 · 阿里云**：上线 `happywan`（HappyWan Standard）与 `happywan-prime`（HappyWan Prime 优速版），支持单次最长 45 秒长视频、`duration: -1` 智能时长、480P / 720P / 1080P 原生音画同步与最多 70 个全模态参考素材（50 图 + 10 视频 + 10 音频），覆盖 `generate`、`reference`、`edit`、`extend` 四大动作五种工作流。详见 [HappyWan 系列](/cn/api-reference/video/happywan)。
+- **视频 · 多系列扩展**：`gemini-omni-1.2-flash` 官方版正式开放（经济版 `-rev` 同步开放 `edit` 与 `extend`）；新增高性价比 `minimax-h3-lite`（480P / 768P，前 5 张参考图免费）以及角色面部一致性专版 `seedance-2.0-face`、`seedance-2.0-fast-face`。详见 [Gemini Omni 1.2 Flash](/cn/api-reference/video/omni/gemini-omni-1-2)、[MiniMax H3](/cn/api-reference/video/minimax-h3)、[Seedance 系列](/cn/api-reference/video/seedance)。
+- **图像 · 可灵与微软**：`kling-image-4.0`（最高 8K 与 10 图编辑）、`kling-image-4.0-long-image`（网页长图与电商详情页）及微软 `mai-image-2.7`、`mai-image-2.7-flash` 专页文档补齐；早期 `gpt-image-1`、`gpt-image-1.5` 已随上游退役归档。详见 [Kling Image 4.0 系列](/cn/api-reference/image/kling-image) 与 [MAI-Image 系列](/cn/api-reference/image/mai-image/mai-image-2-6)。
+- **文本 · 新一代旗舰**：文本目录新增 `gpt-6.2-astra`、`gpt-6.2-sol`、`gpt-6.1-terra`、`claude-fable-5.2`、`gemini-4-neon`、`qwen4-max`、`minimax-m4`、`glm-5.3-flash`，并清理已退役旧版模型。详见 [文本模型总览](/cn/api-reference/text/overview)。
+</Update>
+
+<Update label="2026-12-06" description="模型能力升级">
+**Seedream 5.5 开放 4K 输出；Vidu Q4 Preview 升级至五种生成模式**
+
+- **图像 · `seedream-5.5`**：新增 `resolution: "4k"` 档位输出（最高约 829 万像素，如 16:9 `3840×2160`、1:1 `2880×2880`），1K / 1.5K / 2K 能力保持不变。详见 [Seedream 5.5](/cn/api-reference/image/seedream-5-5)。
+- **视频 · `vidu-q4-preview`**：扩展至五种视频模式——文生视频、首帧图生视频、首尾帧生视频、多图与音频参考生视频（最多 15 图 + 3 音频）以及视频参考编辑；图生与参考生最高 `4K` / `16` 秒，文生、首尾帧与视频编辑支持 `720p` / `2K`、`4–15` 秒。详见 [Vidu Q4 Preview](/cn/api-reference/video/vidu/vidu-q4-preview)。
+</Update>
+
 <Update label="2026-11-28" description="Veo 3.1 经济版暂时关闭续写">
 Fast 和 Quality 经济版的视频生成继续可用。续写在上游恢复并通过成片和计费复测后重新开放。[Veo 3.1 指南](/cn/api-reference/video/veo)
 </Update>
@@ -57,7 +73,7 @@ Flare / Sunburst 经济版新增 2K / 4K 文生图和参考图编辑，API ID �
 - **图片 · Google**：`gemini-nano-banana-2.1` 与 `gemini-nano-banana-2.1-rev` —— Nano Banana 2.1，1K / 2K / 4K 输出，最多 14 张参考图。官方版按实际 token 用量结算，单次最多 4 张；经济版按张固定计费，每次 1 张。
 - **图片 · Microsoft**：`mai-image-2.6` 与 `mai-image-2.6-flash` —— MAI-Image-2.6 及其高速版，文生图、单图编辑与最多 5 张参考图合成，1K / 2K，可指定精确像素尺寸与联网增强；按实际 token 用量结算。
 - **视频 · Vidu**：`vidu-q4-preview` —— Vidu Q4 Preview，首帧图生视频，或用 1–15 张参考图加最多 3 段参考音频生成视频，3–16 秒，540p 至 4K，默认带音轨。
-- **文档**：[文本模型总览](/cn/api-reference/text/overview) · [FLUX 3 Image](/cn/api-reference/image/flux/flux-3-image) · [Nano Banana 2.1](/cn/api-reference/image/gemini/nano-banana-2-1) · [Nano Banana 2.1 经济版](/cn/api-reference/image/gemini/nano-banana-2-1-rev) · [MAI-Image-2.6](/cn/api-reference/image/mai-image/mai-image-2-6) · [Vidu Q4 Preview](/cn/api-reference/video/vidu/vidu-q4-preview)
+- **文档**：[文本模型总览](/cn/api-reference/text/overview) · [FLUX 3 Image](/cn/api-reference/image/flux/flux-3-image) · [Nano Banana 2.1](/cn/api-reference/image/gemini/nano-banana-2-1) · [Nano Banana 2.1 经济版](/cn/api-reference/image/gemini/nano-banana-2-1-rev) · [MAI-Image 系列](/cn/api-reference/image/mai-image/mai-image-2-6) · [Vidu Q4 Preview](/cn/api-reference/video/vidu/vidu-q4-preview)
 </Update>
 
 <Update label="2026-09-30" description="模型上架">
@@ -132,14 +148,14 @@ Flare / Sunburst 经济版新增 2K / 4K 文生图和参考图编辑，API ID �
 </Update>
 
 <Update label="2026-09-23" description="能力更新">
-**图像模型：GPT Image 2.5 改用官方模型 ID 并上架逆向版；多个模型放开多张输出**
+**图像模型：GPT Image 2.5 改用官方模型 ID 并上架经济版；多个模型放开多张输出**
 
 - **`gpt-image-2.5` 改名为 `gpt-image-2.5-flare`**，与 OpenAI 官方模型 ID 一致，参数与单价不变。旧 ID 已停用，调用会返回模型不存在，请把 `model` 改成 `gpt-image-2.5-flare`。
 - **GPT Image 2.5 支持局部重绘**：`gpt-image-2.5-flare` 与 `gpt-image-2.5-sunburst` 接受 `mask_url`（带透明通道的 PNG，需同时提供 `image_urls`）。
-- **新增 GPT Image 2.5 逆向版**：`gpt-image-2.5-flare-rev`　·　`gpt-image-2.5-sunburst-rev`，文生图与参考图编辑，`1k` / `2k` / `4k`，每次 1 张，按分辨率档的固定张价结算。
+- **新增 GPT Image 2.5 经济版**：`gpt-image-2.5-flare-rev`　·　`gpt-image-2.5-sunburst-rev`，文生图与参考图编辑，`1k` / `2k` / `4k`，每次 1 张，按分辨率档的固定张价结算。
 - **放开多张输出**：`grok-imagine-image-2.0` 每次 1–10 张，`grok-imagine-image-2.0-rev` 1–12 张，`qwen-image-3.0` / `qwen-image-3.0-pro` 1–6 张，`seedream-5.0-lite` 最多 15 张，`seedream-4.0` / `seedream-4.5` 编辑时参考图与输出合计最多 15 张。多张输出按实际返回的张数计费。
 - **`z-image-turbo` 不再接受 `prompt_extend`**，传入会返回 `400`，不计费。
-- **文档**：[GPT Image 系列](/cn/api-reference/image/gpt-image/overview) · [GPT Image 2.5 逆向版](/cn/api-reference/image/gpt-image/gpt-image-2.5-rev) · [Grok Imagine](/cn/api-reference/image/grok-imagine) · [Qwen Image](/cn/api-reference/image/qwen-image) · [Seedream](/cn/api-reference/image/seedream)
+- **文档**：[GPT Image 系列](/cn/api-reference/image/gpt-image/overview) · [GPT Image 2.5 经济版](/cn/api-reference/image/gpt-image/gpt-image-2.5-rev) · [Grok Imagine](/cn/api-reference/image/grok-imagine) · [Qwen Image](/cn/api-reference/image/qwen-image) · [Seedream](/cn/api-reference/image/seedream)
 </Update>
 
 <Update label="2026-09-23" description="能力更新">
@@ -223,10 +239,10 @@ Flare / Sunburst 经济版新增 2K / 4K 文生图和参考图编辑，API ID �
 </Update>
 
 <Update label="2026-09-08" description="模型上架">
-**Grok Imagine · 图像四档与视频 1.5 逆向档**
+**Grok Imagine · 图像四档与视频 1.5 经济版**
 
 - **模型 ID**：`grok-imagine-image-2.0`　·　`grok-imagine-image-2.0-rev`　·　`grok-imagine-image-quality`　·　`grok-imagine-1.5-rev`　·　`grok-imagine-1.5-edit-rev`　·　`grok-imagine-video-1.5-rev`
-- **图像**：`grok-imagine-image-2.0` 官方档与 `-rev` 逆向档；`grok-imagine-image-quality` 是 xAI 官方高质量档，14 种画幅、`1k` / `2k` 分档，支持 1–3 张参考图编辑，参考图按张另计；`grok-imagine-1.5-rev`（文生图）与 `grok-imagine-1.5-edit-rev`（生成 / 编辑）一次最多 10 张。均按张固定价。
+- **图像**：`grok-imagine-image-2.0` 官方档与 `-rev` 经济版；`grok-imagine-image-quality` 是 xAI 官方高质量档，14 种画幅、`1k` / `2k` 分档，支持 1–3 张参考图编辑，参考图按张另计；`grok-imagine-1.5-rev`（文生图）与 `grok-imagine-1.5-edit-rev`（生成 / 编辑）一次最多 10 张。均按张固定价。
 - **视频**：`grok-imagine-video-1.5-rev` 文生 / 图生视频，480p / 720p，6–15 秒，最多 7 张参考图，按分辨率档 × 秒数计费。
 - **文档**：[Grok Imagine 系列](/cn/api-reference/image/grok-imagine) · [Grok Imagine Video 系列](/cn/api-reference/video/grok-imagine-video)
 </Update>
@@ -317,19 +333,19 @@ Flare / Sunburst 经济版新增 2K / 4K 文生图和参考图编辑，API ID �
 - 三档共用同一套参数：走 `POST /v1/tasks`，支持 `generate` 文生图与 `edit` 参考图编辑（最多 14 张参考图），每次请求出 1 张，11 种共通画幅含 `auto`。
 - **档位差异**：旗舰档 `1k` / `2k` 同价；快速档 `2k` 比 `1k` 贵，并额外支持 `1:4`、`4:1`、`1:8`、`8:1` 四种极端画幅；最轻档最便宜，输出固定 1K、不接受 `resolution`。单价见 `GET /v1/models`。
 - **按成功出图的固定张价计费**，分辨率是唯一计费维度，参考图与画幅都不加价，提交前即可确定成本。
-- 经济版**没有专有参数**：`mask_url`、`quality`、`seed`、`google_search` / `google_image_search`、`official_fallback` 均不接受，会在额度预扣前拒绝。需要掩码重绘请用 `gpt-image-2`。
+- 经济版**没有专有参数**：`mask_url`、`quality`、`seed`、`google_search` / `google_image_search` 均不接受，会在额度冻结前拒绝。需要掩码重绘请用 `gpt-image-2`。
 - **文档**：[Nano Banana 经济版](/cn/api-reference/image/gemini/nano-banana-rev)
 </Update>
 
 <Update label="2026-09-06" description="模型上架">
-**GPT Image 2 上架 · 官方与逆向两条线路**
+**GPT Image 2 上架 · 官方与经济版两条线路**
 
-- **模型 ID**：`gpt-image-2`（官方线路）　·　`gpt-image-2-rev`（逆向线路）
+- **模型 ID**：`gpt-image-2`（官方线路）　·　`gpt-image-2-rev`（经济版路线）
 - 两条线路都走 `POST /v1/tasks`，支持 `generate` 文生图与 `edit` 参考图编辑，15 种画幅、`1k` / `2k` / `4k` 分辨率，每次请求出 1 张，均不支持 `seed`。
 - **官方线路**独有掩码局部重绘（`mask_url`）、画质档（`low` / `medium` / `high`）、透明背景与输出格式控制（`background` / `output_format` / `output_compression` / `moderation`），最多 16 张参考图；**按实际 token 用量结算**，提交时按画幅 × 分辨率 × 画质预扣，完成后退回差额。
-- **逆向线路**不接受上述专有参数，最多 15 张参考图；**按输出分辨率固定张价**结算，`1k` / `2k` / `4k` 三档价格不同，提交前即可确定单张成本。
+- **经济版路线**不接受上述专有参数，最多 15 张参考图；**按输出分辨率固定张价**结算，`1k` / `2k` / `4k` 三档价格不同，提交前即可确定单张成本。
 - 两条线路不会自动互相切换，模型 ID 请作为产品选择固化在配置里。
-- **文档**：[GPT Image 系列](/cn/api-reference/image/gpt-image/overview) · [GPT Image 2 官方版](/cn/api-reference/image/gpt-image/gpt-image-2) · [GPT Image 2 逆向版](/cn/api-reference/image/gpt-image/gpt-image-2-rev)
+- **文档**：[GPT Image 系列](/cn/api-reference/image/gpt-image/overview) · [GPT Image 2 官方版](/cn/api-reference/image/gpt-image/gpt-image-2) · [GPT Image 2 经济版](/cn/api-reference/image/gpt-image/gpt-image-2-rev)
 </Update>
 
 <Update label="2026-09-04" description="模型上架">
@@ -348,7 +364,7 @@ Flare / Sunburst 经济版新增 2K / 4K 文生图和参考图编辑，API ID �
 - **重新上架**:`kling-v2-6-motion-control`　·　`kling-v3-motion-control`
 - **`seedance-2.0-fast` 开放参考视频**,与 `seedance-2.0` / `seedance-2.0-mini` 一致。
 - 输入视频时长按**真实文件时长**计费(截断取整),无法解析时请求被**拒绝而不计费**。各家参考视频怎么进价格见各模型页,通用规则见 [输入视频的时长与计费](/cn/api-reference/video/overview#输入视频的时长与计费)。
-- **文档**:[Kling 系列](/cn/api-reference/video/kling) · [SkyReels V4](/cn/api-reference/video/skyreels) · [Omni-Flash-Ext](/cn/api-reference/video/omni) · [Seedance 系列](/cn/api-reference/video/seedance)
+- **文档**:[Kling 系列](/cn/api-reference/video/kling) · [SkyReels V4](/cn/api-reference/video/skyreels) · [Omni-Flash-Ext](/cn/api-reference/video/omni/omni-flash-ext) · [Seedance 系列](/cn/api-reference/video/seedance)
 </Update>
 
 <Update label="2026-09-03" description="模型下架">
@@ -583,7 +599,7 @@ Flare / Sunburst 经济版新增 2K / 4K 文生图和参考图编辑，API ID �
 - **模型 ID**：`omni-flash-ext`
 - **生成方式**：文生视频、视频参考生成（传 `video_urls`）
 - **分辨率**：720p / 1080p / 4K　·　**时长**：4 / 6 / 8 / 10 秒　·　**画面比例**：16:9 / 9:16 / 1:1
-- **文档**：[Omni 视频生成 API](/cn/api-reference/video/omni)
+- **文档**：[Omni 视频生成 API](/cn/api-reference/video/omni/overview)
 </Update>
 
 <Update label="2026-04-30" description="模型上架">

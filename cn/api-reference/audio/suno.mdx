@@ -235,7 +235,7 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 
 **按次计费，不同动作价格不同**：每个动作有自己的固定单价，同一动作不因 `version`、时长或提示词长度改变价格。完整生成类动作（`generate`、`extend`、`cover`、`remaster` 等）和多轨分离（`stems_all`）单价较高，`lyrics`、`bpm`、`wav` 这类轻量动作低得多。
 
-单价见 `GET /v1/models` 返回的 `price_config.audio_prices`（按动作分键），或控制台「模型市场」。单次调用的实际花费见任务响应里的 `cost`——整数 quota，**500,000 quota = 1 USD**，不是美元。
+各动作实时单价见 [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/cn/api-reference/account/quote)、目录接口 `GET https://wave.qingbo.ai/api/qingbo/portal/catalog` 的 `price_config.audio_prices`（按动作分键），或控制台「模型市场」。单次调用的实际美元扣费见任务响应里的 `cost_usd`（6 位小数 USD）。
 
 只有成功产出结果才计费。任务失败、取消，或没有返回可交付结果时，全额退款。
 
@@ -249,27 +249,23 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
   "model": "suno",
   "action": "generate",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1788768570,
-  "completed_at": 1788768689,
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.05625,
   "result": {
+    "images": [],
+    "videos": [],
     "audios": [
       {
-        "expires_at": 1789089508,
-        "url": ["https://cdn.example.com/result.mp3"]
+        "url": "https://cdn.example.com/result.mp3"
       },
       {
-        "expires_at": 1789089508,
-        "url": ["https://cdn.example.com/result.mp3"]
+        "url": "https://cdn.example.com/result.mp3"
       }
     ]
   },
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238/cancel"
-  },
-  "billing_status": "settled",
-  "cost": 28125
+  "created_at": 1788768570,
+  "finished_at": 1788768689
 }
 ```
 
@@ -279,32 +275,26 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
   "model": "suno",
   "action": "lyrics",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1788769423,
-  "completed_at": 1788769434,
-  "result": {
-    "audios": {
-      "lyrics": [
-        {
-          "prompt": "[Verse]\nStone tower stands so tall\n...",
-          "tags": "[\"acoustic, melancholic, male vocals\"]",
-          "title": "The Beacon's Call"
-        }
-      ]
-    }
-  },
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238/cancel"
-  },
+  "progress": 100,
   "billing_status": "settled",
-  "cost": 4500
+  "cost_usd": 0.009,
+  "result": {
+    "images": [],
+    "videos": [],
+    "audios": [
+      {
+        "url": "lyrics"
+      }
+    ]
+  },
+  "created_at": 1788769423,
+  "finished_at": 1788769434
 }
 ```
 
 </CodeGroup>
 
-出曲类动作的产物在 `result.audios[]`：`url` 是音频地址数组，`expires_at` 是链接过期时间。后续动作的 `audio_index` 从 `1` 开始，按原结果中的音轨顺序选择，不要固定假设每次有两首。
+出曲类动作的产物在 `result.audios[]`：`url` 为音频地址字符串，完成后请及时下载转存。后续动作的 `audio_index` 从 `1` 开始，按原结果中的音轨顺序选择，不要固定假设每次有两首。
 
 播放和下载直接使用返回的音频地址，不要按 `.mp3` 后缀筛选。已有音频地址时无需再调用 `download`；需要额外导出格式时才使用该动作。
 

@@ -23,7 +23,7 @@ curl https://api.qingbo.ai/v1/tasks \
 }'
 ```
 
-提交后用 [`GET /v1/tasks/{task_id}`](/cn/api-reference/task/status) 查询原任务。`completed` 表示生成完成；同时检查 `billing_status`。结果链接在 `result.videos[0].url[]`，请及时下载归档；轮询超时后继续查询原任务，避免重复提交。
+提交后用 [`GET /v1/tasks/{task_id}`](/cn/api-reference/task/status) 查询原任务。`completed` 表示生成完成；同时检查 `billing_status`。结果链接在 `result.videos[0].url`，请及时下载归档；轮询超时后继续查询原任务，避免重复提交。
 
 ## 参数范围
 
@@ -40,10 +40,15 @@ curl https://api.qingbo.ai/v1/tasks \
 
 ## 计费
 
-按实际请求的输出片长预扣和计费，**$0.0964287 / 秒**，720p；3 秒报价约 **$0.289288**。未开放视频输入模式，不向普通生成附加参考视频费用。
+按请求的输出秒数（`720p`）固定每秒单价计费，提交冻结与完成结算一致；未开放视频输入模式，不附加参考视频费用。任务失败或取消时冻结余额全额退回（`cost_usd: 0`）。
+
+<Note>
+各模型实时单价见 [模型市场](https://wave.qingbo.ai/explore)、[模型价目表](https://wave.qingbo.ai/pricing) 或实时报价接口 `POST https://wave.qingbo.ai/api/qingbo/portal/quote`。
+单次任务实际扣费以终态响应（`billing_status: "settled"`）中的 `cost_usd`（USD，最多 6 位小数）为准。
+</Note>
 
 ## 真实效果
 
 <video controls playsInline loop muted src="https://s3.qingbo.ai/qingbo-public/waveapi/site/assets/2026/11/a36bda00-e19c-474d-99f5-e94fb244f01e.mp4" />
 
-以上素材由对应型号真实生成并转存。
+以上素材由对应模型真实生成并转存。

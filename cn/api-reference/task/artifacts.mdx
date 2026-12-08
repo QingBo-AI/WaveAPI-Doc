@@ -1,0 +1,112 @@
+---
+title: "获取任务产物"
+description: "GET /v1/tasks/{task_id}/artifacts — 枚举异步任务的标准化媒体产物并下载二进制内容"
+api: "GET https://api.qingbo.ai/v1/tasks/{task_id}/artifacts"
+---
+
+枚举指定异步任务生成的标准化媒体产物列表（视频、图像、音频或文件），并提供支持 `Range` 分片读取的统一内容下载入口。
+
+## 路径参数
+
+<ParamField path="task_id" type="string" required>
+  提交任务时返回的唯一 `task_id`。
+</ParamField>
+
+## 调用示例
+
+<CodeGroup>
+
+```bash cURL
+# 1. 列出任务产物清单
+curl https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238/artifacts \
+  -H "Authorization: Bearer $WAVE_API_KEY"
+
+# 2. 下载指定产物内容（支持 -L 跟随重定向与 Range 请求头）
+curl -L https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238/artifacts/video/content \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -o output.mp4
+```
+
+```python Python
+import requests
+
+API_KEY = "YOUR_API_KEY"
+TASK_ID = "task-wave1789004688b950049238"
+HEADERS = {"Authorization": f"Bearer {API_KEY}"}
+
+# 1. 查询产物列表
+meta = requests.get(
+    f"https://api.qingbo.ai/v1/tasks/{TASK_ID}/artifacts",
+    headers=HEADERS,
+    timeout=30,
+).json()
+
+# 2. 逐个下载产物文件
+for item in meta.get("artifacts", []):
+    url = f"https://api.qingbo.ai{item['content_url']}" if item["content_url"].startswith("/") else item["content_url"]
+    with requests.get(url, headers=HEADERS, stream=True, timeout=120) as r:
+        r.raise_for_status()
+        with open(f"{item['key']}.bin", "wb") as f:
+            for chunk in r.iter_content(chunk_size=65536):
+                if chunk:
+                    f.write(chunk)
+```
+
+</CodeGroup>
+
+## 响应示例
+
+```json
+{
+  "task_id": "task-wave1789004688b950049238",
+  "artifacts": [
+    {
+      "key": "video",
+      "type": "video",
+      "mime_type": "video/mp4",
+      "content_url": "/v1/tasks/task-wave1789004688b950049238/artifacts/video/content"
+    }
+  ]
+}
+```
+
+<Note>
+当任务仍处于 `queued` 或 `processing` 非终态时，`GET /v1/tasks/{task_id}/artifacts` 正常返回 HTTP `200`，其中 `artifacts` 为空数组 `[]`。
+</Note>
+
+## 响应字段
+
+<ResponseField name="task_id" type="string">
+  任务唯一 ID。
+</ResponseField>
+
+<ResponseField name="artifacts" type="object[]">
+  标准化媒体产物数组（最多 64 项）：
+  - `key` (`string`) — 产物唯一键（如 `"video"`、`"image_0"`、`"audio_0"`），满足 `[A-Za-z0-9._~-]+`
+  - `type` (`string`) — 产物媒体类型：`"video"`、`"image"`、`"audio"` 或 `"file"`
+  - `mime_type` (`string`, 可选) — 标准 MIME 类型（如 `"video/mp4"`、`"image/png"`、`"audio/mpeg"`）
+  - `content_url` (`string`) — 产物内容读取路径，对应 `GET /v1/tasks/{task_id}/artifacts/{artifact_key}/content`
+</ResponseField>
+
+## 读取产物二进制内容
+
+拿到 `artifacts[].key` 后，可通过以下端点直接流式读取或探测产物内容：
+
+- `GET https://api.qingbo.ai/v1/tasks/{task_id}/artifacts/{artifact_key}/content`
+- `HEAD https://api.qingbo.ai/v1/tasks/{task_id}/artifacts/{artifact_key}/content`
+
+该端点支持透传客户端的 `Range`、`If-Range`、`If-None-Match` 与 `If-Modified-Since` 请求头，便于视频播放器拖动进度条或大文件断点续传。
+
+## 错误码
+
+| HTTP 状态码 | `error.code` | 说明 |
+|---|---|---|
+| `401` | 认证失败 | API Key 缺失或无效 |
+| `404` | `artifact_not_found` | 任务不存在、不属于当前账户、指定 `artifact_key` 不存在或产物已过期清理 |
+| `409` | `artifact_not_ready` | 任务尚未到达 `completed` 状态，直接访问 `/content` 时返回 |
+| `503` | `artifact_plugin_unavailable` | 上游产物读取适配器暂时不可用，可稍后重试 |
+
+## 相关文档
+
+- [查询任务状态](/cn/api-reference/task/status) — `GET /v1/tasks/{task_id}`
+- [提交任务](/cn/api-reference/task/submit) — `POST /v1/tasks`

@@ -123,12 +123,12 @@ Billed at a **fixed price per generated image**, with `resolution` as the only b
 Without `resolution`, the default `1k` tier is billed. The `default` entry in `price_config.image_prices` is the fallback price and equals the `1k` tier.
 
 <Note>
-Rates are in `price_config` on `GET /v1/models`, and in the console's Model Market.
+Live rates are available via [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/en/api-reference/account/quote) and in the console's Model Market.
 
-What a single call actually cost is the `cost` field on the task response — an integer quota at 500,000 quota = 1 USD.
+The actual USD charge for a call is the `cost_usd` field on the task response (6-decimal USD).
 </Note>
 
-You are only billed for a successfully generated image. Failed and cancelled tasks, and tasks that return no usable image, are refunded in full. The final charge is the `cost` field on the task response — an integer quota, not dollars.
+You are only billed for a successfully generated image. Failed and cancelled tasks, and tasks that return no usable image, are refunded in full. The final USD charge is reported in `cost_usd` (6-decimal USD) on the task response.
 
 ## Response
 
@@ -138,27 +138,24 @@ You are only billed for a successfully generated image. Failed and cancelled tas
   "model": "flux-3-image",
   "action": "generate",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1791564843,
-  "completed_at": 1791564881,
+  "progress": 100,
   "billing_status": "settled",
-  "cost": 18450,
+  "cost_usd": 0.0369,
   "result": {
     "images": [
       {
-        "expires_at": 1792169681,
-        "url": ["https://cdn.example.com/result.png"]
+        "url": "https://cdn.example.com/result.png"
       }
-    ]
+    ],
+    "videos": [],
+    "audios": []
   },
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1791564843b950261937",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1791564843b950261937/cancel"
-  }
+  "created_at": 1791564843,
+  "finished_at": 1791564881
 }
 ```
 
-Generated images come back in `result.images`, where `url` is an array and `expires_at` is when the link stops working. See [Query Task Status](/en/api-reference/task/status) for the full field list.
+Generated image URLs are returned in `result.images[].url`; download and archive the file promptly after completion. See [Query Task Status](/en/api-reference/task/status) for the full field list.
 
 ## Examples
 

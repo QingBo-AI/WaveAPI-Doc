@@ -7,7 +7,7 @@ api: "POST https://api.qingbo.ai/v1/tasks"
 GPT Image 2.5 is the next generation of the official GPT Image line. It keeps the actions and parameters of GPT Image 2, widens quality from three levels to five, and re-scales the output usage of the levels that share a name. Two models are available, `gpt-image-2.5-flare` (the Flare line) and `gpt-image-2.5-sunburst` (the Sunburst line); their request shape, value ranges and billing are identical, and they differ only in the trade-off between speed and editing precision. Switching between them means changing the `model` field alone.
 
 <Note>
-For a fixed price per image, use [GPT Image 2.5 Reverse](/en/api-reference/image/gpt-image/gpt-image-2.5-rev). Both lines use the same task endpoint, but their model IDs, parameters and billing differ, and QWave never switches between them automatically.
+For a fixed price per image, use [GPT Image 2.5 Economy](/en/api-reference/image/gpt-image/gpt-image-2.5-rev). Both routes use the same task endpoint, but their model IDs, parameters and billing differ, and WaveAPI never switches between them automatically.
 </Note>
 
 ## Quick start
@@ -143,7 +143,7 @@ The official line does not support `seed`. Any other parameter returns `400` and
 
 **Billed from actual token usage** across five dimensions: text input, cached text input, image input, cached image input and image output.
 
-Rates are in `price_config` on `GET /v1/models` and in the console's Model Market. What a single call actually cost is the `cost` field on the task response — an integer quota at **500,000 quota = 1 USD**, not dollars.
+Live rates are available via [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/en/api-reference/account/quote) and in the console's Model Market. The actual USD charge for a call is the `cost_usd` field on the task response (6-decimal USD).
 
 Image input includes reference images. Cached rates apply only when the upstream response reports cache usage that can be settled. Otherwise, billing uses ordinary input and image-output usage.
 
@@ -161,7 +161,7 @@ Quality dominates the spread. At a given aspect ratio and resolution, expected o
 Levels that share a name are not interchangeable across generations: `medium` and `high` on 2.5 are about a quarter of the output tokens of the same-named levels on GPT Image 2, and `max` on 2.5 is what corresponds to `high` on GPT Image 2. When migrating from `gpt-image-2`, re-estimate against the ladder on this page rather than carrying over the old cost expectations.
 </Note>
 
-The estimated output tokens for every aspect-ratio / resolution / quality combination are in `price_config.image_usage_reservation` on `GET /v1/models`.
+The estimated output tokens for every aspect-ratio / resolution / quality combination are in `price_config.image_usage_reservation` on `GET https://wave.qingbo.ai/api/qingbo/portal/catalog` (or quote directly with [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/en/api-reference/account/quote)).
 
 Ordinary failures, cancellation, or an upstream success with no deliverable image receive a full refund. Content-review input fees are the exception described below. See [Task status](/en/api-reference/task/status) for the billing fields.
 
@@ -173,21 +173,24 @@ Ordinary failures, cancellation, or an upstream success with no deliverable imag
   "model": "gpt-image-2.5-flare",
   "action": "generate",
   "status": "completed",
-  "progress": "100%",
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.01209,
   "result": {
     "images": [
       {
-        "url": ["https://cdn.example.com/result.png"],
-        "expires_at": 1789568757
+        "url": "https://cdn.example.com/result.png"
       }
-    ]
+    ],
+    "videos": [],
+    "audios": []
   },
-  "billing_status": "settled",
-  "cost": 6045
+  "created_at": 1775285160,
+  "finished_at": 1775285184
 }
 ```
 
-Generated images are returned in `result.images`, and `expires_at` is when that link is deleted (artifacts are kept for 7 days — see [Task status](/en/api-reference/task/status)). Ordinary failures and cancellation release the hold in full; a charged content-review rejection settles verified input only and refunds the remainder. If an upstream success response contains no deliverable image, QWave marks the task as failed and refunds it.
+Generated image URLs are returned in `result.images[].url` (download and archive promptly — see [Query Task Status](/en/api-reference/task/status)). Ordinary failures and cancellation release the hold in full; a charged content-review rejection settles verified input only and refunds the remainder. If an upstream success response contains no deliverable image, WaveAPI marks the task as failed and refunds it.
 
 ## Available models
 
@@ -201,9 +204,8 @@ Both models carry the same rates, so the same set of parameters costs the same o
 ## Related
 
 - [GPT Image Series](/en/api-reference/image/gpt-image/overview)
-- [GPT Image 2.5 Reverse](/en/api-reference/image/gpt-image/gpt-image-2.5-rev)
+- [GPT Image 2.5 Economy](/en/api-reference/image/gpt-image/gpt-image-2.5-rev)
 - [GPT Image 2 Official](/en/api-reference/image/gpt-image/gpt-image-2)
-- [GPT Image 1 and 1.5 Official](/en/api-reference/image/gpt-image/gpt-image-1)
 - [Submit Task](/en/api-reference/task/submit)
 - [Query Task Status](/en/api-reference/task/status)
 - [Task System](/en/docs/task-system)

@@ -68,8 +68,16 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
   "model": "imagen-4.0",
   "action": "generate",
   "status": "queued",
-  "created_at": 1775285160040,
-  "progress": 0
+  "progress": 0,
+  "billing_status": "pending",
+  "cost_usd": 0,
+  "result": {
+    "images": [],
+    "videos": [],
+    "audios": []
+  },
+  "created_at": 1775285160,
+  "finished_at": 0
 }
 ```
 </ResponseExample>

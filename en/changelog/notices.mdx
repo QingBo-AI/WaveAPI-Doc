@@ -2,6 +2,39 @@
 title: "Service Notices"
 ---
 
+<Update label="2026-12-08" description="New Models">
+**New Models: HappyWan & Prime — 45s Video, 70 Omni-References**
+
+Effective December 8, 2026, WaveAPI now serves Alibaba's omni-modal video generation models **`happywan`** (HappyWan Standard) and **`happywan-prime`** (HappyWan Prime) on the unified `/v1/tasks` endpoint, enabling up to 45-second video generation (including `duration: -1` smart duration) and up to 70 omni-modal reference inputs (50 images + 10 videos + 10 audio clips) across text-to-video, first/last-frame I2V, reference-to-video, precision editing, and video extension.
+
+See [HappyWan Series](/en/api-reference/video/happywan) and [Pricing Updates](/en/changelog/pricing) for full specs and rates.
+</Update>
+
+<Update label="2026-12-06" description="Model & Pricing Update">
+**Seedream 5.5 4K, Vidu Q4 5-Mode Upgrade & FLUX/Grok Rate Update**
+
+Effective December 6, 2026 (UTC+8), WaveAPI has enabled **4K output for Seedream 5.5** (up to 8.29MP) and **5 generation modes for Vidu Q4 Preview** (T2V, start-frame I2V, first/last frame, R2V, and video reference editing), alongside rate updates for the FLUX series (9 models) and official Grok series (11 models). Existing API keys and endpoints require no changes; Claude models remain at **82% of official list prices**, and Grok `-rev` Economy routes are unchanged.
+
+See [Seedream 5.5](/en/api-reference/image/seedream-5-5), [Vidu Q4 Preview](/en/api-reference/video/vidu/vidu-q4-preview), and [Pricing Updates](/en/changelog/pricing).
+</Update>
+
+<Update label="2026-12-05" description="Pricing Update">
+**Pricing Update: Claude, GPT & Seedance Reduced to 82% of List**
+
+Effective December 5, 2026 (UTC+8), WaveAPI reduced API rates across **39 text and multimodal models**: the full Claude lineup, GPT-5.4 / GPT-6.x series, and Seedance 2.0 / 2.5 video models are now billed at **82% of official list prices** (-8.9%); official Nano Banana image models and Kling 3.0 Motion Control are adjusted to **85% of list** (-5.6%); and Veo 3.1 Economy (`-rev`) routes are reduced by **6.7%**.
+
+See [Pricing Updates](/en/changelog/pricing) for representative before/after tables.
+</Update>
+
+<Update label="2026-12-04" description="v3.0 Release">
+**WaveAPI v3 Architecture & Tiered Billing Engine Release**
+
+WaveAPI v3 is now live with a unified multimodal gateway and real-time tiered billing engine:
+
+- **Unified Identity & Checkout**: Sign in with QingBo SSO, Google, GitHub, email OTP, or Passkeys, and top up via QingBo Wallet instant transfer, Stripe, WeChat Pay (Stripe), or Alipay with 6-decimal micro-USD balance accounting (see [Portal Console Guide](/en/guides/console)).
+- **Unified Async Tasks & Spend Guard**: `/v1/tasks` now returns integer `progress` (`0–100`), 6-decimal `cost_usd`, and `billing_status`, backed by fail-closed pre-billing validation (`X-WaveAPI-Billing-Status: not_started`), `X-WaveAPI-Max-Cost-USD` budget caps, and [Real-Time Quote & Spend Guard](/en/api-reference/account/quote).
+</Update>
+
 <Update label="2026-11-13" description="Reference-image GIFs">
 Reference-image GIFs are now available on official Flare and Sunburst. Economy variants do not support this feature. Masks, annotations, compression and transparent backgrounds are unavailable for GIF; SVG remains outside this release.
 
@@ -43,7 +76,7 @@ Suno custom-lyrics generation, task polling and audio downloads have been restor
 
 
 <Update label="2026-09-10" description="Important · New release (tentative)">
-**The new QWave API portal, catalog and billing rules are live**
+**The new WaveAPI portal, catalog and billing rules are live**
 
 The portal, model catalog and documentation have been rebuilt around one idea: one key, every price tier in the open. API paths and API keys are unchanged, so no code changes are needed.
 
@@ -63,7 +96,7 @@ Existing API keys, request paths and response shapes are unchanged. Prices on th
 <Update label="2026-09-08" description="Upstream shutdown notice · Gemini Omni Flash preview">
 **`gemini-omni-flash-preview` will stop on 2026-09-30 with the upstream**
 
-Google made `gemini-omni-1.1-flash` generally available on 2026-08-27 and turns the preview endpoint off on **September 30, 2026**. `gemini-omni-flash-preview` on QWave API is delisted the same day; tasks submitted afterwards are rejected and not charged.
+Google made `gemini-omni-1.1-flash` generally available on 2026-08-27 and turns the preview endpoint off on **September 30, 2026**. `gemini-omni-flash-preview` on WaveAPI is delisted the same day; tasks submitted afterwards are rejected and not charged.
 
 - **Migration**: change `model` to `gemini-omni-1.1-flash`; the request shape is the same. Note that the GA model defaults to `720p` and adds a `360p` draft tier and `4k`, each priced differently — see the billing table on the model page.
 - **Docs**: [Gemini Omni Flash](/en/api-reference/video/omni/gemini-omni-flash)

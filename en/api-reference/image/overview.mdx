@@ -1,9 +1,9 @@
 ---
 title: "Image Generation Overview"
-description: "Call all image generation models through the unified /v1/tasks endpoint as async tasks"
+description: "Call all image generation, multi-reference editing, and long-scroll layout models through the unified /v1/tasks endpoint"
 ---
 
-QWave API supports multiple image generation models, **all called through the unified async task endpoint** `/v1/tasks`. Image generation typically completes in 1-30 seconds. After submission, you receive a `task_id` and retrieve results via polling or webhook callback.
+WaveAPI serves flagship image generation and editing models through the **unified asynchronous task endpoint** `POST /v1/tasks` (alongside OpenAI-compatible synchronous `/v1/images/generations`). Image tasks typically finish within 1–30 seconds; submission returns a `task_id` immediately, supporting polling, inline waiting (`Prefer: wait`), or webhook delivery.
 
 ## Endpoint
 
@@ -11,146 +11,141 @@ QWave API supports multiple image generation models, **all called through the un
 POST https://api.qingbo.ai/v1/tasks
 ```
 
-For the async flow, see [Task System](/en/docs/task-system) — Submit → Status → Result + optional webhook.
+See [Task System](/en/docs/task-system) for the complete task state machine and settlement rules.
 
 ## Supported Models
 
 <CardGroup cols={2}>
   <Card title="Gemini Image Series" href="/en/api-reference/image/gemini/overview">
-    The three Nano Banana official tiers and Nano Banana 2.1 billed from actual token usage, five economy tiers at a fixed price per image, up to 14 reference images
+    Official Nano Banana tiers and Nano Banana 2.1 billed from actual token usage; Economy (`-rev`) tiers at fixed per-image pricing, up to 14 reference images
   </Card>
   <Card title="GPT Image Series" href="/en/api-reference/image/gpt-image/overview">
-    GPT Image 1 / 1.5 / 2 / 2.5 official lines billed from actual token usage, GPT Image 2 / 2.5 reverse lines at a fixed price per image
+    Official GPT Image 2 / 2.5 / 2.6 routes settled on actual token usage (masked inpainting & transparency); Economy (`-rev`) routes at fixed `1k` / `2k` / `4k` per-image pricing
   </Card>
-  <Card title="Seedream Series" href="/en/api-reference/image/seedream">
-    ByteDance Seedream 4.0 / 4.5 / 5.0 Lite / 5.0 Pro / 5.0 Flash, text-to-image and reference-image editing
+  <Card title="Seedream 5.5 & Seedream Series" href="/en/api-reference/image/seedream-5-5">
+    [Seedream 5.5](/en/api-reference/image/seedream-5-5) with up to 4K (8.29MP), 10 reference images, and native transparent PNGs, plus the [Seedream 4.x / 5.0 Series](/en/api-reference/image/seedream)
   </Card>
-  <Card title="Qwen Image Series" href="/en/api-reference/image/qwen-image">
-    Alibaba Qwen Image 2.0 / 2.0 Pro / 3.0 / 3.0 Pro, strong text rendering
+  <Card title="Kling Image 4.0 Series" href="/en/api-reference/image/kling-image">
+    Kuaishou `kling-image-4.0` (2K / 4K / 8K ultra-HD & 10-image editing) and `kling-image-4.0-long-image` (webpage & e-commerce product detail page layouts)
   </Card>
-  <Card title="Wan Image Series" href="/en/api-reference/image/wan-image">
-    Alibaba Wan 2.7 Image / Image Pro: text-to-image, reference editing, bbox selection and color palettes
+  <Card title="FLUX Series & FLUX 3 Image" href="/en/api-reference/image/flux/flux-3-image">
+    [FLUX 3 Image](/en/api-reference/image/flux/flux-3-image), [FLUX 3 Image Klein](/en/api-reference/image/flux/flux-3-image-klein), and [FLUX.2 / Kontext Series](/en/api-reference/image/flux) — up to 4K and 10 references
   </Card>
-  <Card title="Z-Image" href="/en/api-reference/image/z-image">
-    Z-Image-Turbo, lightweight and fast, bilingual CN/EN
+  <Card title="MAI-Image Series" href="/en/api-reference/image/mai-image/mai-image-2-6">
+    Microsoft `mai-image-2.7` / `2.7-flash` and `2.6` / `2.6-flash` — 1K / 2K text-to-image and up to 5-reference composition settled on actual token usage
   </Card>
-  <Card title="FLUX Series" href="/en/api-reference/image/flux">
-    Black Forest Labs FLUX.2 Pro / Max / Flex and Kontext Pro / Max, text-to-image and reference-image editing
-  </Card>
-  <Card title="FLUX 3 Image" href="/en/api-reference/image/flux/flux-3-image">
-    Black Forest Labs FLUX 3 Image: text-to-image, single-image editing and up to 10 reference images, up to 4K
+  <Card title="Qwen Image & Wan Image Series" href="/en/api-reference/image/qwen-image">
+    Alibaba [Qwen Image 2.0 / 3.0](/en/api-reference/image/qwen-image) (bilingual typography) and [Wan 2.7 Image](/en/api-reference/image/wan-image) (sequential sets, bbox editing, color palettes)
   </Card>
   <Card title="Grok Imagine Series" href="/en/api-reference/image/grok-imagine">
-    xAI Grok Imagine 1.5 reverse tiers, 2.0 official and reverse tiers, and the quality tier: text-to-image and editing
+    xAI Grok Imagine 2.0 Official, Quality tier, and 1.5 / 2.0 Economy (`-rev`) routes for text-to-image and reference editing
+  </Card>
+  <Card title="MiniMax H3 Image / Hunyuan 3.5 / Z-Image" href="/en/api-reference/image/minimax-h3">
+    [MiniMax H3 Image](/en/api-reference/image/minimax-h3), Tencent [Hunyuan Image 3.5 Preview](/en/api-reference/image/hy-image-v3-5-preview), and fast [Z-Image-Turbo](/en/api-reference/image/z-image)
   </Card>
   <Card title="Midjourney" href="/en/api-reference/image/midjourney">
-    imagine returns four images per call, plus 12 chained actions: upscale, variation, zoom, pan, inpaint and more
-  </Card>
-  <Card title="MAI-Image-2.6" href="/en/api-reference/image/mai-image/mai-image-2-6">
-    Microsoft MAI-Image-2.6 and Flash: text-to-image, single-image editing and composition from up to 5 references, billed from actual token usage
+    `imagine` 4-image grids plus 12 chained actions including upscale, variation, zoom, pan, and inpaint
   </Card>
 </CardGroup>
 
-## Two request paths
+## Two Request Paths
 
-Images have two entries. Billing is identical on both; they differ in parameter validation and how results come back:
+Image models can be invoked through two entrypoints with identical billing rates, differing in pre-flight validation and response delivery:
 
-| | `POST /v1/tasks` | `POST /v1/images/generations` · `/v1/images/edits` |
+| Dimension | `POST /v1/tasks` | `POST /v1/images/generations` · `/v1/images/edits` |
 |---|---|---|
-| Result | Async — you get a `task_id` and poll (or wait inline with `Prefer: wait`) | Sync — the image comes back in the response |
-| Request shape | This platform's unified fields: `action` / `aspect_ratio` / `resolution` / `image_urls` | OpenAI's native shape: `size` / `quality` / `n` / `response_format` |
-| Validation | **Full** — action, aspect ratio, resolution, quality and reference-image count are all checked; a non-conforming request returns `400` and is not billed | The compatibility layer does not run these checks, so invalid parameters are not caught up front |
-| Use it for | New integrations, and anything needing masked inpainting, quality tiers, resolution tiers or multi-image references | Existing OpenAI SDK projects — point `base_url` at us and go |
+| Delivery | Async `task_id` (or wait inline with `Prefer: wait=60`) | Synchronous blocking response |
+| Payload Shape | Unified task fields: `action` / `aspect_ratio` / `resolution` / `image_urls` | Native OpenAI shape: `size` / `quality` / `n` / `response_format` |
+| Validation | **Fail-closed allowlist & enum checks** — invalid parameters return `400` at zero cost (`X-WaveAPI-Billing-Status: not_started`) | Compatibility translation layer with limited model-specific controls |
+| Best For | New integrations, 4K/8K output, multi-reference composition, mask inpainting, long-scroll pages, and `X-WaveAPI-Max-Cost-USD` caps | Drop-in migration for existing OpenAI SDK codebases by changing `base_url` |
 
 <Note>
-To migrate with the OpenAI SDK, set `base_url` to `https://api.qingbo.ai/v1` and change `model` to one of our model IDs.
-Model-specific capabilities (the `mask_url` mask, the `1k` / `2k` / `4k` resolution tiers, reference-image limits and so on)
-follow the task API documentation — the parameters on our model pages describe the task API.
+To migrate an OpenAI SDK client, point `base_url` to `https://api.qingbo.ai/v1` and set `model` to an active WaveAPI image model slug. For masked inpainting (`mask_url`), `4k` / `8k` tiers, 10+ reference images, or `X-WaveAPI-Max-Cost-USD` budget caps, use `POST /v1/tasks`.
 </Note>
 
-## Common Parameters (shared across models)
+## Common Request Parameters
 
-> Actual support varies per model — **see each vendor doc for details**.
+Refer to each model's dedicated page for its exact supported field set.
 
 <ParamField body="model" type="string" required>
-  Model ID (group_name); pick one from the vendor docs above
+  Canonical model slug (Economy routes carry the `-rev` suffix); select from the model pages above.
 </ParamField>
 
 <ParamField body="action" type="string" default="generate">
-  - `generate` — text to image (default)
-  - `edit` — image editing; pair with `image_urls`
-
-  **The mode is decided by what you send, not by the action:** `prompt` alone is text-to-image; one `image_urls` entry is image-to-image; several are multi-image reference; add `mask_url` for inpainting.
+  - `generate` — Text-to-image generation (default)
+  - `edit` — Reference-guided image editing or multi-image composition (paired with `image_urls`)
 </ParamField>
 
 <ParamField body="prompt" type="string" required>
-  Image description text; supports both Chinese and English
+  Visual description or editing instruction in English or Chinese.
 </ParamField>
 
 <ParamField body="n" type="integer" default="1">
-  Number of images to generate (some vendors cap per-call count)
+  Number of images to generate (fixed at `1` on most high-resolution models).
 </ParamField>
 
-<ParamField body="seed" type="integer" default="-1">
-  Random seed; `-1` means random. A fixed value reproduces similar results.
+<ParamField body="seed" type="integer">
+  Random seed (effective on models declaring `seed` support).
 </ParamField>
 
 <ParamField body="aspect_ratio" type="string">
-  Aspect ratio, e.g. `16:9` / `9:16` / `1:1`. Some vendors support `auto` (smart selection).
+  Aspect ratio such as `1:1`, `16:9`, `9:16`, `3:2`, or `auto` where supported.
 </ParamField>
 
 <ParamField body="resolution" type="string">
-  Output resolution, e.g. `1K` / `2K` / `4K`. Supported range varies per vendor.
+  Output resolution tier such as `1k`, `2k`, `4k`, or `8k`.
 </ParamField>
 
 <ParamField body="image_urls" type="string[]">
-  Reference image URL array (for image-to-image / multi-image reference)
+  Reference image URL array for single-image editing or multi-image composition.
 </ParamField>
 
 <ParamField body="callback_url" type="string">
-  Webhook callback URL, invoked when the task reaches a terminal state. See [Task System](/en/docs/task-system#webhook).
+  Webhook URL notified when the task reaches a terminal state. See [Task System](/en/docs/task-system).
 </ParamField>
 
 ## Submit Response Example
 
 ```json
 {
-  "task_id": "task-wave1775285160b950328499",
-  "model": "seedream-5.0-lite",
+  "task_id": "task-wave1789004688b950049260",
+  "model": "seedream-5.5",
   "action": "generate",
   "status": "queued",
-  "created_at": 1775285160040,
-  "progress": 0
+  "progress": 0,
+  "billing_status": "pending",
+  "cost_usd": 0.0711,
+  "result": {
+    "images": [],
+    "videos": [],
+    "audios": []
+  },
+  "created_at": 1765152600,
+  "finished_at": 0
 }
 ```
 
-After receiving the `task_id`, call [`GET /v1/tasks/{task_id}`](/en/api-reference/task/status) to poll until `status = completed`, then read the image URLs.
+Poll [`GET /v1/tasks/{task_id}`](/en/api-reference/task/status) until `status` is `"completed"`, then read generated image URLs from `result.images[].url`.
 
 ## Mode Quick Reference
 
-| Mode | Trigger Fields | Typical Vendors |
+| Mode | Trigger Fields | Representative Families |
 |---|---|---|
-| **Text-to-image (T2I)** | `prompt` only | All |
-| **Image-to-image / multi-image reference** | `+ image_urls` (single or multiple) | Seedream / Gemini / GPT Image / Wan / Qwen / FLUX / Grok |
-| **Image editing (inpainting / lighting changes)** | `+ image_urls + action: edit` | Seedream / Gemini / GPT Image / Wan / Qwen / FLUX / Grok |
-| **Inpainting (with mask)** | `+ image_urls + mask_url + action: edit` | The [GPT Image official](/en/api-reference/image/gpt-image/overview) models; **not supported** on the GPT Image reverse lines or the Nano Banana economy routes |
-| **Sequential image group (thematic set)** | `enable_sequential: true` | Wan Image |
-| **Interactive editing (bbox selection)** | `+ image_urls + bbox_list` | Wan Image |
-
-<Note>
-Not every model supports every mode — check each vendor doc for the actual `action` list and field range. The backend validates request fields against the vendor's declared capabilities and rejects out-of-range requests.
-</Note>
+| **Text-to-Image (T2I)** | `prompt` only | All image models |
+| **Multi-Reference Editing & Fusion** | `image_urls` + `action: "edit"` | Seedream 5.5 & 5.0 / Kling Image 4.0 / Gemini / GPT Image / MAI-Image / FLUX 3 / Wan / Qwen / Grok |
+| **Masked Inpainting** | `image_urls` + `mask_url` + `action: "edit"` | [GPT Image Official](/en/api-reference/image/gpt-image/overview) models (unsupported on GPT Image Economy and Nano Banana Economy routes) |
+| **Webpage & E-Commerce Long Layouts** | `kling-image-4.0-long-image` + `length` / `image_with_roles` | [Kling Image 4.0 Series](/en/api-reference/image/kling-image) |
+| **Sequential Sets & Bbox Editing** | `enable_sequential: true` or `bbox_list` | [Wan Image Series](/en/api-reference/image/wan-image) |
 
 ## Field Naming Conventions
 
-- **Media references are always plural** — always `image_urls`, even for a single image use a one-element array `["one.jpg"]`
-- **Aspect ratio is unified as** `aspect_ratio` — vendor internals using `size` / `ratio` are implementation details you don't need to track
-- **Resolution is unified as** `resolution` — vendor internals using `quality` are implementation details
-- **Mask field** `mask_url` (used for GPT Image official inpainting)
+- **Plural media arrays**: Always pass `image_urls` as a string array (`["https://..."]` even for one image).
+- **Unified `aspect_ratio` and `resolution`**: Vendor-internal parameter names are normalized automatically.
+- **Unified `mask_url`**: Used for masked inpainting on Official GPT Image models.
 
-## Related
+## Related Documentation
 
-- [Task System](/en/docs/task-system) — task state machine / polling cadence / webhook
-- [Request & Response](/en/docs/request-response) — common error codes / headers / rate limits
-- [Authentication](/en/docs/authentication) — API key application and usage
-- [Models](/en/docs/models) — full model lookup endpoint
+- [Submit Task](/en/api-reference/task/submit) — `POST /v1/tasks`
+- [Query Task Status](/en/api-reference/task/status) — `GET /v1/tasks/{task_id}`
+- [Real-Time Quote & Spend Guard](/en/api-reference/account/quote) — `POST /api/qingbo/portal/quote`
+- [Task System](/en/docs/task-system)

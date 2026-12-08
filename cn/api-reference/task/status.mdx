@@ -1,123 +1,157 @@
 ---
 title: "查询任务状态"
-description: "GET /v1/tasks/{task_id} — 查询异步任务的状态、进度和最终结果"
+description: "GET /v1/tasks/{task_id} — 查询异步媒体任务的状态、进度、结算费用与生成结果"
 api: "GET https://api.qingbo.ai/v1/tasks/{task_id}"
 ---
 
-异步任务的核心查询端点。提交任务后(`POST /v1/tasks`)返回 `task_id`,通过此端点轮询状态,直到 `status: completed` 取最终结果。
+异步媒体任务的核心查询端点。提交任务（`POST /v1/tasks`）拿到 `task_id` 后，通过此端点轮询直至 `status` 进入终态（`completed` / `failed` / `cancelled`）。
+
+## 请求参数
+
+<ParamField path="task_id" type="string" required>
+  提交任务时返回的唯一 `task_id`。
+</ParamField>
 
 ## 调用示例
 
 <CodeGroup>
 
-```bash 查询任务
-curl https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499 \
+```bash cURL
+curl https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238 \
   -H "Authorization: Bearer $WAVE_API_KEY"
+```
+
+```python Python
+import requests
+
+resp = requests.get(
+    "https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238",
+    headers={"Authorization": "Bearer YOUR_API_KEY"},
+    timeout=30,
+)
+resp.raise_for_status()
+print(resp.json())
 ```
 
 </CodeGroup>
 
-## 响应示例(各阶段)
+## 各阶段响应示例
 
 <CodeGroup>
 
-```json 排队中(queued)
+```json 排队中 (queued)
 {
-  "task_id": "task-wave1775285160b950328499",
+  "task_id": "task-wave1789004688b950049238",
+  "model": "happywan",
+  "action": "generate",
+  "platform": "alibaba",
   "status": "queued",
-  "action": "generate",
-  "model": "wan2.7",
-  "progress": "",
-  "created_at": 1720000000,
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499/cancel"
-  }
-}
-```
-
-```json 处理中(processing)
-{
-  "task_id": "task-wave1775285160b950328499",
-  "status": "processing",
-  "action": "generate",
-  "model": "wan2.7",
-  "progress": "45%",
-  "created_at": 1720000000,
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499/cancel"
-  }
-}
-```
-
-```json 完成(completed,视频)
-{
-  "task_id": "task-wave1775285160b950328499",
-  "status": "completed",
-  "action": "generate",
-  "model": "wan2.7",
-  "progress": "100%",
-  "created_at": 1720000000,
-  "completed_at": 1720000030,
-  "cost": 75000,
+  "progress": 0,
+  "billing_status": "pending",
+  "cost_usd": 0.857,
+  "fail_reason": "",
   "result": {
+    "images": [],
+    "videos": [],
+    "audios": []
+  },
+  "created_at": 1765152000,
+  "finished_at": 0
+}
+```
+
+```json 处理中 (processing)
+{
+  "task_id": "task-wave1789004688b950049238",
+  "model": "happywan",
+  "action": "generate",
+  "platform": "alibaba",
+  "status": "processing",
+  "progress": 45,
+  "billing_status": "pending",
+  "cost_usd": 0.857,
+  "fail_reason": "",
+  "result": {
+    "images": [],
+    "videos": [],
+    "audios": []
+  },
+  "created_at": 1765152000,
+  "finished_at": 0
+}
+```
+
+```json 完成 (completed，视频)
+{
+  "task_id": "task-wave1789004688b950049238",
+  "model": "happywan",
+  "action": "generate",
+  "platform": "alibaba",
+  "status": "completed",
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.857,
+  "fail_reason": "",
+  "result": {
+    "images": [],
     "videos": [
       {
-        "expires_at": 1720259200,
-        "url": ["https://cdn.qingbo.dev/output/xxx.mp4"]
+        "url": "https://cdn.example.com/output/task-wave1789004688b950049238.mp4"
       }
-    ]
+    ],
+    "audios": []
   },
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499/cancel"
-  }
+  "created_at": 1765152000,
+  "finished_at": 1765152048
 }
 ```
 
-```json 完成(completed,图片)
+```json 完成 (completed，图像)
 {
-  "task_id": "task-wave1775285160b950328499",
-  "status": "completed",
+  "task_id": "task-wave1789004688b950049239",
+  "model": "seedream-5.5",
   "action": "generate",
-  "model": "seedream-5.0-lite",
-  "progress": "100%",
-  "created_at": 1720000000,
-  "completed_at": 1720000030,
-  "cost": 5500,
+  "platform": "volcengine",
+  "status": "completed",
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.036,
+  "fail_reason": "",
   "result": {
     "images": [
       {
-        "expires_at": 1720259200,
-        "url": ["https://cdn.qingbo.dev/output/xxx.png"]
+        "url": "https://cdn.example.com/output/task-wave1789004688b950049239.png"
       }
-    ]
+    ],
+    "videos": [],
+    "audios": []
   },
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499/cancel"
-  }
+  "created_at": 1765152100,
+  "finished_at": 1765152112
 }
 ```
 
-```json 失败(failed)
+```json 失败 (failed)
 {
-  "task_id": "task-wave1775285160b950328499",
-  "status": "failed",
+  "task_id": "task-wave1789004688b950049240",
+  "model": "happywan",
   "action": "generate",
-  "model": "wan2.7",
-  "progress": "100%",
-  "created_at": 1720000000,
-  "completed_at": 1720000005,
-  "cost": 0,
-  "error": {
-    "message": "[upstream_bad_request] Upstream returned: invalid prompt",
-    "code": "upstream_bad_request"
+  "platform": "alibaba",
+  "status": "failed",
+  "progress": 0,
+  "billing_status": "settled",
+  "cost_usd": 0,
+  "fail_reason": "content_policy_violation: input violated safety policy",
+  "result": {
+    "images": [],
+    "videos": [],
+    "audios": []
   },
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499/cancel"
+  "created_at": 1765152200,
+  "finished_at": 1765152206,
+  "error": {
+    "code": "task_failed",
+    "message": "content_policy_violation: input violated safety policy"
   }
 }
 ```
@@ -127,86 +161,90 @@ curl https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499 \
 ## 响应字段
 
 <ResponseField name="task_id" type="string">
-  任务唯一 ID(提交时返回)
-</ResponseField>
-
-<ResponseField name="status" type="string">
-  任务状态:
-  - `queued` — 已提交,等待处理
-  - `processing` — 处理中,`progress` 字段表示进度(百分比字符串)
-  - `completed` — 完成,`result` 含生成结果
-  - `failed` — 失败,`error` 含错误信息
-  - `cancelled` — 已取消(只能取消 queued 状态)
-</ResponseField>
-
-<ResponseField name="action" type="string">
-  操作类型,跟提交时一致(generate / edit / image2video 等)
+  任务唯一 ID（与提交任务返回一致）。
 </ResponseField>
 
 <ResponseField name="model" type="string">
-  使用的模型 ID(group_name)
+  调用的标准模型标识（如 `"happywan"`、`"seedream-5.5"`）。
 </ResponseField>
 
-<ResponseField name="progress" type="string">
-  进度,**百分比字符串**(如 `"30%"`、`"100%"`)。刚入队时可能为空字符串;终态(completed / failed)为 `"100%"`。
-  注意提交响应里的 `progress` 是整数 `0`,查询响应里是字符串,请勿按数字解析。
+<ResponseField name="action" type="string">
+  操作类型（如 `"generate"`、`"reference"`、`"edit"`、`"extend"`）。
 </ResponseField>
 
-<ResponseField name="created_at" type="integer">
-  创建时间(Unix **秒**时间戳)
+<ResponseField name="platform" type="string">
+  执行该任务的底层运行时适配器标识。
 </ResponseField>
 
-<ResponseField name="completed_at" type="integer">
-  完成时间(Unix **秒**时间戳),**仅 completed / failed / cancelled 态有此字段**
+<ResponseField name="status" type="string">
+  任务状态：
+  - `queued` — 已入队，等待执行
+  - `processing` — 生成处理中，`progress` 反映当前整数百分比
+  - `completed` — 生成完成，`result` 中返回媒体产物地址
+  - `failed` — 生成失败，`error` 与 `fail_reason` 返回失败原因
+  - `cancelled` — 已取消
 </ResponseField>
 
-<ResponseField name="cost" type="integer">
-  任务实际扣费(quota),**仅终态(completed / failed / cancelled)有此字段**。
-  成功 = 实际结算额度；普通失败 / 取消全退时为 `0`。适用官方图像模型的审核拒绝可能仅结算输入费，因此 `failed` 的 `cost` 也可非零。`billing_status=pending` 时仍是待核对的预扣，`settled` 才是最终金额。
+<ResponseField name="progress" type="integer">
+  进度整数百分比，取值范围 `0–100`（完成态固定为 `100`）。提交响应与查询响应均统一为整数类型。
 </ResponseField>
 
-<ResponseField name="error" type="object">
-  错误信息,**仅 failed 态有此字段**:
-  - `message` — 错误描述
-  - `code` — 结构化错误码,常见:`upstream_unavailable`(上游不可用,可重试) /
-    `upstream_bad_request`(参数被上游拒绝) / `upstream_rate_limited`(上游限流) /
-    `task_failed`(其他失败)
+<ResponseField name="billing_status" type="string">
+  计费状态：非终态为 `"pending"`（冻结中），终态为 `"settled"`（已结算）。请以 `"settled"` 状态下的 `cost_usd` 作为最终对账依据。
+</ResponseField>
+
+<ResponseField name="cost_usd" type="number">
+  美元费用（最多 6 位小数）。
+  - `queued` / `processing` 阶段：显示当前预估冻结金额（智能时长 `duration: -1` 任务按最大可能时长冻结）
+  - `completed` 阶段：按实际生成秒数、分辨率或实际 token 用量计算的最终结算美元金额
+  - 普通 `failed` / `cancelled` 阶段：全额释放冻结余额，结算为 `0`（若部分官方图像路线因内容审核拒绝且上游已产生经核实的输入处理成本，则仅结算输入成本并退回剩余金额）
 </ResponseField>
 
 <ResponseField name="result" type="object">
-  生成结果,**仅 completed 态有此字段**。根据任务媒体类型,key 为 `images` / `videos` / `audios`(数组),每项含:
-  - `url` — `string[]` 数组(单元素也用数组形式)
-  - `expires_at` — Unix 秒时间戳,产物的删除时刻。自**任务完成时刻**起算 7 天,同一个任务查多少次都是同一个值;到期后对象存储会自动删除该文件
+  标准化生成结果对象，固定包含三个数组键：
+  - `images` — 图像产物列表，每项为 `{"url": "https://..."}`（`url` 为字符串）
+  - `videos` — 视频产物列表，每项为 `{"url": "https://..."}`（`url` 为字符串）
+  - `audios` — 音频产物列表，每项为 `{"url": "https://..."}`（`url` 为字符串）
 </ResponseField>
 
-<ResponseField name="urls" type="object">
-  快捷操作链接,方便客户端不必拼接 URL:
-  - `get` — 当前查询地址
-  - `cancel` — 取消任务地址
+<ResponseField name="error" type="object">
+  仅在 `failed` 或 `cancelled` 终态返回：
+  - `code` — 错误码（如 `"task_failed"`）
+  - `message` — 失败原因说明
 </ResponseField>
 
-## 轮询建议
+<ResponseField name="fail_reason" type="string">
+  失败原因原始文本；成功或进行中时为空字符串 `""`。
+</ResponseField>
 
-- **轮询间隔**:2-5 秒一次
-- **最大等待时间**:建议 5 分钟超时(视频可能更久)
-- **检查 progress** 显示给用户实时进度
-- **优先用 Webhook**:提交时设 `callback_url`,完成时主动推送,免轮询
+<ResponseField name="created_at" type="integer">
+  创建时间（Unix 秒时间戳）。
+</ResponseField>
 
-详见 [任务系统](/cn/docs/task-system) 完整流程说明。
+<ResponseField name="finished_at" type="integer">
+  完成或失败时间（Unix 秒时间戳）；非终态时为 `0`。
+</ResponseField>
+
+## 轮询与产物保存建议
+
+- **轮询间隔**：图像任务建议每 2–3 秒轮询一次，长视频任务建议每 3–5 秒轮询一次。
+- **超时预算**：普通图像任务建议设置 2–3 分钟超时；45 秒长视频或全模态参考视频建议设置 10–15 分钟超时，或配置 `callback_url` 接收异步回调。
+- **标准化产物下载**：除直接访问 `result.*[].url` 外，也可通过 [获取任务产物](/cn/api-reference/task/artifacts) 接口枚举并流式下载媒体文件。
 
 <Warning>
-**生成结果请及时下载保存到自己的存储。** 产物在我方对象存储只保留 7 天(自任务完成时刻起算,即 `expires_at`),到期由存储的生命周期规则自动删除,不再可取。结果链接不能当长期存储用。
+**生成结果请及时下载并持久化到自有存储。** 结果中的媒体 URL 为带有效期的临时访问地址，过期后无法再次拉取，请勿将其直接硬编码为业务长期静态资源链接。
 </Warning>
 
 ## 错误码
 
-| 状态码 | 错误 | 说明 |
+| HTTP 状态码 | 错误类型 | 说明 |
 |---|---|---|
-| 404 | `task_not_found` | task_id 不存在或不属于当前 user |
-| 401 | 认证失败 | API Key 无效 |
+| `401` | 认证失败 | API Key 缺失、无效或已禁用 |
+| `404` | `invalid_request_error` | `task_id` 不存在或不属于当前认证账户 |
 
 ## 相关文档
 
 - [提交任务](/cn/api-reference/task/submit) — `POST /v1/tasks`
+- [获取任务产物](/cn/api-reference/task/artifacts) — `GET /v1/tasks/{task_id}/artifacts`
 - [取消任务](/cn/api-reference/task/cancel) — `POST /v1/tasks/{task_id}/cancel`
 - [任务系统](/cn/docs/task-system)

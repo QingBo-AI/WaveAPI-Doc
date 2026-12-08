@@ -1,13 +1,17 @@
 ---
 title: "GPT Image 1 与 1.5 官方版"
-description: "文生图、参考图编辑与掩码局部重绘，按 token 用量计费"
+description: "已下架存档：请迁移至 GPT Image 2.6 或 GPT Image 2 系列"
 api: "POST https://api.qingbo.ai/v1/tasks"
 ---
 
-`gpt-image-1` 和 `gpt-image-1.5` 是 OpenAI 官方 API 线路上的两代图像模型，支持文生图、最多 15 张参考图编辑和掩码局部重绘。两者的动作、参数、取值集合和限制完全一致，切换模型只改 `model` 字段。所有操作都通过统一任务接口 `POST /v1/tasks` 提交。
+<Warning>
+`gpt-image-1` 与 `gpt-image-1.5` 已随上游退役下架，本页仅作历史归档参考。新请求请使用 [GPT Image 2.6](/cn/api-reference/image/gpt-image/gpt-image-2.6) 或 [GPT Image 2 官方版](/cn/api-reference/image/gpt-image/gpt-image-2)（经济版见 [GPT Image 系列](/cn/api-reference/image/gpt-image/overview)）。
+</Warning>
+
+`gpt-image-1` 和 `gpt-image-1.5` 是 OpenAI 官方 API 路线上的两代早期图像模型，支持文生图、最多 15 张参考图编辑和掩码局部重绘。两者的动作、参数、取值集合和限制完全一致，切换模型只改 `model` 字段。所有操作都通过统一任务接口 `POST /v1/tasks` 提交。
 
 <Note>
-这两个模型不接受 `resolution`，画幅只有 `1:1`、`2:3` 和 `3:2`。需要分辨率档位、更多画幅或 WebP 输出时使用 [GPT Image 2 官方版](/cn/api-reference/image/gpt-image/gpt-image-2)；需要按固定张价调用时使用 [GPT Image 2 逆向版](/cn/api-reference/image/gpt-image/gpt-image-2-rev)。模型 ID 决定走哪个模型，不会自动切换。
+这两个模型不接受 `resolution`，画幅只有 `1:1`、`2:3` 和 `3:2`。需要分辨率档位、更多画幅或 WebP 输出时使用 [GPT Image 2 官方版](/cn/api-reference/image/gpt-image/gpt-image-2)；需要按固定张价调用时使用 [GPT Image 2 经济版](/cn/api-reference/image/gpt-image/gpt-image-2-rev)。模型 ID 决定走哪个模型，不会自动切换。
 </Note>
 
 ## 快速开始
@@ -150,7 +154,7 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 
 各画幅 / 画质组合的预估输出 token，见模型详情 `GET /v1/models` 的 `price_config.image_usage_reservation`。
 
-普通失败、取消或上游成功但没有可交付图片时，全额退还预扣；内容审核拒绝的输入费例外见下方说明。完整字段说明见[任务状态](/cn/api-reference/task/status)。
+普通失败、取消或上游成功但没有可交付图片时，全额退还冻结金额；内容审核拒绝的输入费例外见下方说明。完整字段说明见[查询任务状态](/cn/api-reference/task/status)。
 
 ## 响应
 
@@ -173,7 +177,7 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 }
 ```
 
-`result.images` 返回生成图片。普通失败或取消时预扣全退；审核拒绝若已产生输入费用，仅结算已处理输入并退差。如果上游返回成功但没有可交付图片，任务会按失败处理并退款。
+`result.images` 返回生成图片。普通失败或取消时冻结金额全退；审核拒绝若已产生输入费用，仅结算已处理输入并退差。如果上游返回成功但没有可交付图片，任务会按失败处理并退款。
 
 ## 可用模型
 
@@ -188,11 +192,11 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 
 - [GPT Image 系列](/cn/api-reference/image/gpt-image/overview)
 - [GPT Image 2 官方版](/cn/api-reference/image/gpt-image/gpt-image-2)
-- [GPT Image 2 逆向版](/cn/api-reference/image/gpt-image/gpt-image-2-rev)
+- [GPT Image 2 经济版](/cn/api-reference/image/gpt-image/gpt-image-2-rev)
 - [提交任务](/cn/api-reference/task/submit)
 - [查询任务状态](/cn/api-reference/task/status)
 - [任务系统](/cn/docs/task-system)
 
 <Warning>
-**官方渠道内容审核输入费**：新提交任务若因内容安全审核被上游拒绝，且上游明确产生输入处理费用，仅按本模型的输入 token 费率结算已处理输入，未生成的输出不收费，其余预扣自动退还。上游明确未收费时全额退款。费用或输入用量尚不能核实时，`billing_status` 为 `pending`，核实后结算，不高于预扣和用户费用上限。普通故障、取消及本页以外的经济版 / ext 路线沿用各自退款规则。历史已提交任务不追扣。
+**官方路线内容审核输入费**：新提交任务若因内容安全审核被上游拒绝，且上游明确产生输入处理费用，仅按本模型的输入 token 费率结算已处理输入，未生成的输出不收费，其余冻结金额自动退还。上游明确未收费时全额退款。费用或输入用量尚不能核实时，`billing_status` 为 `pending`，核实后结算，不高于冻结上限和用户费用上限。普通故障、取消及本页以外的经济版 / ext 路线沿用各自退款规则。历史已提交任务不追扣。
 </Warning>

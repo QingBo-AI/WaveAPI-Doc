@@ -2,6 +2,59 @@
 title: "价格调整"
 ---
 
+<Update label="2026-12-08" description="HappyWan 与 Prime 首发定价">
+**阿里云全模态视频 `happywan` 与 `happywan-prime` 上线定价（USD / 秒）**
+
+| 模型 ID | 定位 | 480P | 720P | 1080P（默认） | 参考 / 编辑输入视频费率 |
+|---|---|---|---|---|---|
+| `happywan` | 标准版 | \$0.0429 / 秒 | \$0.0857 / 秒 | \$0.1714 / 秒 | 与输出单价一致 |
+| `happywan-prime` | 优速版 | \$0.0643 / 秒 | \$0.1286 / 秒 | \$0.2571 / 秒 | 输出单价的 60%（\$0.0386 / \$0.0771 / \$0.1543） |
+
+原生同步音频默认包含在每秒单价内（关闭音频单价不变），参考图片（最多 50 张）与参考音频（最多 10 段）免费；智能时长（`duration: -1`）按实际生成秒数结算。详见 [HappyWan 系列](/cn/api-reference/video/happywan)。
+</Update>
+
+<Update label="2026-12-06" description="Seedream 5.5 4K 定价及 FLUX / Grok 费率调整">
+**Seedream 5.5 新增 4K 档位定价；FLUX 与 Grok 官方系列费率同步更新**
+
+- **`seedream-5.5`**：新增 `4k` 输出档位，单价 **\$0.0711 / 张**；`1k` / `1.5k`（\$0.018 / 张）、`2k`（\$0.0315 / 张）及参考图附加费（\$0.0072 / 张）保持不变。
+- **`vidu-q4-preview`**：扩展至五种视频模式后每秒费率保持不变，参考图片、音频与参考视频均不额外收费。
+- **上游费率同步**：
+
+| 模型系列 | 覆盖数量 | 调整前 | 调整后 | 代表单价（调整后） |
+|---|---|---|---|---|
+| FLUX 图像与视频系列 | 9 款 | 官方 9 折 | **官方原价** | `flux-2-pro` 1MP **\$0.03 / 张**；`flux-3-image` 2K **\$0.10 / 张**；`flux-3-video` HD **\$0.15 / 秒** |
+| Grok 官方语言与媒体系列 | 11 款 | 官方 9 折 | **官方 9.5 折** | `grok-4.5 / 4.6 / 4.7` **\$1.90 / \$5.70**（每百万 Tokens）；`grok-imagine-image` **\$0.019 / 张** |
+
+Claude 全系继续维持官方标价 **8.2 折**，Grok `-rev` 经济版费率保持不变。
+</Update>
+
+<Update label="2026-12-05" description="39 款模型下调至官网 8.2 折">
+**Claude 全系、GPT-5.4 / 6.x 与 Seedance 调至官网 8.2 折；Veo 3.1 经济版同步下调**
+
+WaveAPI 对 **39 款文本与多模态模型**调用单价进行下调（现有 API Key 与模型 ID 无需改动）：
+
+| 模型 ID | 调整前（输入 / 输出，每 1M Tokens） | 调整后（输入 / 输出） | 缓存读取（新） | 相对官方 |
+|---|---|---|---|---|
+| `claude-sonnet-4-6` | \$2.70 / \$13.50 | **\$2.46 / \$12.30** | \$0.246 | 8.2 折 |
+| `claude-opus-4-6` | \$4.50 / \$22.50 | **\$4.10 / \$20.50** | \$0.410 | 8.2 折 |
+| `claude-fable-5.2` | \$2.70 / \$13.50 | **\$2.46 / \$12.30** | \$0.246 | 8.2 折 |
+| `gpt-5.4` | \$2.25 / \$13.50 | **\$2.05 / \$12.30** | \$0.205 | 8.2 折 |
+| `gpt-6.2-sol` | \$1.80 / \$9.00 | **\$1.64 / \$8.20** | \$0.164 | 8.2 折 |
+| `gpt-6.2-astra` | \$7.20 / \$36.00 | **\$6.56 / \$32.80** | \$0.656 | 8.2 折 |
+
+多模态代表模型调价（共覆盖 Seedance 2.0 / 2.5 全系、Nano Banana 官方图像、Kling 3.0 动作控制与 Veo 3.1 经济版）：
+
+| 模型 ID | 计费维度 | 调整前 | 调整后 | 降幅 |
+|---|---|---|---|---|
+| `seedance-2.5` | 720p 默认 / 秒 | \$0.243 | **\$0.2214** | -8.9% |
+| `seedance-2.0-fast` | 720p 默认 / 秒 | \$0.1089 | **\$0.0992** | -8.9% |
+| `gemini-3-pro-image` | 图像输出 / 1M Tokens | \$108.00 | **\$102.00** | -5.6% |
+| `gemini-3.1-flash-image` | 图像输出 / 1M Tokens | \$54.00 | **\$51.00** | -5.6% |
+| `kling-v3-motion-control` | 720p / 1080p 每秒 | \$0.1134 / \$0.1512 | **\$0.1071 / \$0.1428** | -5.6% |
+| `veo3.1-fast-rev` | 720p / 条（经济版） | \$0.675 | **\$0.630** | -6.7% |
+| `veo3.1-quality-rev` | 720p / 条（经济版） | \$5.0625 | **\$4.725** | -6.7% |
+</Update>
+
 <Update label="2026-11-28" description="GLM、Kimi、Step 与 Grok 缓存读取价格">
 以下为每百万缓存命中 Token 的美元价格。未命中的输入 Token 和输出 Token 按对应档位计费。
 
@@ -12,34 +65,34 @@ title: "价格调整"
 | `kimi-k2.6` | $0.144 | — |
 | `kimi-k2.7-code` | $0.171 | — |
 | `step-3.7-flash` | $0.036 | — |
-| `grok-4.20-0309-non-reasoning`、`grok-4.20-0309-reasoning`、`grok-4.3` | $0.18 | $0.36 |
-| `grok-4.5` | $0.27 | $0.54 |
+| `grok-4.20-0309-non-reasoning`、`grok-4.20-0309-reasoning`、`grok-4.3` | \$0.18 | \$0.36 |
+| `grok-4.5` | \$0.27 | \$0.54 |
 
 上述 Grok 模型的长上下文档从 200,001 输入 Token 起生效。达到档位后，该请求的输入、缓存读取和输出均使用长上下文档单价。缓存命中数以 API 返回用量为准。
 </Update>
 
 <Update label="2026-11-25" description="Gemini、Seedream 与 Veo 价格">
-- Gemini 3.6 Flash 的输入、缓存读取和输出分别为 $0.675、$0.0675、$3.375 / 百万 Token。
-- Seedream 5.5 的 1K 和 1.5K 为 $0.018 / 张，2K 为 $0.0315 / 张，参考图 $0.0072 / 张。
+- Gemini 3.6 Flash 的输入、缓存读取和输出分别为 \$0.675、\$0.0675、\$3.375 / 百万 Token。
+- Seedream 5.5 的 1K 和 1.5K 为 \$0.018 / 张，2K 为 \$0.0315 / 张，参考图 \$0.0072 / 张。
 - Veo 3.1 Fast 经济版、Quality 经济版与 Lite 的生成任务按 8 个计费秒计算。
 
 | 模型 | 720p / 次 | 1080p / 次 | 4K / 次 |
 | --- | ---: | ---: | ---: |
-| Fast 经济版 | $0.675 | $0.84375 | $2.025 |
-| Quality 经济版 | $5.0625 | $5.23125 | $6.4125 |
-| Lite | $0.3375 | $0.50625 | $1.6875 |
+| Fast 经济版 | \$0.675 | \$0.84375 | \$2.025 |
+| Quality 经济版 | \$5.0625 | \$5.23125 | \$6.4125 |
+| Lite | \$0.3375 | \$0.50625 | \$1.6875 |
 
 Seedance 2.5 与 Flash 按时长预扣，按实际 Token 结算。费率和档位见 [Seedance 指南](/cn/api-reference/video/seedance)。
 </Update>
 
 <Update label="2026-11-13" description="参考图 GIF">
-参考图 GIF 沿用官方版实际分类 token 费率：文本输入 $4.5、缓存文本 $1.125、图片输入 $7.2、缓存图片 $1.8、图片输出 $27 / 百万 token。
+参考图 GIF 沿用官方版实际分类 token 费率：文本输入 \$4.5、缓存文本 \$1.125、图片输入 \$7.2、缓存图片 \$1.8、图片输出 \$27 / 百万 token。
 
-预扣包含每段动画的提示词、参考图输入与完整拼图输出；成功后按回传总用量退差，不按帧数重复收参考图费。Flare 两段 16 帧 GIF 的验收样本预扣 $0.221748，最终 $0.181422；样本金额不是固定售价。
+预扣包含每段动画的提示词、参考图输入与完整拼图输出；成功后按回传总用量退差，不按帧数重复收参考图费。Flare 两段 16 帧 GIF 的验收样本预扣 \$0.221748，最终 \$0.181422；样本金额不是固定售价。
 </Update>
 
 <Update label="2026-11-13" description="第二批新模型">
-新型号价格：Carbon 输入 / 缓存 / 输出 **$1.8 / $0.09 / $9 每百万 token**；[Omni 1.2 经济版](/cn/api-reference/video/omni/gemini-omni-1-2) 720p **$0.027/s**；[Kling V4 Flash](/cn/api-reference/video/kling-v4-flash) **$0.0964287/s**；[Seedream 5.5](/cn/api-reference/image/seedream-5-5) 1K / 1.5K **$0.014625**、2K **$0.02559375**，每张参考图 **$0.00585**。
+新型号价格：Carbon 输入 / 缓存 / 输出 **\$1.8 / \$0.09 / \$9 每百万 token**；[Omni 1.2 经济版](/cn/api-reference/video/omni/gemini-omni-1-2) 720p **\$0.027/s**；[Kling V4 Flash](/cn/api-reference/video/kling-v4-flash) **\$0.0964287/s**；[Seedream 5.5](/cn/api-reference/image/seedream-5-5) 1K / 1.5K **\$0.014625**、2K **\$0.02559375**，每张参考图 **\$0.00585**。
 
 [MiniMax H3](/cn/api-reference/image/minimax-h3) 两款按实际分模态 token 结算，预估张价不是最终账单。
 </Update>
@@ -47,8 +100,8 @@ Seedance 2.5 与 Flash 按时长预扣，按实际 Token 结算。费率和档�
 <Update label="2026-11-13" description="缓存价格与图像分辨率更新">
 **DeepSeek V4.1 Flash 缓存降价；GPT Image 2.6 经济版新增 2K / 4K**
 
-- `deepseek-v4.1-flash` 缓存读取价格：每天 UTC 00:00–14:00 为 $0.005 / 百万 token，其余时段为 $0.0025 / 百万 token。普通输入、输出价格和峰谷时段不变。
-- `gpt-image-2.6-flare-rev` / `gpt-image-2.6-sunburst-rev`：2K $0.03375 / 张，4K $0.045 / 张；1K 仍约 $0.009564 / 张。画质不加价。
+- `deepseek-v4.1-flash` 缓存读取价格：每天 UTC 00:00–14:00 为 \$0.005 / 百万 token，其余时段为 \$0.0025 / 百万 token。普通输入、输出价格和峰谷时段不变。
+- `gpt-image-2.6-flare-rev` / `gpt-image-2.6-sunburst-rev`：2K \$0.03375 / 张，4K \$0.045 / 张；1K 仍约 \$0.009564 / 张。画质不加价。
 - GIF 继续限于 1K 文生图；经济版参考图 GIF、SVG 不在本次开放范围。
 
 新价格仅用于生效后的新请求，已提交任务保留冻结价格。详见 [GPT Image 2.6 经济版](/cn/api-reference/image/gpt-image/gpt-image-2.6-rev) 与 [文本模型总览](/cn/api-reference/text/overview)。
@@ -62,17 +115,17 @@ Nano Banana 经济版当前单价（USD / 张）：
 | 模型 | 1K | 2K | 4K |
 |---|---|---|---|
 | `gemini-2.5-flash-image-preview-rev` | $0.012 | — | — |
-| `gemini-3-pro-image-rev` | $0.03 | $0.03 | $0.04 |
-| `gemini-3.1-flash-image-rev` | $0.015 | $0.02 | $0.025 |
-| `gemini-nano-banana-2.1-rev` | $0.02 | $0.025 | $0.03 |
+| `gemini-3-pro-image-rev` | \$0.03 | \$0.03 | \$0.04 |
+| `gemini-3.1-flash-image-rev` | \$0.015 | \$0.02 | \$0.025 |
+| `gemini-nano-banana-2.1-rev` | \$0.02 | \$0.025 | \$0.03 |
 | `gemini-3.1-flash-lite-image-rev` | $0.012 | — | — |
 
 Nano Banana 2 的 0.5K 档仍为 $0.016875 / 张。官方 token 计费版本不在本次调价范围。
 
-- `flux-3-image-klein`：768sq $0.0072、1K $0.0081、1.5K $0.0099、2K $0.0126、4K $0.0324 / 张。
-- `hy-image-v3.5-preview`：1K / 2K $0.0216、4K $0.0288 / 张。
-- `kling-v4`：720p / 1080p 普通生成与延长新增片段 $0.1575 / $0.23625 每秒；编辑及带视频参考生成 $0.0945 / $0.14175 每计费秒，计费秒 = 输出秒 + max(输出秒, 输入计费秒)。输入合计向上取整，封顶 30 秒。省略编辑时长按实际源片预扣与结算。
-- `pixverse-v6-max`：360p / 540p / 720p / 1080p 无声分别 $0.024 / $0.036 / $0.044 / $0.088 每秒；有声分别 $0.036 / $0.044 / $0.06 / $0.112 每秒。
+- `flux-3-image-klein`：768sq \$0.0072、1K \$0.0081、1.5K \$0.0099、2K \$0.0126、4K \$0.0324 / 张。
+- `hy-image-v3.5-preview`：1K / 2K \$0.0216、4K \$0.0288 / 张。
+- `kling-v4`：720p / 1080p 普通生成与延长新增片段 \$0.1575 / \$0.23625 每秒；编辑及带视频参考生成 \$0.0945 / \$0.14175 每计费秒，计费秒 = 输出秒 + max(输出秒, 输入计费秒)。输入合计向上取整，封顶 30 秒。省略编辑时长按实际源片预扣与结算。
+- `pixverse-v6-max`：360p / 540p / 720p / 1080p 无声分别 \$0.024 / \$0.036 / \$0.044 / \$0.088 每秒；有声分别 \$0.036 / \$0.044 / \$0.06 / \$0.112 每秒。
 
 仅对生效后的新调用适用，已提交任务保留冻结费率。实时单价以控制台模型市场为准。
 </Update>
@@ -83,7 +136,7 @@ Nano Banana 2 的 0.5K 档仍为 $0.016875 / 张。官方 token 计费版本不�
 </Note>
 
 <Update label="2026-10-18" description="价格调整">
-**GPT Image 逆向版 2K / 4K 单价上调**
+**GPT Image 经济版 2K / 4K 单价上调**
 
 | 模型 | 2K | 4K |
 |---|---|---|
@@ -399,7 +452,7 @@ DeepSeek 已退役 V4-Flash，`deepseek-v4-flash` 的请求由 V4.1-Flash 承接
 |---|---|
 | `whisper-1` | \$0.03 → **\$0.0271** / 分钟（按实际进货价重算，下调） |
 | `gpt-4o-mini-tts` | \$13.5 → **\$2.25** / 百万字符（上游按文本 token 结算，按实际成本重定，下调） |
-| `kling-3.0-turbo` | 720p \$0.112 → **\$0.1287** / 秒，1080p \$0.14 → **\$0.1611** / 秒（对齐 APIMart 官方价 × 0.9） |
+| `kling-3.0-turbo` | 720p \$0.112 → **\$0.1287** / 秒，1080p \$0.14 → **\$0.1611** / 秒（对齐官方基准价 × 0.9） |
 | `gemini-3-pro-image-rev` | `1k` / `2k` \$0.0375 → **\$0.03375** / 张，新增 `4k` **\$0.045** / 张 |
 | `gemini-3.1-flash-image-rev` | 按官方价 × 0.9 重定：`0.5k` / `1k` **\$0.016875**、`2k` **\$0.0225**、`4k` **\$0.028125** / 张 |
 | `gemini-3.1-flash-lite-image-rev` | `1k` **\$0.015626** / 张 |
@@ -428,7 +481,7 @@ Kling 两个 `*-motion-control` 的参考视频不另计费,输出时长等于�
 - **`gpt-image-2` 不传 `quality`** 从按 `high` 计价改为按 **`low`** 计价并按 `low` 生成(`gpt-image-1` / `gpt-image-1.5` 为 `medium`),与 OpenAI 默认一致 —— 这是**降价**。显式传 `auto` 仍按最高档。
 - **FLUX.2 参考图按像素档**:只传 1 张时按该图实际像素落入的 MP 档(1–4 MP)加价,传 2 张及以上时每张按 1 MP 档加价。
 
-调整**即日生效**,仅对生效后的调用计费。实时单价以 [Explore](https://wave.qingbo.ai/explore) 与控制台「模型市场」为准,`POST https://api.qingbo.ai/waveapi/quote` 传 `video_urls` / `image_urls` 可预估。
+调整**即日生效**,仅对生效后的调用计费。实时单价以 [Explore](https://wave.qingbo.ai/explore) 与控制台「模型市场」为准,`POST https://wave.qingbo.ai/api/qingbo/portal/quote` 传 `video_urls` / `image_urls` 可预估。
 </Update>
 
 <Update label="2026-09-03" description="价格调整">
@@ -480,7 +533,7 @@ FLUX.2 上游按**百万像素（MP）档位**计费，`1K`（1024×1024 ≈ 1.0
 | `gpt-image-2` / `gpt-image-1.5` | $0.0025（此前 gpt-image-2 按 1-3 张 / 4 张以上两档收，改为逐张） |
 | `gpt-image-1` | $0.0031 |
 
-单次费用 = 输出档位价 + 参考图张数 × 单价；不传参考图不受影响。Seedream 4.x / 5.0-lite、Qwen Image 2.0、Wan 2.7 Image、Nano Banana 系列参考图不加价。实时单价以 [Explore](https://wave.qingbo.ai/explore) 与控制台「模型市场」为准，`POST https://api.qingbo.ai/waveapi/quote` 传 `image_urls` 可预估。
+单次费用 = 输出档位价 + 参考图张数 × 单价；不传参考图不受影响。Seedream 4.x / 5.0-lite、Qwen Image 2.0、Wan 2.7 Image、Nano Banana 系列参考图不加价。实时单价以 [Explore](https://wave.qingbo.ai/explore) 与控制台「模型市场」为准，`POST https://wave.qingbo.ai/api/qingbo/portal/quote` 传 `image_urls` 可预估。
 </Update>
 
 <Update label="2026-09-02" description="价格调整">

@@ -14,7 +14,7 @@ curl https://api.qingbo.ai/v1/audio/speech \
   -d '{
     "model": "gpt-4o-mini-tts",
     "voice": "nova",
-    "input": "Welcome to the QWave text-to-speech API."
+    "input": "Welcome to the WaveAPI text-to-speech API."
   }' \
   --output output.wav
 ```
@@ -30,7 +30,7 @@ client = OpenAI(
 response = client.audio.speech.create(
     model="gpt-4o-mini-tts",
     voice="nova",
-    input="Welcome to the QWave text-to-speech API.",
+    input="Welcome to the WaveAPI text-to-speech API.",
     response_format="wav"
 )
 
@@ -49,7 +49,7 @@ const client = new OpenAI({
 const response = await client.audio.speech.create({
   model: 'gpt-4o-mini-tts',
   voice: 'nova',
-  input: 'Welcome to the QWave text-to-speech API.',
+  input: 'Welcome to the WaveAPI text-to-speech API.',
   response_format: 'wav'
 });
 
@@ -72,7 +72,7 @@ func main() {
     payload := map[string]string{
         "model": "gpt-4o-mini-tts",
         "voice": "nova",
-        "input": "Welcome to the QWave text-to-speech API.",
+        "input": "Welcome to the WaveAPI text-to-speech API.",
     }
 
     body, _ := json.Marshal(payload)
@@ -100,7 +100,7 @@ public class Main {
         {
           "model": "gpt-4o-mini-tts",
           "voice": "nova",
-          "input": "Welcome to the QWave text-to-speech API."
+          "input": "Welcome to the WaveAPI text-to-speech API."
         }
         """;
 
@@ -163,7 +163,7 @@ Anything beyond the fields above returns `400` and is not billed.
 
 **Billed by the number of input text characters, with no output charge.** Audio length, `voice` and `response_format` make no difference — the character count is the only billing dimension, so the cost of a call is known in advance.
 
-Rates are in `price_config` on `GET /v1/models` and in the console's Model Market. The billing unit is quota, at **500,000 quota = 1 USD**, not dollars.
+Live retail USD rates are available via [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/en/api-reference/account/quote), `price_config` on `GET https://wave.qingbo.ai/api/qingbo/portal/catalog`, and the console's Model Market (backed by micro-USD ledger precision at 500,000 quota = 1 USD).
 
 A failed request is not billed.
 

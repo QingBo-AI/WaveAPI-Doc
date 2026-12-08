@@ -24,7 +24,7 @@ curl https://api.qingbo.ai/v1/tasks \
 }'
 ```
 
-提交后用 [`GET /v1/tasks/{task_id}`](/cn/api-reference/task/status) 查询原任务。`completed` 表示生成完成；同时检查 `billing_status`。结果链接在 `result.images[].url[]`，请及时下载归档；轮询超时后继续查询原任务，避免重复提交。
+提交后用 [`GET /v1/tasks/{task_id}`](/cn/api-reference/task/status) 查询原任务。`completed` 表示生成完成；同时检查 `billing_status`。结果链接在 `result.images[].url`，请及时下载归档；轮询超时后继续查询原任务，避免重复提交。
 
 ## 参数范围
 
@@ -43,14 +43,14 @@ curl https://api.qingbo.ai/v1/tasks \
 
 ## 计费
 
-按实际分模态 token 用量结算，**不是固定每张收费**。单位为 USD / 百万 token。
+按实际分模态 token 用量结算，**不是固定每张收费**。两个模型共享相同的文本输入费率；`minimax-h3-image-highspeed` 的图片输入与图片输出 token 单价高于标准版 `minimax-h3-image`。
 
-| 型号 | 文本输入 | 图片输入 | 图片输出 |
-|---|---:|---:|---:|
-| H3 Image | 2.4107139 | 1.6071426 | 4.0178574 |
-| H3 Image Highspeed | 2.4107139 | 3.2142861 | 8.0357139 |
+| 模型 ID | 计费维度 | 说明 |
+|---|---|---|
+| `minimax-h3-image` | 文本输入 + 图片输入 + 图片输出 token | 标准生成档 |
+| `minimax-h3-image-highspeed` | 文本输入 + 图片输入 + 图片输出 token | 高速生成档，图片输入与图片输出费率更高 |
 
-报价为预扣上限，包含输出张数、提示词增强及参考图预留；任务完成后按实际 usage 退差，最终费用不会超过预扣上限。
+提交时按最大上限冻结额度（涵盖输出张数、提示词增强及参考图用量）；任务完成后按实际 usage 退差，最终美元扣费以任务响应中的 `cost_usd` 为准。实时费率见控制台「模型市场」或 [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/cn/api-reference/account/quote)。
 
 ## 真实效果
 
@@ -58,4 +58,4 @@ curl https://api.qingbo.ai/v1/tasks \
 
 ![h3-highspeed](https://s3.qingbo.ai/qingbo-public/waveapi/site/assets/2026/11/566e6700-9514-4566-a386-0f9eab303f78.png)
 
-以上素材由对应型号真实生成并转存。
+以上素材由对应模型真实生成并转存。

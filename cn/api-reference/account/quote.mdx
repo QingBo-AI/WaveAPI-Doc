@@ -1,0 +1,205 @@
+---
+title: "实时报价与预算保护"
+description: "调用前获取精确美元报价、计费摘要指纹与单次预算上限保护"
+api: "POST https://wave.qingbo.ai/api/qingbo/portal/quote"
+---
+
+WaveAPI 提供两套互补的调用前实时报价端点，所有报价计算均只读目录费率、**零扣费且不触发上游请求**：
+
+1. **公开零售报价 `POST https://wave.qingbo.ai/api/qingbo/portal/quote`**：无需鉴权，覆盖全站文本、图像、视频与音频模型，根据分辨率、时长、张数或参考视频输入计算美元单价与总价。
+2. **同步封顶签名报价 `POST https://wave.qingbo.ai/waveapi/public/spend_quote`**：支持 `Bearer sk-...` 鉴权（或清波服务间 `X-Nous-*` HMAC 签名），专为有界同步请求（`chat` 与 `speech`）计算最坏情况费用上界，并签发 `price_digest` 与 `request_digest` 指纹。
+
+<Note>
+以上两个报价端点由门户网关域名 `https://wave.qingbo.ai` 承载；实际推理与任务提交仍发往数据面域名 `https://api.qingbo.ai/v1`。
+</Note>
+
+## 公开零售报价（portal/quote）
+
+适合在前端价格试算器、批量生成脚本或提交 `/v1/tasks` 前实时查询指定规格的美元价格。
+
+<ParamField body="slug" type="string" required>
+  官方标准模型标识（如 `"happywan"`、`"happywan-prime"`、`"seedream-5.5"`、`"gpt-6.2-sol"`）。
+</ParamField>
+
+<ParamField body="action" type="string" default="generate">
+  任务动作（如 `"generate"`、`"reference"`、`"edit"`、`"extend"`）。
+</ParamField>
+
+<ParamField body="params" type="object">
+  影响计费维度的参数对象，常见字段包括 `resolution`、`quality`、`aspect_ratio`、`duration`、`count`（或 `n`）、`generate_audio`、`input_tokens`、`output_tokens` 等。
+</ParamField>
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST https://wave.qingbo.ai/api/qingbo/portal/quote \
+  -H "Content-Type: application/json" \
+  -d '{
+    "slug": "happywan",
+    "action": "generate",
+    "params": {
+      "resolution": "1080p",
+      "duration": 5,
+      "generate_audio": true
+    }
+  }'
+```
+
+```python Python
+import requests
+
+quote = requests.post(
+    "https://wave.qingbo.ai/api/qingbo/portal/quote",
+    json={
+        "slug": "happywan",
+        "action": "generate",
+        "params": {"resolution": "1080p", "duration": 5},
+    },
+    timeout=15,
+).json()
+
+print("Total USD:", quote["data"]["total_usd"])
+```
+
+</CodeGroup>
+
+### 响应结构与字段
+
+```json
+{
+  "success": true,
+  "data": {
+    "unit_price_usd": 0.1714,
+    "unit": "second",
+    "requested_quantity": 5,
+    "billed_quantity": 5,
+    "min_billing_applied": false,
+    "multipliers": [],
+    "count": 1,
+    "total_usd": 0.857
+  }
+}
+```
+
+<ResponseField name="data.unit_price_usd" type="number">
+  当前规格下的基础美元单价（如每秒单价或每张单价）。
+</ResponseField>
+
+<ResponseField name="data.unit" type="string">
+  计费单位，如 `"second"`（按秒）、`"image"`（按张）、`"request"`（按次）或 `"1m_tokens"`（按百万 token）。
+</ResponseField>
+
+<ResponseField name="data.requested_quantity" type="number">
+  请求传入的原始数量（如视频时长秒数）。
+</ResponseField>
+
+<ResponseField name="data.billed_quantity" type="number">
+  应用最低起计规则后的实际计费数量。
+</ResponseField>
+
+<ResponseField name="data.min_billing_applied" type="boolean">
+  是否触发了最低起计门槛。
+</ResponseField>
+
+<ResponseField name="data.count" type="integer">
+  生成份数（对应 `count` 或 `n`，默认为 `1`）。
+</ResponseField>
+
+<ResponseField name="data.total_usd" type="number">
+  预估总美元费用（最多保留 6 位小数）。对于按实际 token 用量后结算的图像或视频模型，响应会额外携带 `"estimate": true`、`"settlement": "usage"`、`"max_total_usd"` 与 `"usage_rates_usd_per_million_tokens"`；对于配置了分时费率（错峰优惠）的模型，响应还会携带 `"price_selection"` 说明当前命中的 UTC 时段窗口。
+</ResponseField>
+
+## 同步封顶签名报价（spend_quote）
+
+当调用方希望在执行同步文本对话（`/v1/chat/completions`）或语音合成（`/v1/audio/speech`）前，精确锁定“费率未发生变更且请求体未被篡改”的硬性上界时，可调用 `POST https://wave.qingbo.ai/waveapi/public/spend_quote`（同路径别名 `/api/qingbo/public/spend_quote`）。
+
+该端点要求携带 `Authorization: Bearer YOUR_API_KEY`（或清波内部服务 `X-Nous-Signature` `v1=`/`v2=` HMAC 请求头），且文本请求须显式指定有界输出上限（如 `max_completion_tokens` 或 `max_tokens`）。
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST https://wave.qingbo.ai/waveapi/public/spend_quote \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "kind": "chat",
+    "request": {
+      "model": "gpt-6.2-sol",
+      "messages": [{"role": "user", "content": "Summarize WaveAPI v3 Spend Guard in 3 bullets."}],
+      "max_completion_tokens": 256
+    }
+  }'
+```
+
+```python Python
+import requests
+
+API_KEY = "YOUR_API_KEY"
+chat_payload = {
+    "model": "gpt-6.2-sol",
+    "messages": [{"role": "user", "content": "Summarize WaveAPI v3 Spend Guard in 3 bullets."}],
+    "max_completion_tokens": 256,
+}
+
+# 1. 获取封顶签名报价
+sq = requests.post(
+    "https://wave.qingbo.ai/waveapi/public/spend_quote",
+    headers={"Authorization": f"Bearer {API_KEY}"},
+    json={"kind": "chat", "request": chat_payload},
+    timeout=15,
+).json()["data"]
+
+# 2. 携带三元组预算保护头发起实际推理请求
+res = requests.post(
+    "https://api.qingbo.ai/v1/chat/completions",
+    headers={
+        "Authorization": f"Bearer {API_KEY}",
+        "X-WaveAPI-Max-Cost-USD": f"{sq['maximum_usd']:.6f}",
+        "X-WaveAPI-Price-Digest": sq["price_digest"],
+        "X-WaveAPI-Request-Digest": sq["request_digest"],
+    },
+    json=chat_payload,
+    timeout=60,
+)
+res.raise_for_status()
+```
+
+</CodeGroup>
+
+```json
+{
+  "success": true,
+  "message": "",
+  "data": {
+    "kind": "chat",
+    "maximum_quota": 1240,
+    "maximum_usd": 0.00248,
+    "price_digest": "sha256:9b74c9897bac770ffc029102a200c5de...",
+    "request_digest": "sha256:4f8b42c22dd3729b519ba6f68d2da7cc...",
+    "group_ratio_max": "1"
+  }
+}
+```
+
+## 预算保护模式与计费结算口径
+
+WaveAPI 在执行推理或异步任务前支持两种预算保护模式，拦截时始终返回 `X-WaveAPI-Billing-Status: not_started` 与 `X-WaveAPI-Cost: 0`：
+
+| 模式 | 携带的请求头 | 适用端点 | 校验行为 |
+|---|---|---|---|
+| **模式 1：纯美元上限** | 仅 `X-WaveAPI-Max-Cost-USD` | `/v1/tasks` 及有界同步端点 | 若预估最高美元费用 `>` 设定值，返回 HTTP `409`（`code: "quote_changed"`）；若数值格式非法，返回 HTTP `400`（`code: "invalid_cost_limit"`） |
+| **模式 2：上限 + 双指纹绑定** | `X-WaveAPI-Max-Cost-USD` + `X-WaveAPI-Price-Digest` + `X-WaveAPI-Request-Digest` | 有界同步端点（`/v1/chat/completions`、`/v1/audio/speech`） | 同时校验目录费率摘要、请求体摘要与最高美元上界；任一摘要不一致或超出上限均返回 HTTP `409`（`code: "quote_changed"`） |
+
+### 计费表达式与多维度结算说明
+
+WaveAPI 目录中的媒体与多模态模型采用统一的计费表达式引擎（`billing_expr`）计算预估冻结与完成结算金额：
+
+- **固定规格模型（按张 / 按秒 / 按次）**：按 `resolution`、`quality`、`duration`、`generate_audio` 等维度精确匹配阶梯单价，提交时冻结金额即等于成功后的 `cost_usd`。
+- **智能时长与全模态参考视频（如 `happywan`、`happywan-prime`、`seedance-2.5`）**：当传入 `duration: -1`（或 `edit` 自适应时长）时，提交阶段按该模式最大时长上限冻结余额；任务 `completed` 后，按**实际生成视频秒数 + 参考输入视频计费秒数**（图像与音频参考不额外加收）重新计算 `cost_usd`，并将多余冻结差额自动退回余额。
+- **按实际 Token 用量结算的图像/视频模型（`settlement: "usage"`）**：提交阶段按最坏上界 `max_total_usd` 冻结余额，完成后按上游返回的图片/视频输出 token 与文本/参考输入 token 精确结算 `cost_usd`。
+
+## 相关文档
+
+- [查询余额](/cn/api-reference/account/balance) — `GET /v1/dashboard/billing/balance`
+- [请求与响应格式](/cn/docs/request-response)
+- [提交任务](/cn/api-reference/task/submit) — `POST /v1/tasks`

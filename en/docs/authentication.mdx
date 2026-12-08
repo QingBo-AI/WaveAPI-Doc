@@ -1,38 +1,50 @@
 ---
 title: "Authentication & Keys"
-description: "API key management and authentication"
+description: "API key authentication, protocol-specific headers, and key permission scopes"
 ---
 
 ## Authentication
 
-All QWave API requests use Bearer Token authentication:
+Every data-plane model request authenticates with a WaveAPI API key (`sk-...`) created in the console. Browser session cookies or QingBo OIDC login tokens cannot be used directly for model inference.
+
+By default, pass your key as an HTTP Bearer token:
 
 ```bash
 Authorization: Bearer YOUR_API_KEY
 ```
 
-## Get an API Key
+Native compatibility endpoints also accept each ecosystem's standard header:
+
+| Protocol Surface | Base URL | Accepted Credentials |
+|---|---|---|
+| OpenAI-compatible (Chat / Responses / Embeddings / Audio) & `/v1/tasks` | `https://api.qingbo.ai/v1` | `Authorization: Bearer YOUR_API_KEY` |
+| Claude native Messages (`/v1/messages`) | `https://api.qingbo.ai` | `x-api-key: YOUR_API_KEY` or `Authorization: Bearer YOUR_API_KEY` |
+| Gemini native (`/v1beta/models/*`) | `https://api.qingbo.ai/v1beta` | `x-goog-api-key: YOUR_API_KEY`, `Authorization: Bearer YOUR_API_KEY`, or `?key=YOUR_API_KEY` |
+
+## Create & Manage API Keys
 
 <Steps>
-  <Step title="Sign up">
-    Register at the [Dashboard](https://wave.qingbo.ai/dashboard/keys)
+  <Step title="Sign in to the Portal Console">
+    Visit [API Keys](https://wave.qingbo.ai/dashboard/keys) and sign in via QingBo SSO, Google / GitHub, email OTP, or Passkey.
   </Step>
-  <Step title="Create a key">
-    On the API keys page, click "Create new key"
+  <Step title="Configure optional scopes">
+    Click "Create new key" and optionally set an expiration date, per-key USD spend limit, canonical model allowlist, and source IP allowlist.
   </Step>
-  <Step title="Save your key">
-    Copy the key and store it safely — it's only shown once
+  <Step title="Save the plaintext secret">
+    Copy and store the `sk-...` key securely. Plaintext keys are displayed only once at creation; all tables store and display read-only masked values.
   </Step>
 </Steps>
 
+See the [Console Guide](/en/guides/console) for full account and cashier details.
+
 ## Base URL
 
-```
+```text
 https://api.qingbo.ai/v1
 ```
 
-Every endpoint lives under this base URL. If you're already using the OpenAI SDK, just replace `base_url` to switch over.
+Standard OpenAI SDKs, `/v1/tasks`, and billing balance endpoints use this base URL. Anthropic-native clients such as Claude Code set `ANTHROPIC_BASE_URL` to `https://api.qingbo.ai` (without `/v1`).
 
 <Warning>
-Never expose your API key in frontend code or public repositories.
+Never hardcode API keys in frontend code, public repositories, or client logs. Issue separate keys per service and combine IP allowlists, key spend caps, and [`X-WaveAPI-Max-Cost-USD`](/en/api-reference/account/quote) per-request budget guards in production.
 </Warning>

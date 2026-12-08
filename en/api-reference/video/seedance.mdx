@@ -4,10 +4,9 @@ description: "ByteDance Seedance video generation: text, image, first/last frame
 api: "POST https://api.qingbo.ai/v1/tasks"
 ---
 
-<Warning>Seedance 1.5 Pro has been retired by the upstream provider. New `seedance-1.5-pro` requests are no longer accepted. Historical tasks, billing and download records remain available. Select another available model explicitly, such as `seedance-2.0-mini`, and review its parameters and prices; requests are not silently switched to another model. References to 1.5 Pro below document historical requests only.</Warning>
+<Warning>Seedance 1.5 Pro has been retired by the upstream provider and no longer receives new requests. Historical tasks, billing and download records remain available. Select another active model explicitly, such as `seedance-2.0-mini`, and review its parameters and pricing; WaveAPI never silently redirects requests to a different model.</Warning>
 
-
-The ByteDance Seedance video line: the two 1.0 tiers cover text-to-video and first/last-frame control, 1.5 Pro adds multi-image reference and native audio, the three 2.0 tiers widen references to images, video and audio, and 2.5 adds video editing and video extension on top. This page covers six available models and historical notes for the retired 1.5 Pro. They share one task endpoint and one set of parameters, and differ in the resolutions, duration ranges and reference material each accepts — switching tiers means changing `model`.
+The ByteDance Seedance video family: the two 1.0 tiers cover text-to-video and first/last-frame control, the five 2.0 tiers (including face-consistency editions `seedance-2.0-face` and `seedance-2.0-fast-face`) support image, video, and audio conditioning with native synchronized audio, and the two 2.5 tiers (`seedance-2.5` and `seedance-2.5-flash`) add video editing, video extension, and model-chosen smart duration. This page covers all nine active models sharing `POST /v1/tasks` — switching tiers only changes `model`.
 
 <Note>
 Seedance is the video line; the image models under the similar name are the [Seedream Series](/en/api-reference/image/seedream), with different parameters and different billing.
@@ -139,8 +138,8 @@ A successful submission returns a `task_id`. Retrieve the result with [`GET /v1/
 
 <ParamField body="action" type="string" default="generate">
   - `generate`: generate a video, on every model
-  - `edit`: edit a source video, `seedance-2.5` only
-  - `extend`: extend a source video, `seedance-2.5` only
+  - `edit`: edit a source video, `seedance-2.5` and `seedance-2.5-flash` only
+  - `extend`: extend a source video, `seedance-2.5` and `seedance-2.5-flash` only
 
   Both `edit` and `extend` require `video_urls` and the `adaptive` aspect ratio.
 </ParamField>
@@ -150,22 +149,22 @@ A successful submission returns a `task_id`. Retrieve the result with [`GET /v1/
 </ParamField>
 
 <ParamField body="duration" type="integer">
-  Output length in seconds, an integer. The range depends on the model: `2`–`12` on `seedance-1.0-pro` and `seedance-1.0-pro-fast`, `4`–`12` on `seedance-1.5-pro`, `4`–`15` on the three 2.0 tiers, `4`–`30` on `seedance-2.5`.
+  Output length in seconds, an integer. The range depends on the model: `2`–`12` on `seedance-1.0-pro` and `seedance-1.0-pro-fast`, `4`–`15` on the five 2.0 models (including Face variants), and `4`–`30` on `seedance-2.5` and `seedance-2.5-flash`.
 
-  Special values on `seedance-2.5`:
+  Special values on `seedance-2.5` and `seedance-2.5-flash`:
 
-  - `0` under `generate` or `extend`: the model picks the length (4–30 seconds), billed on the length actually generated
+  - `0` (or `-1`) under `generate` or `extend`: the model picks the length (4–30 seconds), billed on the length actually generated
   - `0` under `edit`: the output keeps the source video's length
 </ParamField>
 
 <ParamField body="resolution" type="string">
-  Output resolution; the tiers each model accepts are listed under Available models. Defaults to `1080p` on `seedance-1.0-pro` and `seedance-1.0-pro-fast`, and to `720p` on the other models.
+  Output resolution; the tiers each model supports are listed under Available models. Defaults to `1080p` on `seedance-1.0-pro` and `seedance-1.0-pro-fast`, and to `720p` on the other models.
 </ParamField>
 
 <ParamField body="aspect_ratio" type="string">
-  Frame ratio: `16:9`, `9:16`, `1:1`, `4:3`, `3:4` or `21:9`. The four 2.x models also accept `adaptive`, which follows the input material.
+  Frame ratio: `16:9`, `9:16`, `1:1`, `4:3`, `3:4` or `21:9` (`seedance-2.0-face` and `seedance-2.0-fast-face` support `16:9`, `9:16`, `1:1`). The three standard 2.0 tiers and two 2.5 tiers also support `adaptive`, which follows the input material.
 
-  Defaults to `adaptive` on `seedance-2.5` and to `16:9` on the other models. On 2.x, first-frame and first/last-frame jobs as well as `edit` and `extend` accept `adaptive` only.
+  Defaults to `adaptive` on the 2.5 series and to `16:9` on the other models. On 2.x, first-frame and first/last-frame jobs as well as `edit` and `extend` require `adaptive`.
 </ParamField>
 
 <ParamField body="n" type="integer" default="1">
@@ -177,27 +176,27 @@ A successful submission returns a `task_id`. Retrieve the result with [`GET /v1/
 </ParamField>
 
 <ParamField body="first_frame_image" type="string">
-  First frame image URL. Supported on every model.
+  First frame image URL. Supported on every model except the Face variants.
 </ParamField>
 
 <ParamField body="last_frame_image" type="string">
-  Last frame image URL; must be sent together with `first_frame_image`. Not supported on `seedance-1.0-pro-fast`.
+  Last frame image URL; must be sent together with `first_frame_image`. Unsupported on `seedance-1.0-pro-fast` and Face variants.
 </ParamField>
 
 <ParamField body="image_urls" type="string[]">
-  Reference image URLs. Up to 2 on `seedance-1.5-pro`, 9 on the three 2.0 tiers and 30 on `seedance-2.5`; `seedance-1.0-pro` and `seedance-1.0-pro-fast` do not take this field. Reference images cannot be combined with a first or last frame; on `seedance-1.5-pro` and the three 2.0 tiers they cannot be combined with `image_with_roles`.
+  Reference image URLs. Up to 9 on the three standard 2.0 tiers, face/character reference inputs on `seedance-2.0-face` / `seedance-2.0-fast-face`, up to 10 on `seedance-2.5-flash`, and up to 30 on `seedance-2.5`; `seedance-1.0-pro` and `seedance-1.0-pro-fast` do not take this field. Reference images cannot be combined with a first or last frame; on the 2.0 tiers they cannot be combined with `image_with_roles`.
 </ParamField>
 
 <ParamField body="video_urls" type="string[]">
-  Reference video URLs. Up to 3 clips totalling 2 to 15 seconds on the 2.0 tiers, and up to 10 clips totalling 2 to 30 seconds on `seedance-2.5`; the 1.0 and 1.5 models do not take this field. `edit` and `extend` on `seedance-2.5` use it for the source video.
+  Reference video URLs. Up to 3 clips totalling 2 to 15 seconds on the standard 2.0 tiers, up to 5 clips on `seedance-2.5-flash`, and up to 10 clips totalling 2 to 30 seconds on `seedance-2.5`; the 1.0 and Face models do not take this field. `edit` and `extend` on the 2.5 series use it for the source video.
 </ParamField>
 
 <ParamField body="audio_urls" type="string[]">
-  Reference audio URLs. Up to 3 clips totalling 15 seconds on the 2.0 tiers, and up to 10 clips totalling 30 seconds (2 to 30 seconds each) on `seedance-2.5`; the 1.0 and 1.5 models do not take this field.
+  Reference audio URLs. Up to 3 clips totalling 15 seconds on the standard 2.0 tiers, up to 5 clips on `seedance-2.5-flash`, and up to 10 clips totalling 30 seconds (2 to 30 seconds each) on `seedance-2.5`; the 1.0 and Face models do not take this field.
 </ParamField>
 
 <ParamField body="generate_audio" type="boolean" default="true">
-  Whether to generate a video with sound. Supported on `seedance-1.5-pro` and the four 2.x models; `seedance-1.0-pro` and `seedance-1.0-pro-fast` do not support it.
+  Whether to generate a video with sound. Supported across all 2.0 models (including Face variants) and the 2.5 series; unsupported on `seedance-1.0-pro` and `seedance-1.0-pro-fast`.
 </ParamField>
 
 <ParamField body="watermark" type="boolean">
@@ -205,38 +204,34 @@ A successful submission returns a `task_id`. Retrieve the result with [`GET /v1/
 </ParamField>
 
 <ParamField body="image_with_roles" type="object[]">
-  Role-tagged images, merged with `first_frame_image` and `last_frame_image`. Each entry holds a `url` and a `role`; supported on every model. `role` values:
+  Role-tagged images, merged with `first_frame_image` and `last_frame_image`. Each entry holds a `url` and a `role`:
 
-  - `seedance-1.0-pro`, `seedance-1.5-pro`: `first_frame` or `last_frame`, at most one each
+  - `seedance-1.0-pro`: `first_frame` or `last_frame`, at most one each
   - `seedance-1.0-pro-fast`: `first_frame` only
-  - The three 2.0 tiers and `seedance-2.5`: `first_frame`, `last_frame` or `reference_image`
+  - The three standard 2.0 tiers and `seedance-2.5`: `first_frame`, `last_frame` or `reference_image`
 
-  Cannot be combined with `image_urls` on `seedance-1.5-pro` and the three 2.0 tiers.
-</ParamField>
-
-<ParamField body="camerafixed" type="boolean" default="false">
-  Keep the camera fixed. `generate` on `seedance-1.5-pro` only.
+  Cannot be combined with `image_urls` on the three standard 2.0 tiers.
 </ParamField>
 
 <ParamField body="return_last_frame" type="boolean" default="false">
-  Return the last frame for continuation. Supported on the four 2.x models.
+  Return the last frame for continuation. Supported across all 2.0 models (including Face variants) and the 2.5 series.
 </ParamField>
 
 <ParamField body="tools" type="object[]">
-  Tool list; currently only `[{"type": "web_search"}]`, which grounds generation on web information. Supported on the four 2.x models.
+  Tool list; currently only `[{"type": "web_search"}]`, which grounds generation on web information. Supported on the three standard 2.0 tiers and `seedance-2.5`.
 </ParamField>
 
 <ParamField body="output_format" type="string" default="mp4">
-  Output video container format, `mp4` or `mov`. `seedance-2.5` only.
+  Output video container format, `mp4` or `mov`. `seedance-2.5` and `seedance-2.5-flash` only.
 </ParamField>
 
 <ParamField body="omni_reference_task_type" type="string" default="auto">
-  Reference-mode hint for `generate`, `auto` or `reference`. Sending `reference` validates the reference-to-video constraints at submit time: an invalid request returns `400` with no task created and nothing billed. `edit` and `extend` are derived from the action and need no hint. `seedance-2.5` only.
+  Reference-mode hint for `generate`, `auto` or `reference`. Sending `reference` validates the reference-to-video constraints at submit time: an invalid request returns `400` with no task created and nothing billed. `edit` and `extend` are derived from the action and need no hint. `seedance-2.5` and `seedance-2.5-flash` only.
 </ParamField>
 
 ### Asset references (`asset://`)
 
-On `seedance-2.0`, `seedance-2.0-fast`, `seedance-2.0-mini` and `seedance-2.5`, media fields accept `asset://<asset ID>` to reference an asset uploaded to the [Asset library](/en/api-reference/assets/overview); assets and ordinary links can be mixed:
+On `seedance-2.0`, `seedance-2.0-fast`, `seedance-2.0-mini`, `seedance-2.5`, and `seedance-2.5-flash`, media fields accept `asset://<asset ID>` to reference an asset uploaded to the [Asset library](/en/api-reference/assets/overview); assets and ordinary links can be mixed:
 
 | Asset type | Fields |
 |---|---|
@@ -253,42 +248,36 @@ Any other parameter returns `400` and is not billed.
 ## Limits
 
 - Each task returns one video.
-- This model requires a prompt. (`seedance-1.0-pro`, `seedance-1.0-pro-fast`, `seedance-1.5-pro`, `seedance-2.5`)
+- This model requires a prompt. (`seedance-1.0-pro`, `seedance-1.0-pro-fast`, `seedance-2.0-face`, `seedance-2.0-fast-face`, `seedance-2.5`, `seedance-2.5-flash`)
 - Text-only generation requires a prompt; prompt is optional when reference media is present. (`seedance-2.0`, `seedance-2.0-fast`, `seedance-2.0-mini`)
-- generate/extend requires an explicit duration from 2 to 12 seconds. (`seedance-1.0-pro`, `seedance-1.0-pro-fast`)
-- generate/extend requires an explicit duration from 4 to 12 seconds. (`seedance-1.5-pro`)
-- generate/extend requires an explicit duration from 4 to 15 seconds. (`seedance-2.0`, `seedance-2.0-fast`, `seedance-2.0-mini`)
-- generate/extend requires duration: 4 to 30 seconds, or 0 to let the model pick the length. (`seedance-2.5`)
-- A last frame requires a first frame. (every model except `seedance-1.0-pro-fast`)
+- generate requires an explicit duration from 2 to 12 seconds. (`seedance-1.0-pro`, `seedance-1.0-pro-fast`)
+- generate requires an explicit duration from 4 to 15 seconds. (all five 2.0 models)
+- generate/extend requires duration: 4 to 30 seconds, or 0 to let the model pick the length. (`seedance-2.5`, `seedance-2.5-flash`)
+- A last frame requires a first frame.
 - First/last frames cannot be mixed with general image references.
-- 2.x first-frame tasks require adaptive aspect ratio.
-- 2.x first/last-frame tasks require adaptive aspect ratio.
-- At most two reference images are accepted. (`seedance-1.5-pro`)
-- Reference videos must be duration-readable HTTP(S) MP4/MOV/WebM or your own active asset:// video assets; total duration must be 2 to 15 seconds. (`seedance-2.0`, `seedance-2.0-fast`, `seedance-2.0-mini`)
-- Reference videos must be duration-readable HTTP(S) MP4/MOV/WebM or your own active asset:// video assets; total duration must be 2 to 30 seconds. (`seedance-2.5`)
-- Seedance 2.0 does not accept audio-only reference requests.
-- image_with_roles cannot be combined with image_urls. (`seedance-1.5-pro`, `seedance-2.0`, `seedance-2.0-fast`, `seedance-2.0-mini`)
-- Video edit requires a source video, adaptive aspect ratio, and source-length duration. (`seedance-2.5` · `edit`)
-- The edit source video must be 4 to 30 seconds. (`seedance-2.5` · `edit`)
-- Video extension requires a source video and adaptive aspect ratio. (`seedance-2.5` · `extend`)
+- 2.x first-frame and first/last-frame tasks require adaptive aspect ratio.
+- Reference videos must be duration-readable HTTP(S) MP4/MOV/WebM or your own active asset:// video assets; total duration must be 2 to 15 seconds (standard 2.0 tiers) or 2 to 30 seconds (2.5 series).
+- Seedance 2.0 does not support audio-only reference requests.
+- image_with_roles cannot be combined with image_urls. (`seedance-2.0`, `seedance-2.0-fast`, `seedance-2.0-mini`)
+- Video edit requires a source video (4 to 30 seconds), adaptive aspect ratio, and source-length duration. (2.5 series · `edit`)
+- Video extension requires a source video and adaptive aspect ratio. (2.5 series · `extend`)
 
-| Item | 1.0 Pro / Pro Fast | 1.5 Pro | 2.0 / Fast / Mini | 2.5 |
+| Item | 1.0 Pro / Pro Fast | 2.0 / Fast / Mini | 2.0 Face / Fast Face | 2.5 / 2.5 Flash |
 |---|---|---|---|---|
-| Reference images `image_urls` | Not supported | 2 | 9 | 30 |
-| Reference videos `video_urls` | Not supported | Not supported | 3 clips, 2–15s total | 10 clips, 2–30s total |
-| Reference audio `audio_urls` | Not supported | Not supported | 3 clips, 15s total | 10 clips, 30s total |
-| Duration `duration` | 2–12s | 4–12s | 4–15s | 4–30s, or `0` for model-chosen |
-| Excluded by a first/last frame | No reference material on this tier | `image_urls` | `image_urls` / `video_urls` / `audio_urls` | `image_urls` |
+| Reference images `image_urls` | Unsupported | 9 | Face & subject references | 30 (Flash: 10) |
+| Reference videos `video_urls` | Unsupported | 3 clips, 2–15s total | Unsupported | 10 clips (Flash: 5), 2–30s |
+| Reference audio `audio_urls` | Unsupported | 3 clips, 15s total | Unsupported | 10 clips (Flash: 5), ≤30s |
+| Duration `duration` | 2–12s | 4–15s | 4–15s | 4–30s, or `0` for model-chosen |
 
 The upstream also classifies 2.5 sub-tasks from the prompt: write `edit` prompts as editing instructions (remove, replace, modify) and `extend` prompts as continuation instructions, matching the `action` you send.
 
 ## Pricing
 
-Seedance 2.5 and Seedance 2.5 Flash reserve an estimated amount based on duration. The final charge uses the reported completion tokens and the matching rate in `price_config.video_completion_token_prices`, capped at the reservation. Rates are USD per million tokens. Use the resolution key for requests without reference video and `<resolution>_video_ref` for requests with reference video.
+Seedance 2.5 and Seedance 2.5 Flash hold an estimated amount based on duration. The final charge uses the reported completion tokens and the matching rate in `price_config.video_completion_token_prices`, capped at the hold. Rates are USD per million tokens. Use the resolution key for requests without reference video and `<resolution>_video_ref` for requests with reference video.
 
-Other models are billed by **resolution tier × output seconds**. Within one model, higher resolutions cost more; at the same resolution, `seedance-2.0-mini` is the cheapest, `seedance-2.0-fast` sits in the middle and `seedance-2.0` is the most expensive.
+Other models are billed by **resolution tier × output seconds**. Within one model, higher resolutions cost more; at the same resolution, `seedance-2.0-mini` is the cheapest, `seedance-2.0-fast` / `seedance-2.0-fast-face` sit in the middle, and `seedance-2.0` / `seedance-2.0-face` are the highest tier.
 
-With a reference video in `video_urls`, the charge for the three 2.0 tiers and the reservation for the 2.5 series both include two parts:
+With a reference video in `video_urls`, the charge for the three standard 2.0 tiers and the hold for the 2.5 series both include two parts:
 
 - the **output seconds**, at the **reference-video tier** for that resolution
 - the reference video's **input seconds**, at the **input-second** rate
@@ -299,49 +288,45 @@ With a reference video in `video_urls`, the charge for the three 2.0 tiers and t
 | 2.5 / 2.5 Flash · `generate` / `extend` | The requested `duration`; with `0`, reserve for 30 seconds | The reference video's actual length, and no less than 0.75 × the output seconds (rounded up) |
 | 2.5 / 2.5 Flash · `edit` | The source video's length | The source video's length |
 
-The reference video's length is read at submit time; when it cannot be read, the model's reference-video ceiling is used instead, and `asset://` assets use the length measured at upload. Reference images and reference audio carry no separate charge.
+The reference video's length is read at submit time; when it cannot be read, the model's reference-video ceiling is used instead, and `asset://` assets use the length measured at upload. Reference images and reference audio carry no separate charge, and `generate_audio` does not change the billing tier.
 
-`seedance-1.5-pro` has its own audio tier, so `generate_audio` is billed at the audio tier for that resolution; on the other models audio does not change the tier.
-
-`seedance-2.5` freezes quota at submission (at 30 seconds when `duration` is `0`) and settles on the actual result when the task completes, refunding the difference.
+The 2.5 series holds funds at submission (at 30 seconds when `duration` is `0`) and settles on the actual output when the task completes, releasing the difference.
 
 <Note>
-Per-model rates are in `price_config` on `GET /v1/models`, and in the console's Model Market.
-
-What a single call actually cost is the `cost` field on the task response — an integer quota at 500,000 quota = 1 USD.
+Live rates are available in [Explore](https://wave.qingbo.ai/explore), [Pricing](https://wave.qingbo.ai/pricing), and `POST https://wave.qingbo.ai/api/qingbo/portal/quote`.
+Reconcile final charges against `cost_usd` (USD, up to 6 decimal places) once `billing_status` is `"settled"`.
 </Note>
 
-You are billed only for a delivered video. Failed and cancelled tasks, and upstream successes that carry no deliverable video, are refunded in full. The final charge is the `cost` field on the task response — an integer quota, not dollars.
+You are billed only for a delivered video. Failed, cancelled, or empty-output tasks release all held funds in full (`cost_usd: 0`).
 
 ## Response
 
 ```json Completed task
 {
   "task_id": "task-wave1775285160b950328499",
-  "model": "seedance-2.0",
+  "model": "seedance-2.5",
   "action": "generate",
+  "platform": "volcengine",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1775285160,
-  "completed_at": 1775285300,
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 1.107,
+  "fail_reason": "",
   "result": {
+    "images": [],
     "videos": [
       {
-        "expires_at": 1775371560,
-        "url": ["https://cdn.example.com/result.mp4"]
+        "url": "https://cdn.example.com/result.mp4"
       }
-    ]
+    ],
+    "audios": []
   },
-  "billing_status": "settled",
-  "cost": 75000,
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499/cancel"
-  }
+  "created_at": 1775285160,
+  "finished_at": 1775285300
 }
 ```
 
-Generated videos are returned in `result.videos`; `url` is an array and `expires_at` is the link expiry in Unix seconds, so copy the file to your own storage before then. Tasks submitted with `return_last_frame` also carry the last-frame image in the result. See [Query Task Status](/en/api-reference/task/status) for the full field reference.
+Generated videos are returned in `result.videos[].url`; copy the file to your own storage before expiration. Tasks submitted with `return_last_frame` also carry the last-frame image in `result.images[].url`. See [Query Task Status](/en/api-reference/task/status) for the full field reference.
 
 ## Available models
 
@@ -352,8 +337,10 @@ Generated videos are returned in `result.videos`; `url` is an array and `expires
 | `seedance-2.0` | `480p` / `720p` / `1080p` / `4k` | 4–15 | First/last frame, 9 images, 3 videos, 3 audio | `generate` |
 | `seedance-2.0-fast` | `480p` / `720p` | 4–15 | First/last frame, 9 images, 3 videos, 3 audio | `generate` |
 | `seedance-2.0-mini` | `480p` / `720p` | 4–15 | First/last frame, 9 images, 3 videos, 3 audio | `generate` |
-| `seedance-2.5` | `480p` / `720p` / `1080p` / `4k` | 4–30, or model-chosen | First/last frame, 30 images, 10 videos, 10 audio | `generate` / `edit` / `extend` |
-| `seedance-2.5-flash` | `480p` / `720p` | 4–30, or model-chosen | First/last frame, 10 images, 5 videos, 5 audio | `generate` / `edit` / `extend` |
+| `seedance-2.0-face` | `480p` / `720p` / `1080p` | 4–15 | Face & character consistency references | `generate` |
+| `seedance-2.0-fast-face` | `480p` / `720p` | 4–15 | Face & character consistency references (faster, lower cost) | `generate` |
+| `seedance-2.5` | `480p` / `720p` / `1080p` / `4k` | 4–30, or `0` model-chosen | First/last frame, 30 images, 10 videos, 10 audio | `generate` / `edit` / `extend` |
+| `seedance-2.5-flash` | `480p` / `720p` | 4–30, or `0` model-chosen | First/last frame, 10 images, 5 videos, 5 audio | `generate` / `edit` / `extend` |
 
 ## Related
 

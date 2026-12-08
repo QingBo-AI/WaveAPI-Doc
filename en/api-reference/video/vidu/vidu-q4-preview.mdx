@@ -1,31 +1,59 @@
 ---
 title: "Vidu Q4 Preview"
-description: "ShengShu Vidu Q4 Preview: start-frame-to-video, or video from up to 15 reference images plus 3 reference audio clips, 3–16 seconds, up to 4K, audio on by default"
+description: "ShengShu Vidu Q4 Preview: 5 generation modes (T2V, start-frame I2V, first/last frame, multi-reference R2V, and video reference editing), up to 4K / 16s with native audio"
 api: "POST https://api.qingbo.ai/v1/tasks"
 ---
 
-ShengShu Technology's Vidu Q4 preview, model ID `vidu-q4-preview`. It has a single `generate` action with two ways in, chosen by the assets you send: a start frame for image-to-video, or reference images (optionally with reference audio) for reference-to-video, where characters and subjects come from the images. Output runs from `540p` to `4k`, with a dialogue and sound-effects track on by default. The model does not do text-only or first-and-last-frame video; for those, use `vidu-q3-pro` or `vidu-q3-turbo` from the [Vidu Q3 Series](/en/api-reference/video/vidu).
+ShengShu Technology's `vidu-q4-preview` runs through `POST /v1/tasks` (`action: "generate"`) and routes automatically across **five video generation modes** based on the inputs supplied: text-to-video, start-frame image-to-video, first/last-frame transitions, reference-to-video (up to 15 reference images + 3 audio clips), and video reference editing. Start-frame I2V and R2V scale up to `4K` / `16` seconds, while T2V, first/last-frame, and video reference editing support `720p` / `2K` across `4–15` seconds — all with native dialogue and sound effects enabled by default and zero surcharge on reference media. For Q3 models, see [Vidu Q3 Series](/en/api-reference/video/vidu).
 
 ## Quick start
 
 <CodeGroup>
 
-```bash Start frame to video
+```bash Text-to-Video
 curl -X POST https://api.qingbo.ai/v1/tasks \
   -H "Authorization: Bearer $WAVE_API_KEY" \
   -H "Content-Type: application/json" \
-  -H "Idempotency-Key: vidu-q4-demo-001" \
   -d '{
     "model": "vidu-q4-preview",
     "action": "generate",
-    "prompt": "The person turns toward the window, slow push-in, soft indoor light",
-    "first_frame_image": "https://cdn.example.com/first-frame.jpg",
-    "duration": 5,
-    "resolution": "1080p"
+    "prompt": "A corner cafe in Tokyo at dusk after rain, warm lantern reflections shimmering on wet cobblestones as pedestrians pass under clear umbrellas",
+    "aspect_ratio": "16:9",
+    "duration": 6,
+    "resolution": "2k"
   }'
 ```
 
-```bash Reference to video
+```bash Start-Frame I2V
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "vidu-q4-preview",
+    "action": "generate",
+    "prompt": "The subject turns toward the window, slow camera push-in, soft indoor daylight",
+    "first_frame_image": "https://cdn.example.com/first-frame.jpg",
+    "duration": 5,
+    "resolution": "4k"
+  }'
+```
+
+```bash First & Last Frame
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "vidu-q4-preview",
+    "action": "generate",
+    "prompt": "A mechanical bird unfolds its articulated metal wings and takes flight cleanly into the final frame pose",
+    "first_frame_image": "https://cdn.example.com/perched.jpg",
+    "last_frame_image": "https://cdn.example.com/flying.jpg",
+    "duration": 5,
+    "resolution": "2k"
+  }'
+```
+
+```bash Multi-Image & Audio Reference
 curl -X POST https://api.qingbo.ai/v1/tasks \
   -H "Authorization: Bearer $WAVE_API_KEY" \
   -H "Content-Type: application/json" \
@@ -40,29 +68,27 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
     "audio_urls": ["https://cdn.example.com/line.mp3"],
     "aspect_ratio": "9:16",
     "duration": 8,
-    "resolution": "720p"
+    "resolution": "1080p"
   }'
 ```
 
-```bash Single reference image
+```bash Video Reference Editing
 curl -X POST https://api.qingbo.ai/v1/tasks \
   -H "Authorization: Bearer $WAVE_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "vidu-q4-preview",
     "action": "generate",
-    "prompt": "The person from the reference image runs down a street after the rain, camera tracking from the side",
-    "image_urls": ["https://cdn.example.com/character.jpg"],
-    "aspect_ratio": "16:9",
-    "duration": 5,
-    "resolution": "4k",
-    "generate_audio": false
+    "prompt": "Keep the subject movement and camera pacing from the reference clip while replacing the background with an autumn ginkgo avenue",
+    "video_urls": ["https://cdn.example.com/source-motion.mp4"],
+    "duration": 6,
+    "resolution": "2k"
   }'
 ```
 
 </CodeGroup>
 
-A successful submission returns a `task_id`. Retrieve the result with [`GET /v1/tasks/{task_id}`](/en/api-reference/task/status), wait inline with [`Prefer: wait`](/en/api-reference/task/submit#in-request-waiting-prefer-wait), or configure a webhook.
+Submission returns a `task_id`. Poll [`GET /v1/tasks/{task_id}`](/en/api-reference/task/status) for completion or configure a webhook.
 
 ## Request parameters
 
@@ -71,115 +97,118 @@ A successful submission returns a `task_id`. Retrieve the result with [`GET /v1/
 </ParamField>
 
 <ParamField body="action" type="string" default="generate">
-  `generate` is the only action. The input mode follows the assets you send:
-
-  - Start frame to video: send `first_frame_image`; the prompt is optional
-  - Reference to video: send `image_urls`, optionally with `audio_urls`; the prompt is required
-
-  Sending neither returns `400`; the model does not do text-only video.
+  Always `generate`. WaveAPI selects one of the five modes automatically from the media fields present.
 </ParamField>
 
 <ParamField body="prompt" type="string">
-  Description of the video — motion, camera, mood. Required when `image_urls` is sent; optional with `first_frame_image` alone, in which case the model decides the content from the start frame.
+  Scene, motion, dialogue, or editing instruction. Required in four modes (T2V, first/last frame, reference-to-video, and video reference editing); optional only when sending `first_frame_image` alone.
 </ParamField>
 
 <ParamField body="first_frame_image" type="string">
-  Start frame URL, used as the opening shot; the aspect ratio follows this image. With it set, `image_urls` and `audio_urls` cannot be sent.
+  Opening frame URL. Sent alone for start-frame I2V, or paired with `last_frame_image` for keyframe transitions. Output aspect ratio follows the frame; cannot be mixed with `image_urls`, `audio_urls`, or `video_urls`.
+</ParamField>
+
+<ParamField body="last_frame_image" type="string">
+  Ending frame URL. Must be paired with `first_frame_image` and `prompt` (`720p` / `2k`, `4–15s`).
 </ParamField>
 
 <ParamField body="image_urls" type="string[]">
-  Reference image URLs, 1–15; they decide characters, subjects, setting and style. Every image is treated as a reference, a single image included — it is never used as a start frame. With it set, `prompt` is required.
+  Reference image URLs (`1–15` images) defining characters, props, environment, and style. Every entry is treated as a reference image (even when sending 1 image).
 </ParamField>
 
 <ParamField body="audio_urls" type="string[]">
-  Reference audio URLs, at most 3 clips, MP3, 3–12 seconds each. Only usable together with `image_urls`, and cannot be sent with `first_frame_image`. If a clip's format or length does not fit, the task fails during generation and is refunded in full.
+  Reference audio URLs (up to `3` MP3 clips, `3–12s` each). Requires at least `1` reference image in `image_urls`.
+</ParamField>
+
+<ParamField body="video_urls" type="string[]">
+  Reference video URLs for video reference editing (requires `prompt`; supports `720p` / `2k` and `4–15s`).
 </ParamField>
 
 <ParamField body="duration" type="integer" default="5">
-  Clip length in seconds, an integer from `3` to `16`.
+  Output clip length in seconds:
+  - Start-frame I2V & reference-to-video: integer `3`–`16`
+  - Text-to-video, first/last frame, & video reference editing: integer `4`–`15`
 </ParamField>
 
 <ParamField body="resolution" type="string" default="720p">
-  Output resolution: `540p`, `720p`, `1080p`, `2k` or `4k`.
+  Output resolution tier:
+  - Start-frame I2V & reference-to-video: `540p`, `720p`, `1080p`, `2k`, `4k`
+  - Text-to-video, first/last frame, & video reference editing: `720p`, `2k`
 </ParamField>
 
 <ParamField body="aspect_ratio" type="string" default="16:9">
-  Frame ratio: `16:9`, `9:16`, `4:3`, `3:4`, `1:1`. Applies to reference-to-video only; with `first_frame_image` it has no effect and the ratio follows the start frame.
+  Frame ratio: `16:9`, `9:16`, `4:3`, `3:4`, `1:1`, `21:9`. Ignored when `first_frame_image` is supplied (ratio follows the frame).
 </ParamField>
 
 <ParamField body="generate_audio" type="boolean" default="true">
-  Whether to generate an audio track (dialogue and sound effects). Set it to `false` for a silent clip; the price is the same.
+  Generate native synchronized dialogue and sound effects. Setting `false` outputs silent video at the same rate.
 </ParamField>
 
 <ParamField body="seed" type="integer">
-  Random seed. The same parameters with the same seed produce similar, though not identical, results.
+  Random seed for reproducible composition across identical inputs.
 </ParamField>
 
-The shared `callback_url`, `callback_events`, `Prefer: wait`, `Idempotency-Key` and cost-cap headers are documented in [Submit Task](/en/api-reference/task/submit).
+For shared task options (`callback_url`, `callback_events`, `Prefer: wait`, `Idempotency-Key`, and `X-WaveAPI-Max-Cost-USD`), see [Submit Task](/en/api-reference/task/submit).
 
-The model does not accept `last_frame_image`, `video_urls`, `n`, `negative_prompt`, `watermark` or `quality`. Anything beyond the parameters above returns `400` and is not billed.
+This model does not support `n`, `negative_prompt`, `watermark`, or `quality`. Any parameter outside those above returns HTTP `400` at zero cost.
 
 ## Limits
 
-| Condition | Limit |
-|---|---|
-| Per request | One video per task; up to 15 reference images and 3 reference audio clips. |
-| Neither `first_frame_image` nor `image_urls` sent | Provide a start frame (first_frame_image) or 1-15 reference images (image_urls); text-only generation is not supported. |
-| `first_frame_image` sent | With a start frame, reference images and audio cannot be added, and the aspect ratio follows the image. |
-| `image_urls` sent | Reference-to-video requires a prompt. |
-| `audio_urls` sent | Reference audio needs at least one reference image. |
+- One video per task; up to 15 reference images and 3 reference audio clips.
+- Text-to-video requires a prompt and supports `720p` / `2k` with `4–15s` duration.
+- First/last frame generation requires both frames and a prompt, supporting `720p` / `2k` and `4–15s`.
+- Video reference editing requires a prompt and supports `720p` / `2k` with `4–15s` duration.
+- Reference audio requires at least one reference image.
 
-| Item | Start frame to video | Reference to video |
-|---|---|---|
-| Images | `first_frame_image`, 1 image | `image_urls`, 1–15 images |
-| Reference audio | Not supported | `audio_urls`, at most 3 clips, MP3, 3–12 seconds each |
-| Prompt | Optional | Required |
-| Aspect ratio | Follows the start frame | `aspect_ratio`, default `16:9` |
-| Duration and resolution | 3–16 seconds, `540p`–`4k` | 3–16 seconds, `540p`–`4k` |
+| Mode | Media Inputs | Prompt | Resolutions | Duration |
+|---|---|---|---|---|
+| Text-to-Video | None | Required | `720p` · `2k` | `4–15s` |
+| Start-Frame I2V | `first_frame_image` | Optional | `540p` · `720p` · `1080p` · `2k` · `4k` | `3–16s` |
+| First & Last Frame | `first_frame_image` + `last_frame_image` | Required | `720p` · `2k` | `4–15s` |
+| Reference-to-Video | `image_urls` (1–15) + optional `audio_urls` (≤3) | Required | `540p` · `720p` · `1080p` · `2k` · `4k` | `3–16s` |
+| Video Reference Editing | `video_urls` (+ optional `image_urls`) | Required | `720p` · `2k` | `4–15s` |
 
 ## Pricing
 
-Billed by **resolution tier times output seconds**: the resolution sets the per-second rate, `duration` sets the number of seconds, and their product is the cost of the call — known before you submit. A higher resolution has a higher per-second rate.
+All five modes bill uniformly by **output resolution tier × output seconds**:
 
-Start-frame and reference-to-video are priced the same. Reference images and reference audio are not billed separately; `generate_audio`, `seed` and the aspect ratio do not affect the price either, so audio and silent clips cost the same. Without `resolution` the `720p` default tier applies.
+- Reference images, reference audio clips, and reference videos incur **no extra fee**.
+- `generate_audio`, `seed`, and `aspect_ratio` do not change the rate (audio and silent clips cost the same); omitting `resolution` bills at the `720p` default tier.
+- You pay only for successful outputs; failed, cancelled, or empty-output tasks release all held funds in full (`cost_usd: 0`).
 
 <Note>
-Rates are in `price_config` on `GET /v1/models`, and in the console's Model Market.
-
-What a single call actually cost is the `cost` field on the task response — an integer quota at 500,000 quota = 1 USD.
+Live per-second rates are available in [Explore](https://wave.qingbo.ai/explore), [Pricing](https://wave.qingbo.ai/pricing), and `POST https://wave.qingbo.ai/api/qingbo/portal/quote`.
+Reconcile final charges against `cost_usd` (USD, up to 6 decimal places) once `billing_status` is `"settled"`.
 </Note>
-
-You are only billed for a video that is produced. Failed and cancelled tasks, and tasks that return no usable video, are refunded in full. The final charge is the `cost` field on the task response — an integer quota, not dollars.
 
 ## Response
 
-```json Task completed
+```json
 {
   "task_id": "task-wave1791564845b950000001",
   "model": "vidu-q4-preview",
   "action": "generate",
+  "platform": "vidu",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1791564845,
-  "completed_at": 1791564954,
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 1.026,
+  "fail_reason": "",
   "result": {
+    "images": [],
     "videos": [
       {
-        "url": ["https://cdn.example.com/result.mp4"],
-        "expires_at": 1792169754
+        "url": "https://cdn.example.com/output/task-wave1791564845b950000001.mp4"
       }
-    ]
+    ],
+    "audios": []
   },
-  "billing_status": "settled",
-  "cost": 75600,
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1791564845b950000001",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1791564845b950000001/cancel"
-  }
+  "created_at": 1791564845,
+  "finished_at": 1791564954
 }
 ```
 
-`result.videos` holds the generated video; `url` is an array and `expires_at` is when the link stops working (Unix seconds) — copy the file to your own storage before then. Full field reference in [Query Task Status](/en/api-reference/task/status).
+`result.videos[].url` contains the generated MP4 video URL; persist it to your own storage before expiration. See [Query Task Status](/en/api-reference/task/status) for complete response fields.
 
 ## Related
 

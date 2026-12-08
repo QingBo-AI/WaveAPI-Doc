@@ -1,103 +1,134 @@
 ---
 title: "任务系统"
-description: "图像与视频生成的异步任务完整流程"
+description: "WaveAPI 统一异步媒体任务（视频、图像、音频）生命周期与计费机制"
 ---
 
 ## 任务生命周期
 
 ```
-提交 → 排队(queued) → 处理中(processing) → 完成(completed) / 失败(failed)
-                ↓
-          可取消(cancelled)，退还配额
+提交 POST /v1/tasks
+  ├── 参数校验或预算校验未通过 → 立即拒绝（400 / 409，X-WaveAPI-Billing-Status: not_started，0 扣费）
+  └── 校验通过并预估冻结余额
+        ↓
+     queued（排队中） ──→ 可调用 cancel 取消，全额释放冻结金额
+        ↓
+   processing（生成中，progress 0–100，billing_status: pending）
+        ↓
+   completed（完成，billing_status: settled，按实际用量结算 cost_usd）
+   或 failed（失败，billing_status: settled，自动释放冻结金额）
 ```
 
 ## 任务状态
 
 | 状态 | 说明 |
 |------|------|
-| `queued` | 任务已提交，等待处理 |
-| `processing` | 正在生成中，可查看进度 |
-| `completed` | 生成成功，结果可用 |
-| `failed` | 生成失败，查看 error 信息 |
-| `cancelled` | 用户取消，配额已退还 |
+| `queued` | 任务已通过校验并入队，等待上游调度 |
+| `processing` | 正在生成中，`progress` 返回 `0–100` 整数进度，`billing_status` 为 `"pending"` |
+| `completed` | 生成成功，`result` 中包含媒体产物 URL，`billing_status` 为 `"settled"` |
+| `failed` | 生成失败，`error` 与 `fail_reason` 说明失败原因 |
+| `cancelled` | 已取消，冻结金额已释放 |
 
-## 提交任务
+## 提交任务与前置保护
+
+`/v1/tasks` 支持扁平写法或将模型参数收纳在 `params` 对象内。提交前网关会执行严格的**参数白名单与枚举校验**，并支持通过 `X-WaveAPI-Max-Cost-USD` 设定单次美元预算上限：
 
 ```python
-import openai
+import requests
 
-client = openai.OpenAI(
-    base_url="https://api.qingbo.ai/v1",
-    api_key="your-api-key"
+API_KEY = "sk-your-api-key"
+BASE_URL = "https://api.qingbo.ai/v1"
+
+resp = requests.post(
+    f"{BASE_URL}/tasks",
+    headers={
+        "Authorization": f"Bearer {API_KEY}",
+        "Content-Type": "application/json",
+        "X-WaveAPI-Max-Cost-USD": "2.00",  # 可选：若预估费用超过 $2.00 则直接返回 409 拒绝且不扣费
+    },
+    json={
+        "model": "happywan",
+        "action": "generate",
+        "prompt": "清晨薄雾中的高山湖泊，镜头贴近水面缓缓前推，水鸟掠过涟漪",
+        "resolution": "1080p",
+        "aspect_ratio": "16:9",
+        "duration": 5,           # 部分模型支持传 -1 启用智能时长
+        "generate_audio": True,  # 原生音画同步
+    },
+    timeout=30,
 )
-
-# 提交异步任务
-response = client.post("/tasks", body={
-    "model": "veo3.1-fast",
-    "action": "generate",
-    "prompt": "A cat walking on the beach",
-    "duration": 5
-})
-
-task_id = response["task_id"]
-print(f"任务已提交: {task_id}")
+resp.raise_for_status()
+task = resp.json()
+print(f"任务已提交: {task['task_id']}, 当前状态: {task['status']}, 预估费用: ${task['cost_usd']}")
 ```
 
-## 轮询状态
+- **参数不合法（HTTP `400`，`code: "invalid_params"`）** 或 **超出预算上限（HTTP `409`，`code: "quote_changed"`）**：请求在进入调度与计费环节前即被拦截，响应头固定返回 `X-WaveAPI-Billing-Status: not_started` 与 `X-WaveAPI-Cost: 0`。
+- **智能时长（`duration: -1`）**：支持智能时长的视频模型（如 `happywan`、`happywan-prime`、`seedance-2.5`、`vidu-q4-preview` 等）在提交时按该模式最大可能时长预估冻结余额，任务完成后按实际产出秒数精确结算并退回差额。
+
+## 轮询状态与获取产物
 
 ```python
 import time
+import requests
 
-def wait_for_task(client, task_id, timeout=300):
+def wait_for_task(api_key: str, task_id: str, timeout: int = 600) -> dict:
+    url = f"https://api.qingbo.ai/v1/tasks/{task_id}"
+    headers = {"Authorization": f"Bearer {api_key}"}
     start = time.time()
+
     while time.time() - start < timeout:
-        result = client.get(f"/tasks/{task_id}")
-        status = result["status"]
+        resp = requests.get(url, headers=headers, timeout=30)
+        resp.raise_for_status()
+        data = resp.json()
+        status = data["status"]
 
         if status == "completed":
-            return result["result"]
-        elif status == "failed":
-            raise Exception(f"任务失败: {result['error']['message']}")
+            print(f"生成完成，最终结算: ${data['cost_usd']} ({data['billing_status']})")
+            return data["result"]
+        if status in ("failed", "cancelled"):
+            err = data.get("error") or {}
+            raise RuntimeError(f"任务未完成 ({status}): {err.get('message', data.get('fail_reason'))}")
 
-        time.sleep(2)  # 每 2 秒轮询一次
-    raise TimeoutError("任务超时")
+        time.sleep(3)
+    raise TimeoutError(f"等待任务 {task_id} 超时")
 ```
+
+除读取 `result.videos[].url` / `result.images[].url` / `result.audios[].url` 外，也可调用 `GET /v1/tasks/{task_id}/artifacts` 枚举标准化产物列表。详见 [获取任务产物](/cn/api-reference/task/artifacts)。
 
 ## 请求内等待（Prefer: wait）
 
-不想手动轮询时，提交任务带 `Prefer: wait=N` 请求头（N ≤ 60 秒）：
+不想针对短耗时任务编写轮询循环时，可在提交任务时携带 `Prefer: wait=N` 请求头（`N ≤ 60` 秒）：
 
-- 窗口内完成 → 直接返回终态完整结果（含 `result` 与 `cost`）
-- 超窗未完成 → 返回当前状态，继续用 `GET /v1/tasks/{task_id}` 轮询
+- **窗口内完成** → 直接返回终态完整响应（含 `result`、`cost_usd` 与 `billing_status: "settled"`）
+- **超窗未完成** → 返回当前非终态快照，客户端继续通过 `GET /v1/tasks/{task_id}` 轮询
 
-## 计费与退款
+## 计费状态与结算规则
 
-| 阶段 | 字段 | 说明 |
-|------|------|------|
-| 提交成功 | `pre_consumed_cost` | 预扣额度（quota），从余额立即扣除 |
-| `completed` | `cost` | 实际结算额度，对账以此为准 |
-| 普通 `failed` / `cancelled` | `cost: 0` | 预扣自动全额退款 |
-| 官方图像渠道的审核拒绝 | `cost` 可非零 | 仅结算已处理输入，输出不收费，退还其余预扣；等待费用证据时 `billing_status: pending` |
+| 阶段 | 关键字段 / 响应头 | 说明 |
+|------|-------------------|------|
+| 提交前拦截（`400` / `409`） | `X-WaveAPI-Billing-Status: not_started` | 参数或预算校验未通过，未触碰账户余额（`X-WaveAPI-Cost: 0`） |
+| `queued` / `processing` | `billing_status: "pending"`、`cost_usd` | 提交成功并按请求规格（或智能时长上限）预估冻结对应美元金额 |
+| `completed` | `billing_status: "settled"`、`cost_usd` | 最终实际结算美元金额（最多 6 位小数）；按实际时长或 token 阶梯多退少补，对账以此为准 |
+| 普通 `failed` / `cancelled` | `billing_status: "settled"`、`cost_usd: 0` | 预估冻结金额自动全额释放回账户余额 |
+| 官方图像渠道触发内容审核拒绝 | `cost_usd` 可能非零 | 若上游已产生成本证据，仅结算已处理的输入成本，未交付输出不收费，其余冻结金额退回 |
 
-价格未配置的模型会在提交时直接拒绝（HTTP 500，`code: price_not_configured`），
-不会出现"提交成功但乱扣费"的情况。
+未配置有效价格规则的模型会在提交阶段直接拒绝（`code: "price_not_configured"`），不会出现“先入队后乱扣费”的情况。
 
 ## Webhook 回调
 
-提交任务时设置 `callback_url`，任务完成后 清波 API 会主动推送结果：
+提交任务时传入 `callback_url`，任务到达终态后 WaveAPI 会主动向你的服务推送结果：
 
 ```json
 {
   "model": "veo3.1-fast",
   "action": "generate",
-  "prompt": "...",
-  "callback_url": "https://your-server.com/webhook/task-done"
+  "prompt": "A cat walking on the beach at sunset",
+  "callback_url": "https://your-server.com/webhook/waveapi-task"
 }
 ```
 
 ## 取消任务
 
-只有 `queued` 状态的任务可以取消，取消后配额自动退还：
+处于 `queued` 状态的任务可通过以下接口取消，取消后冻结余额自动释放：
 
 ```bash
 curl -X POST https://api.qingbo.ai/v1/tasks/{task_id}/cancel \
@@ -105,5 +136,5 @@ curl -X POST https://api.qingbo.ai/v1/tasks/{task_id}/cancel \
 ```
 
 <Note>
-生成结果中的图片/视频 URL 有有效期，请及时下载保存。
+生成结果中的图片、视频与音频临时 URL 具有时效性，建议在收到 `completed` 状态后及时下载并转存至自有对象存储。
 </Note>

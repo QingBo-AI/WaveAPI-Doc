@@ -1,65 +1,65 @@
 ---
 title: "同步与异步"
-description: "了解 清波 API 的同步端点和异步任务系统"
+description: "了解 WaveAPI 的同步推理端点与统一异步任务系统"
 ---
 
 ## 概述
 
-清波 API 的端点分为两类：
+WaveAPI 的端点按响应模式分为两类：
 
 <CardGroup cols={2}>
   <Card title="同步端点" icon="bolt">
-    请求后阻塞等待，直接返回结果。适用于文本生成、语音合成等快速任务。
+    请求在连接内直接返回生成结果（或通过 SSE 流式输出）。适用于文本对话、向量嵌入、语音识别与轻量同步图像生成。
   </Card>
   <Card title="异步任务" icon="clock-rotate-left">
-    请求后立即返回 task_id，通过轮询或 Webhook 获取结果。适用于图像、视频生成等耗时任务。
+    请求校验通过后立即返回 `task_id`，通过轮询、产物接口或 Webhook 获取结果。适用于视频生成、高分辨率/多参考图编辑及异步音频生成。
   </Card>
 </CardGroup>
 
 ## 同步端点
 
-以下端点为同步模式，请求完成后直接返回结果：
+以下端点采用同步调用模式，请求完成后直接返回结果：
 
 | 端点 | 用途 |
 |------|------|
-| `/v1/chat/completions` | 文本生成（OpenAI 兼容） |
-| `/v1/messages` | 文本生成（Claude 原生） |
-| `/v1beta/models/{model}:generateContent` | 文本生成（Gemini 原生） |
+| `/v1/chat/completions` | 文本与多模态对话（OpenAI Chat Completions 兼容） |
+| `/v1/responses` | 文本与工具推理（OpenAI Responses API 兼容） |
+| `/v1/messages` | 文本与多模态对话（Anthropic Claude Messages 原生） |
+| `/v1beta/models/{model}:generateContent` | 文本与多模态生成（Google Gemini 原生） |
+| `/v1/embeddings` | 文本向量嵌入 |
 | `/v1/audio/speech` | TTS 文字转语音 |
 | `/v1/audio/transcriptions` | STT 语音识别 |
-| `/v1/images/generations` | 同步图像生成 |
-| `/v1/embeddings` | 文本嵌入 |
-| `/v1/responses` | OpenAI Responses API |
+| `/v1/images/generations` | OpenAI 兼容同步图像生成 |
 
 ## 异步任务端点
 
-图像和视频生成使用统一的异步任务系统：
+视频生成、高级图像生成/编辑与异步音频模型统一通过 `/v1/tasks` 接入：
 
 | 端点 | 用途 |
 |------|------|
-| `POST /v1/tasks` | 提交异步任务，立即返回 task_id |
-| `GET /v1/tasks/{task_id}` | 查询任务状态和结果 |
-| `POST /v1/tasks/{task_id}/cancel` | 取消排队中的任务 |
+| `POST /v1/tasks` | 提交异步媒体任务（支持参数前置校验与预算上限保护），返回 `task_id` |
+| `GET /v1/tasks/{task_id}` | 查询任务状态、实时进度（`0–100`）、结算金额（`cost_usd`）与结果 URL |
+| `GET /v1/tasks/{task_id}/artifacts` | 列出任务产出的媒体产物元数据与下载入口 |
+| `GET /v1/tasks/{task_id}/artifacts/{artifact_key}/content` | 直接获取或重定向下载指定媒体产物内容 |
+| `POST /v1/tasks/{task_id}/cancel` | 取消处于 `queued` 排队状态的任务 |
 
 <Note>
-任务族只有异步语义。需要"提交并等待"时，用 `POST /v1/tasks` + `Prefer: wait=N` 请求头
-（N ≤ 60 秒）：窗口内完成直接返回完整结果，超窗返回当前状态转轮询。
-详见 [提交任务](/cn/api-reference/task/submit#请求内等待prefer-wait)。
+任务族默认采用异步语义。需要“提交并等待”时，可在 `POST /v1/tasks` 中携带 `Prefer: wait=N` 请求头（`N ≤ 60` 秒）：窗口内完成直接返回完整终态结果，超窗返回当前状态供后续轮询。详见 [提交任务](/cn/api-reference/task/submit#请求内等待prefer-wait)。
 </Note>
 
 ### 异步任务 Webhook
 
-不想轮询的话,提交任务时带上 `callback_url`,任务到达终态(`completed` / `failed` / `cancelled`)时我们会 POST 一次过去,body 与 `GET /v1/tasks/{task_id}` 的响应一致。
+如果不想高频轮询，提交任务时可传入 `callback_url`。当任务到达终态（`completed` / `failed` / `cancelled`）时，网关会向该地址发起一次 `POST` 请求，请求体结构与 `GET /v1/tasks/{task_id}` 的响应一致。
 
-用 `callback_events` 可以只订阅其中几种终态,不传则三种都推。
+可通过 `callback_events` 指定只订阅部分终态事件；不传则默认推送全部三种终态。
 
 <Note>
-回调是**尽力投递**,不保证一定送达 —— 网络抖动、你的服务临时不可用都可能丢。关键链路建议「回调为主、轮询兜底」:收到回调就处理,同时保留一个低频轮询作为兜底。
+Webhook 回调采用**尽力投递**策略，网络抖动或接收端短暂不可用可能导致回调丢失。生产环境关键链路建议采用“回调为主、低频轮询兜底”的组合方案。
 </Note>
 
 ## 如何选择
 
-- **文本对话** → 使用同步端点，支持流式输出（SSE）
-- **图像生成** → 简单场景用 `/v1/images/generations`，复杂场景用 `/v1/tasks`（不想轮询加 `Prefer: wait`）
-- **视频生成** → 只能用 `/v1/tasks`（耗时较长）
-- **需要回调通知** → 使用 `/v1/tasks` + `callback_url`
+- **文本对话与推理** → 使用同步端点，推荐开启流式输出（`stream: true`）降低首字延迟
+- **图像生成与编辑** → OpenAI SDK 快速迁移用 `/v1/images/generations`；多图参考、4K/8K 高清或预算保护场景用 `/v1/tasks`
+- **视频生成与编辑** → 统一使用 `/v1/tasks`（支持 45 秒长视频、`duration: -1` 智能时长与全模态参考）
+- **实时价格预估** → 提交前调用 [实时报价接口](/cn/api-reference/account/quote) 获取精确美元报价并配合 `X-WaveAPI-Max-Cost-USD` 锁定单次成本上限

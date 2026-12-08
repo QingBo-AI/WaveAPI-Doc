@@ -12,10 +12,10 @@ All text models are served through the OpenAI-compatible Chat Completions endpoi
     `POST /v1/chat/completions`. The default entry; every model on this page is called here, except the Responses-only models.
   </Card>
   <Card title="Responses" icon="layer-group" href="/en/api-reference/text/openai-multimodal">
-    `POST /v1/responses`. Every text model except `deepseek-v3.1-terminus` can be called here, which is what clients such as Codex use; GPT Pro / Codex / o3-pro models accept only this entry.
+    `POST /v1/responses`. Every text model except Chat-only `gemini-4-carbon` and `gemini-4-hydrogen` can be called here, which is what clients such as Codex use; GPT Pro / Codex / o3-pro models accept only this entry.
   </Card>
   <Card title="Claude Messages" icon="message" href="/en/api-reference/text/claude-messages">
-    `POST /v1/messages`. Native envelope kept for apps already built on the Anthropic SDK; every text model except the GPT-5.6 / GPT-6 / GPT-6.1 series and the Responses-only models can be called here.
+    `POST /v1/messages`. Native envelope kept for apps already built on the Anthropic SDK; every text model except the GPT-5.6 / GPT-6 / GPT-6.1 / GPT-6.2 series, Responses-only models, and Chat-only models can be called here.
   </Card>
   <Card title="Gemini native" icon="google" href="/en/api-reference/text/gemini-native">
     `POST /v1beta/models/{model}:generateContent`. Native envelope kept for existing Gemini clients.
@@ -30,7 +30,7 @@ Per-model rates are in `price_config` on `GET /v1/models` and in the console's M
 
 These rules apply to every text model. Model-specific differences are in the vendor tables and the model notes below them.
 
-- **Where rates come from**: 10% off the official list price or equal to it, never above; Batch, Flex and Priority prices are not used. For the actual numbers, read `price_config` from `GET /v1/models`.
+- **Where rates come from**: 82% to 100% of official list prices, never above; Batch, Flex and Priority prices are not used. For live numbers, read `price_config` from `GET /v1/models` or `GET https://wave.qingbo.ai/api/qingbo/portal/catalog`.
 - **Total input includes cache**: `prompt_tokens` is total input; reported cache-hit / cache-write tokens are billed at their cache rates, the rest at the ordinary input rate. Cache tokens are part of the total, never an amount added on top.
 - **Reasoning is inside output**: `completion_tokens` already includes `completion_tokens_details.reasoning_tokens`; reasoning is billed once at the output rate.
 - **Two-rate models**: models billed as input + output have no cache rate; any cache statistics in the response are charged at the ordinary input rate, and explicit `cache_control` is ignored, with all input billed at the input rate.
@@ -76,10 +76,10 @@ Caching is graded per model by which cache rates that model has configured. Cach
 | Grade | Test | Models |
 |---|---|---|
 | No cache discount | `cache_billing: "input_output"` | every other model in the catalog; any cache statistics in the response bill at the ordinary input rate |
-| Cache read only | has `cache_read` | `gpt-5.5` `gpt-5.4` `gpt-5.4-mini` `gpt-5.4-nano` `gpt-5.2` `gpt-5.1` `gpt-5` `gpt-5-mini` `gpt-5-nano` `gpt-4.1` `gpt-4.1-mini` `gpt-4.1-nano` `o4-mini` `o3-mini` `o1` `grok-4.7` `grok-4.6` `gemini-3.6-flash` `gemini-3.7-flash` `gemini-3.8-flash` `kimi-k3` `glm-5.3` |
+| Cache read only | has `cache_read` | `gpt-6.2-astra` `gpt-6.2-sol` `gpt-6.1-terra` `gpt-5.5` `gpt-5.4` `gpt-5.4-mini` `gpt-5.4-nano` `gpt-5.2` `gpt-5.1` `gpt-5` `gpt-5-mini` `gpt-5-nano` `gpt-4.1` `gpt-4.1-mini` `grok-4.7` `grok-4.6` `gemini-4-neon` `gemini-4-argon` `gemini-4-carbon` `gemini-4-hydrogen` `gemini-3.6-flash` `gemini-3.7-flash` `gemini-3.8-flash` `kimi-k3` `glm-5.3` `glm-5.3-flash` |
 | Cache read + write | also `cache_write` | `gpt-5.6-luna` `gpt-5.6-terra` `gpt-5.6-sol` `gpt-6-astra` `gpt-6-sol` `gpt-6-luna` `gpt-6.1-sol` `qwen3.8-max` `qwen3.8-max-0902` `qwen3.8-2.4t-a95b` `qwen3.8-27b` `qwen3.8-flash` `qwen3.7-flash` |
-| Cache read + 5-min write + 1-hour write | also `cache_write_1h` | `claude-opus-5-5` `claude-sonnet-5-5` `claude-opus-5` `claude-sonnet-5` `claude-fable-5` `claude-fable-5-1` `claude-opus-4-8` `claude-opus-4-7` `claude-opus-4-6` `claude-sonnet-4-6` `claude-sonnet-4-5` `claude-haiku-4-5` |
-| Time-of-day cache rate | `cache_read` inside each `text_schedule` window | `deepseek-v4-pro` `deepseek-v4-flash` |
+| Cache read + 5-min write + 1-hour write | also `cache_write_1h` | `claude-fable-5.2` `claude-fable-5-1` `claude-fable-5` `claude-opus-5-5` `claude-sonnet-5-5` `claude-haiku-5-5` `claude-opus-5` `claude-sonnet-5` `claude-opus-4-8` `claude-opus-4-7` `claude-opus-4-6` `claude-sonnet-4-6` `claude-haiku-4-5` |
+| Time-of-day cache rate | `cache_read` inside each `text_schedule` window | `deepseek-v4.1-flash` `deepseek-v4-pro` `deepseek-v4-flash` |
 
 ### Automatic vs explicit caching
 
@@ -90,11 +90,11 @@ Caching is graded per model by which cache rates that model has configured. Cach
 
 | Models | Explicit `cache_control` |
 |---|---|
-| `claude-opus-5-5` `claude-sonnet-5-5` `claude-opus-5` `claude-sonnet-5` `claude-fable-5` `claude-fable-5-1` `claude-opus-4-8` `claude-opus-4-7` `claude-opus-4-6` `claude-sonnet-4-6` `claude-sonnet-4-5` `claude-haiku-4-5` | ✅ Allowed; all three cache rates configured (read / 5-minute write / 1-hour write) |
+| `claude-fable-5.2` `claude-fable-5-1` `claude-fable-5` `claude-opus-5-5` `claude-sonnet-5-5` `claude-haiku-5-5` `claude-opus-5` `claude-sonnet-5` `claude-opus-4-8` `claude-opus-4-7` `claude-opus-4-6` `claude-sonnet-4-6` `claude-haiku-4-5` | ✅ Allowed; all three cache rates configured (read / 5-minute write / 1-hour write) |
 | `qwen3.8-*`, `qwen3.7-flash` | ✅ Allowed; writes are billed at the cache-write rate, explicit hits at the cache-read rate |
 | every `gemini-*` | Upstream caches automatically, so `cache_control` has no effect; `cachedContent` on the native API is not supported and returns 400 |
 | two-rate models | `cache_control` is ignored; all input is billed at the input rate |
-| everything else (`gpt-4.1*`, `gpt-5*`, `gpt-6-astra`, `o1`, `o3-mini`, `o4-mini`, `grok-4.6`, `grok-4.7`, `glm-5.3`, `kimi-k3`, `deepseek-v4-*`) | Upstream caches automatically; `cache_control` is neither needed nor used |
+| everything else (`gpt-4.1*`, `gpt-5*`, `gpt-6*`, `grok-4.6`, `grok-4.7`, `glm-5.3*`, `kimi-k3`, `deepseek-v4*`) | Upstream caches automatically; `cache_control` is neither needed nor used |
 
 Unsupported requests return `400` and are not billed.
 

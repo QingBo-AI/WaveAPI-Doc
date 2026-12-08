@@ -193,12 +193,12 @@ Billing is **output resolution tier × seconds**; without `resolution` the `1080
 The reference-video tier is above the ordinary tier at the same resolution. The input video's own seconds are not billed; reference images (`ref_images`), keyframe images and prompt length carry no separate charge.
 
 <Note>
-Per-model rates are in `price_config` on `GET /v1/models`, and in the console's Model Market.
+Per-model live rates are available via [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/en/api-reference/account/quote) and in the console's Model Market.
 
-What a single call actually cost is the `cost` field on the task response — an integer quota at 500,000 quota = 1 USD.
+The actual USD charge for a call is the `cost_usd` field on the task response (6-decimal USD).
 </Note>
 
-You are billed only for a delivered video. Failed and cancelled tasks, and upstream successes that carry no deliverable video, are refunded in full. The final charge is the `cost` field on the task response — an integer quota, not dollars (500,000 quota = 1 USD).
+You are billed only for a delivered video. Failed and cancelled tasks, and upstream successes that carry no deliverable video, are refunded in full. The final USD charge is reported in `cost_usd` (6-decimal USD) on the task response.
 
 ## Response
 
@@ -208,27 +208,24 @@ You are billed only for a delivered video. Failed and cancelled tasks, and upstr
   "model": "skyreels-v4-fast",
   "action": "generate",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1775285160,
-  "completed_at": 1775285320,
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.12375,
   "result": {
+    "images": [],
     "videos": [
       {
-        "expires_at": 1775371560,
-        "url": ["https://cdn.example.com/result.mp4"]
+        "url": "https://cdn.example.com/result.mp4"
       }
-    ]
+    ],
+    "audios": []
   },
-  "billing_status": "settled",
-  "cost": 61875,
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499/cancel"
-  }
+  "created_at": 1775285160,
+  "finished_at": 1775285320
 }
 ```
 
-Generated videos are returned in `result.videos`, with picture and audio in the same file; `url` is an array and `expires_at` is the link expiry in Unix seconds, so copy the file to your own storage before then. See [Query Task Status](/en/api-reference/task/status) for the full field reference.
+Generated video URLs are returned in `result.videos[].url` (with picture and audio in the same file); copy the file to your own storage promptly after completion. See [Query Task Status](/en/api-reference/task/status) for the full field reference.
 
 ## Available models
 

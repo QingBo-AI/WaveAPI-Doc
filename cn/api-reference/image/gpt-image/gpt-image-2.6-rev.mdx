@@ -27,7 +27,7 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 }'
 ```
 
-提交后读取 `task_id`，用 `GET /v1/tasks/{task_id}` 查询；成功后从 `result.images[].url[]` 下载文件。等待超时后继续查原任务，不要重复提交。
+提交后读取 `task_id`，用 `GET /v1/tasks/{task_id}` 查询；成功后从 `result.images[].url` 下载文件。等待超时后继续查原任务，不要重复提交。
 
 ## 参数
 
@@ -78,15 +78,12 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 
 ## 计费
 
-两个版本价格相同，按分辨率固定张价：
+两个版本单价相同，均按输出分辨率（`1k` / `2k` / `4k`）**按张固定价**结算。画质、规划强度和参考图不另加价；提交冻结与成功结算使用相同固定张价，价格调整不改变已提交任务的冻结费率。
 
-| 分辨率 | USD / 张 |
-|---|---:|
-| 1K | $0.0095625，按最小计费单位取整约 $0.009564 |
-| 2K | $0.03375 |
-| 4K | $0.045 |
-
-画质、规划强度和参考图不另加价。预扣与成功结算使用相同固定张价；价格调整不改变已提交任务的冻结价格。失败任务以最终 `billing_status` 和退款结果为准。
+<Note>
+各模型实时单价见 [模型市场](https://wave.qingbo.ai/explore)、[模型价目表](https://wave.qingbo.ai/pricing) 或实时报价接口 `POST https://wave.qingbo.ai/api/qingbo/portal/quote`。
+单次任务实际扣费以终态响应（`billing_status: "settled"`）中的 `cost_usd`（USD，最多 6 位小数）为准。
+</Note>
 
 ### 分辨率与真实像素
 
@@ -98,7 +95,7 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 | 16:9 | 1536×864 | 2048×1152 | 3840×2160 |
 | 9:16 | 864×1536 | 1152×2048 | 2160×3840 |
 
-文生图 `auto` 使用 1:1；编辑的 `auto` 匹配参考图的接近画幅，不承诺保留输入像素尺寸。
+文生图 `auto` 使用 1:1；编辑的 `auto` 匹配参考图的接近画幅，输出像素尺寸由该分辨率档位决定。
 
 ## 效果示例
 
@@ -110,6 +107,6 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 
 ## 能力边界
 
-SVG 暂不开放：实测请求得到 PNG，待供应商修复并重新验收后开放。GIF 不开放帧数和像素尺寸控制。
+SVG 格式暂不开放；GIF 不开放帧数和像素尺寸控制。
 
 不接受多张输出、蒙版或标注层，也不开放 background、moderation、output_compression 等上游不生效参数。Flare / Sunburst 由 model 固定，不传 version。

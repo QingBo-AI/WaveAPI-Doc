@@ -1,29 +1,36 @@
 ---
 title: "Request & Response Format"
-description: "Common headers, response structures, and error codes"
+description: "Common headers, budget guard headers, billing fields, and error contracts"
 ---
 
 ## Request Format
 
-All requests use JSON and require these headers:
+Except for `multipart/form-data` endpoints such as audio transcription, all endpoints expect a UTF-8 JSON body:
 
-```bash
+```http
 Content-Type: application/json
 Authorization: Bearer YOUR_API_KEY
 ```
 
-## Successful Responses
+### Optional Spend-Guard Headers
 
-Response shapes vary by endpoint, each following its own API spec:
+On both synchronous calls and `POST /v1/tasks`, you can attach spend-guard headers to prevent unexpected charges (see [Real-Time Quote & Spend Guard](/en/api-reference/account/quote)):
 
-- **Chat Completions** — OpenAI standard response format
-- **Claude Messages** — Anthropic standard response format
-- **Gemini** — Google standard response format
-- **Asynchronous Tasks** — QWave API unified task response format
+| Header | Description |
+|---|---|
+| `X-WaveAPI-Max-Cost-USD` | Maximum USD allowed for this request (e.g. `"0.50"`). If estimated cost exceeds this ceiling, the gateway rejects the call before billing with `409 quote_changed` |
+| `X-WaveAPI-Price-Digest` | Catalog price digest from `/waveapi/public/spend_quote`, protecting against mid-flight tariff updates |
+| `X-WaveAPI-Request-Digest` | Canonical request payload digest from `/waveapi/public/spend_quote`, locking maximum execution cost |
 
-## Billing Field (usage.cost)
+## Successful Responses & Billing Fields
 
-The OpenAI-format responses from `/v1/chat/completions` and `/v1/embeddings` return the call's billed quota in `usage.cost`. Its unit is **quota (an integer)**, not US dollars (USD). For example, `cost: 150` means 150 quota.
+Each protocol returns its standard envelope, with billing reported as follows:
+
+| Surface | Billing Field / Header | Unit & Precision |
+|---|---|---|
+| `/v1/chat/completions`, `/v1/embeddings` | `usage.cost` in JSON body (or final `usage` SSE chunk when streaming) | **Integer quota** (`500,000 quota = 1 USD`) |
+| `/v1/tasks`, `GET /v1/tasks/{task_id}` | `cost_usd` + `billing_status` in JSON body | **US dollars (USD)**, up to 6 decimals; final when `billing_status: "settled"` |
+| Pre-billing validation / budget rejections | `X-WaveAPI-Billing-Status: not_started` + `X-WaveAPI-Cost: 0` headers | Cryptographic/gateway proof that zero funds were reserved or charged |
 
 ```json
 {
@@ -36,47 +43,58 @@ The OpenAI-format responses from `/v1/chat/completions` and `/v1/embeddings` ret
 }
 ```
 
-- **Non-streaming Chat Completions and Embeddings** → `usage.cost` in the response body
-- **Streaming Chat Completions (SSE)** → the last data frame carrying `usage` (see [Streaming](/en/docs/streaming))
+<Note>
+**Unit difference**: `usage.cost` on Chat/Embeddings is integer **quota** (`500,000 quota = 1 USD`), whereas `cost_usd` on `/v1/tasks` is **US dollars (USD)**. Do not sum them without converting units. Claude Messages (`/v1/messages`), OpenAI Responses (`/v1/responses`), and native Gemini endpoints preserve their upstream `usage` schemas; verify exact USD charges in [Console Logs](https://wave.qingbo.ai/dashboard/logs).
+</Note>
 
-Claude Messages (`/v1/messages`), OpenAI Responses (`/v1/responses`), and native Gemini endpoints use their own usage structures. They do not currently define a shared gateway `usage.cost` field. Do not interpret an upstream field with the same name as gateway quota; check these calls' charges in the console usage records.
+## Error Responses & Zero-Charge Guarantee
 
-Async tasks have separate cost and settlement-status fields; see [Query Task](/en/api-reference/task/status). Do not add task cost fields directly to text `usage.cost` as though their units were the same.
+Whenever a request fails parameter validation, model capability checks, or `X-WaveAPI-Max-Cost-USD` ceiling checks prior to upstream dispatch, the response includes:
 
-## Error Responses
+```http
+X-WaveAPI-Billing-Status: not_started
+X-WaveAPI-Cost: 0
+```
 
-Error structures differ slightly across endpoints:
+When `X-WaveAPI-Billing-Status: not_started` is present, **no balance was deducted or reserved**, and you can safely fix the payload or refresh your quote.
 
-**Synchronous endpoints (chat / messages / images, etc.)** — OpenAI-compatible format with a `type` field:
+**Validation & synchronous error format** (`type`, `code`, and optional `param`):
 
 ```json
 {
   "error": {
-    "message": "Detailed error description",
     "type": "invalid_request_error",
-    "code": "invalid_request"
+    "code": "invalid_params",
+    "param": "resolution",
+    "message": "resolution \"8k\" is not supported by model \"happywan\" (supported: 480p, 720p, 1080p)"
   }
 }
 ```
 
-**Asynchronous task endpoints (`/v1/tasks/...`)** — Simplified format with only `message` + `code`:
+**Terminal failed async task** (`status: "failed"` on `GET /v1/tasks/{task_id}`):
 
 ```json
 {
+  "task_id": "task-wave1789004688b950049238",
+  "status": "failed",
+  "billing_status": "settled",
+  "cost_usd": 0,
   "error": {
-    "message": "Detailed error description",
-    "code": "task_failed"
+    "code": "task_failed",
+    "message": "Upstream returned: invalid prompt"
   }
 }
 ```
 
-## Status Codes
+## HTTP Status Codes
 
-| Code | Meaning | How to Handle |
-|------|---------|---------------|
-| 400 | Invalid request parameters | Check the request payload |
-| 401 | Authentication failed | Verify your API key |
-| 402 | Insufficient balance | Top up your account |
-| 404 | Task or resource not found | Verify the task_id and that it belongs to your account |
-| 429 | Rate limit exceeded / sliding-window quota exhausted (`code: quota_window_exceeded`, response includes `window`/`used`/`cap`/`reset_at`) | Reduce frequency or retry after `reset_at` |
-| 500 | Internal server error | Retry later |
+| Status | Common `code` | Meaning & Action |
+|---|---|---|
+| `400` | `invalid_params` / `invalid_json` / `unsupported_model` / `invalid_cost_limit` | Undeclared or out-of-range parameter; inspect `error.param` and fix payload (not billed) |
+| `401` | `invalid_api_key` | Missing, invalid, or expired API key |
+| `402` / `403` | `insufficient_user_quota` / `token_exhausted` | Insufficient account balance, exhausted key quota, or blocked by key model/IP allowlist |
+| `404` | `task_not_found` / `model_not_found` | `task_id` not found / not owned by your account, or unknown model slug |
+| `408` | `request_cancelled` | Client disconnected before submission completed (any reservation is automatically refunded) |
+| `409` | `quote_changed` | Estimated cost exceeds `X-WaveAPI-Max-Cost-USD` or spend-quote digest changed; re-quote and retry (not billed) |
+| `429` | `rate_limit_exceeded` | Rate or concurrency limit reached; back off and retry |
+| `500` | `server_error` / `task_submit_failed` | Transient gateway or upstream error; check logs/tasks before retrying |

@@ -61,6 +61,6 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 
 成功后按 1k、2k 或 4k 的固定张价结算；文生和编辑同价，参考图不另收费。
 
-当前单价见控制台模型市场或 GET /v1/models 的 price_config。成功图片返回 result.images，视频返回 result.videos，url 是数组。任务失败或取消，预扣全额退还。最终费用看任务响应 cost（整数 quota，500,000 quota = 1 USD），并确认 billing_status 已 settled。
+实时单价见控制台「模型市场」或 [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/cn/api-reference/account/quote)。成功图片返回 `result.images[].url`，视频返回 `result.videos[].url`（`url` 为字符串）。任务失败或取消时冻结金额全额退还。最终美元费用以任务响应 `cost_usd`（6 位小数 USD）为准，并确认 `billing_status` 已变为 `settled`。
 
 通用回调、等待、幂等和费用上限见[提交任务](/cn/api-reference/task/submit)。

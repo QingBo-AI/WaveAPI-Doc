@@ -1,9 +1,9 @@
 ---
 title: "Video Generation Overview"
-description: "Call all video generation models through the unified /v1/tasks endpoint, async submit, async retrieve"
+description: "Call all video generation and editing models through the unified /v1/tasks endpoint with smart duration, omni-modal references, and real-time quoting"
 ---
 
-QWave API supports many video generation models, **all called through the unified async task endpoint** `/v1/tasks`. Video generation typically takes from 10 seconds up to several minutes; after submission you receive a `task_id`, and you fetch the result via polling or a webhook callback.
+WaveAPI serves all video generation and editing families through a **single unified asynchronous endpoint**: `POST /v1/tasks`. Video jobs typically run from 10 seconds to a few minutes; after passing pre-billing validation, submission immediately returns a `task_id` that you can poll, stream via artifact endpoints, or receive over webhooks.
 
 ## Request Endpoint
 
@@ -11,178 +11,167 @@ QWave API supports many video generation models, **all called through the unifie
 POST https://api.qingbo.ai/v1/tasks
 ```
 
-For the full async flow see [Task System](/en/docs/task-system) — Submit → Status → Result + optional webhook.
+See [Task System](/en/docs/task-system) for the complete lifecycle and settlement flow.
 
 ## Supported Models
 
 <CardGroup cols={2}>
-  <Card title="Veo Series" href="/en/api-reference/video/veo">
-    Veo 3.1 Official Fast and Quality are billed per second. Lite, Fast and Quality Economy are billed per clip.
+  <Card title="HappyWan Series" href="/en/api-reference/video/happywan">
+    Alibaba `happywan` & `happywan-prime` — up to 45s long video and up to 70 omni-modal references (50 images + 10 videos + 10 audios), 480P / 720P / 1080P native audio-visual output across T2V, I2V, reference, edit, and extend
   </Card>
   <Card title="Seedance Series" href="/en/api-reference/video/seedance">
-    ByteDance Seedance 1.0 Pro / 1.0 Pro Fast / 1.5 Pro / 2.0 / 2.0 Fast / 2.0 Mini / 2.5, with video edit and extend on 2.5
+    ByteDance Seedance 1.0 Pro / 2.0 (incl. Face identity variants) / 2.5 / 2.5 Flash — up to 4K, 30s or smart duration, video editing, extension, and `asset://` library references
+  </Card>
+  <Card title="Veo Series" href="/en/api-reference/video/veo">
+    Google Veo 3.1 — Official Fast / Quality billed per second (with native audio); Economy (`-rev`) and Lite routes at per-clip pricing with 4K and reference support
   </Card>
   <Card title="Kling Series" href="/en/api-reference/video/kling">
-    Kuaishou Kling 3.0 Turbo / v2.6 / v3 / v3 Omni / Video O1, plus two motion-control tiers
-  </Card>
-  <Card title="Hailuo Series" href="/en/api-reference/video/hailuo">
-    MiniMax Hailuo 02 / 2.3 / 2.3 Fast — text, first frame and first-and-last frame
-  </Card>
-  <Card title="MiniMax H3" href="/en/api-reference/video/minimax-h3">
-    MiniMax H3 / H3 Max text- and reference-to-video, with H3 Regeneration re-rendering a finished clip at native 2K
-  </Card>
-  <Card title="Vidu Q3 Series" href="/en/api-reference/video/vidu">
-    Shengshu Vidu Q3 / Q3 Mix / Q3 Pro / Q3 Turbo — start frame, first-and-last frame and reference images
+    Kuaishou Kling 3.0 Turbo / v2.6 / v3 / v3 Omni / Video O1 & Motion Control, plus [Kling V4](/en/api-reference/video/kling-v4) and [Kling V4 Flash](/en/api-reference/video/kling-v4-flash)
   </Card>
   <Card title="Vidu Q4 Preview" href="/en/api-reference/video/vidu/vidu-q4-preview">
-    Shengshu Vidu Q4 Preview — start-frame video, or up to 15 reference images plus 3 reference audio clips, up to 4K
+    ShengShu Vidu Q4 Preview — 5 modes (T2V, start-frame I2V, first/last frame, 15-image + 3-audio R2V, and video reference editing) up to 4K / 16s; see also [Vidu Q3 Series](/en/api-reference/video/vidu)
+  </Card>
+  <Card title="MiniMax H3" href="/en/api-reference/video/minimax-h3">
+    MiniMax H3 Lite / H3 / H3 Max omni-modal video generation plus H3 Regeneration native 2K re-rendering; see also [Hailuo Series](/en/api-reference/video/hailuo)
   </Card>
   <Card title="Wan Series" href="/en/api-reference/video/wan">
-    Alibaba Wan 2.5 / 2.6 / 2.6 i2v / 2.7 / 2.7 R2V / 2.7 VideoEdit / 3.0 — text, image, reference and video editing
+    Alibaba Wan 2.5 / 2.6 / 2.7 / 2.7 R2V / 2.7 VideoEdit / 3.0 — text, image, reference, and video editing
   </Card>
   <Card title="HappyHorse Series" href="/en/api-reference/video/happyhorse">
-    Alibaba Cloud HappyHorse 1.0 (with video editing) / 1.1 — text, image and reference video
-  </Card>
-  <Card title="FLUX 3 Video" href="/en/api-reference/video/flux/flux-3-video">
-    Black Forest Labs FLUX 3 Video standard / Draft tiers, keyframes and continuation, with synchronized audio
-  </Card>
-  <Card title="SkyReels V4 Series" href="/en/api-reference/video/skyreels">
-    Kunlun SkyReels V4 Fast / Standard, multimodal reference
-  </Card>
-  <Card title="Grok Imagine Video Series" href="/en/api-reference/video/grok-imagine-video">
-    xAI Grok Imagine Video official, 1.5 official and reverse tiers — text- and image-to-video
-  </Card>
-  <Card title="PixVerse V6" href="/en/api-reference/video/pixverse">
-    PixVerse V6, optional audio generation
+    HappyHorse 1.0 (with video editing) & 1.1 — text, start-frame, and reference-image video generation
   </Card>
   <Card title="Omni Video Series" href="/en/api-reference/video/omni/overview">
-    Omni-Flash-Ext at fixed lengths (first frame, reference images, reference video as motion reference), and Gemini Omni 1.1 Flash / Flash Preview with a model-chosen length
+    Google Gemini Omni 1.2 Flash (Official & `-rev` Economy), Omni-Flash-Ext, and Gemini Omni 1.1 Flash — up to 4K with video editing and continuation
+  </Card>
+  <Card title="FLUX 3 Video" href="/en/api-reference/video/flux/flux-3-video">
+    Black Forest Labs FLUX 3 Video Standard & Draft tiers, keyframes and continuation with synchronized audio
+  </Card>
+  <Card title="Grok Imagine Video Series" href="/en/api-reference/video/grok-imagine-video">
+    xAI Grok Imagine Video Official, 1.5 Official, and Economy (`-rev`) tiers — text, image, and video editing
+  </Card>
+  <Card title="MAGI-2 / SkyReels / PixVerse" href="/en/api-reference/video/magi-2">
+    [MAGI-2](/en/api-reference/video/magi-2), [SkyReels V4 Series](/en/api-reference/video/skyreels), [PixVerse V6](/en/api-reference/video/pixverse), and [PixVerse V6 Max](/en/api-reference/video/pixverse-v6-max)
   </Card>
 </CardGroup>
 
-## Common Parameters (shared across the series)
+## Common Request Parameters
 
-> Each model's actual supported range differs — **see the individual vendor docs**.
+Each model's exact supported fields and enum values are documented on its dedicated model page; passing undeclared fields fails closed before billing with HTTP `400` (`code: "invalid_params"`, `X-WaveAPI-Billing-Status: not_started`).
 
 <ParamField body="model" type="string" required>
-  Model ID (group_name); pick from the vendor docs above
+  Canonical model slug (Economy routes carry the `-rev` suffix); select from the model pages above.
 </ParamField>
 
 <ParamField body="action" type="string" default="generate">
-  `generate` — the only action this model takes.
-
-  **The mode is decided by what you send, not by the action:** `prompt` alone is text-to-video; `image_urls` is image-to-video; `first_frame_image` + `last_frame_image` is a first/last-frame transition; `video_urls` / `audio_urls` is reference-to-video.
+  Task operation — typically `generate`, with multimodal families also supporting `reference`, `edit`, `extend`, or `regenerate`.
 </ParamField>
 
 <ParamField body="prompt" type="string">
-  Video description text. Required for T2V; optional as guidance for other modes
+  Scene, camera movement, dialogue/audio cue, or editing/continuation instruction.
 </ParamField>
 
 <ParamField body="duration" type="integer">
-  Video duration in seconds; range depends on the model
+  Output clip length in seconds. Supported models (such as `happywan`, `happywan-prime`, and `seedance-2.5`) accept `-1` (or `0`) for smart duration, settling on actual generated seconds.
 </ParamField>
 
 <ParamField body="aspect_ratio" type="string">
-  Frame aspect ratio, e.g. `16:9` / `9:16` / `1:1`
+  Frame aspect ratio, such as `16:9`, `9:16`, `1:1`, or `adaptive`.
 </ParamField>
 
 <ParamField body="resolution" type="string">
-  Output resolution, e.g. `720p` / `1080p` / `4K`
+  Output resolution tier, such as `480p`, `720p`, `1080p`, `2k`, or `4k`.
+</ParamField>
+
+<ParamField body="generate_audio" type="boolean">
+  Enable native synchronized audio generation on audio-capable video models.
 </ParamField>
 
 <ParamField body="image_urls" type="string[]">
-  Array of reference image URLs (used for I2V / R2V)
+  Array of reference image URLs for I2V or multi-reference R2V.
 </ParamField>
 
 <ParamField body="first_frame_image" type="string">
-  First-frame image URL (used for first/last-frame mode)
+  First-frame image URL for start-frame I2V or first/last-frame transitions.
 </ParamField>
 
 <ParamField body="last_frame_image" type="string">
-  Last-frame image URL; must be paired with `first_frame_image`
+  Last-frame image URL (typically paired with `first_frame_image`).
 </ParamField>
 
 <ParamField body="video_urls" type="string[]">
-  Array of reference video URLs — **a single element is sufficient** (used for video continuation / R2V video reference / video editing)
-
-  <Note>
-  **Reference-video billing differs by vendor** — see each model page, and [Input video duration and billing](#input-video-duration-and-billing) below.
-  </Note>
+  Array of reference or source video URLs for video reference, editing, continuation, or motion control.
 </ParamField>
 
 <ParamField body="audio_urls" type="string[]">
-  Array of reference audio URLs — **a single element is sufficient** (used for driving audio / custom voiceover)
+  Array of reference audio URLs for dialogue driving, beat sync, or omni-modal conditioning.
 </ParamField>
 
 <ParamField body="callback_url" type="string">
-  Webhook callback URL, invoked when the task reaches a terminal state. See [Task System](/en/docs/task-system#webhook)
+  Webhook URL notified when the task reaches a terminal state. See [Task System](/en/docs/task-system).
 </ParamField>
 
-## Input Video Duration and Billing
+## Input Video Probing & Pre-Flight Quoting
 
-Requests that carry `video_urls` (reference video / video editing / motion control) follow these three rules.
+Requests supplying `video_urls` (reference video, editing, extension, or motion control) follow three billing safety guarantees:
 
-**How seconds are counted** — the gateway reads the video's file header for its real duration and **truncates to whole seconds** (10.9 seconds counts as 10); anything under 1 second counts as 1. This matches the upstream's own accounting.
+1. **Header duration probing**: Before dispatch, the gateway inspects the input video container header to determine exact duration aligned with upstream accounting.
+2. **Zero-charge rejection on unreadable headers**: If a video URL is unreachable or its container header cannot be parsed, the request fails closed with HTTP `400` at zero charge (`X-WaveAPI-Billing-Status: not_started`) rather than guessing a ceiling charge. Supply direct HTTP(S) `MP4` / `MOV` / `WebM` links.
+3. **Real-time USD quoting**: Estimate any configuration before execution via the public unauthenticated `POST https://wave.qingbo.ai/api/qingbo/portal/quote` endpoint (see [Real-Time Quote & Spend Guard](/en/api-reference/account/quote)) and attach `X-WaveAPI-Max-Cost-USD` on `/v1/tasks` to enforce a hard budget ceiling:
 
-**What happens if it cannot be read** — if the header cannot be parsed (unusual format, unreachable URL, and so on) the request is **rejected** with `400 input_video_duration_unknown` and **nothing is charged** — it is not estimated at a cap and billed. Use a directly downloadable URL in a common container format (mp4 / webm).
-
-**Estimating before you submit** — `POST https://api.qingbo.ai/waveapi/quote` with `video_urls` returns the exact price for that call, including the input seconds it probed.
-
-This is a **public utility endpoint and needs no API key**. It replies in the standard envelope `{code, message, data}`, where `data` carries:
-
-| Field | Meaning |
-|---|---|
-| `total_usd` | Total price for this call, in USD |
-| `unit` | Billing unit (seconds / images / characters, and so on) |
-| `billed_quantity` | The quantity actually billed — the probed input-video seconds show up here |
-| `multipliers` | Multipliers in effect (user-group ratio and the like) |
-
-When a request is rejected, `errorKey` carries the specific reason (such as `input_video_duration_unknown`) and `message` holds text you can show to the user directly.
-
-How the reference video then enters the price (counted as seconds, only switching tier, or replacing the clip price) depends on the vendor — see the billing section on each model page.
+```bash
+curl -X POST https://wave.qingbo.ai/api/qingbo/portal/quote \
+  -H "Content-Type: application/json" \
+  -d '{
+    "slug": "happywan-prime",
+    "action": "generate",
+    "params": {"resolution": "1080p", "duration": 10}
+  }'
+```
 
 ## Submit Response Example
 
 ```json
 {
-  "task_id": "task-wave1775285160b950328499",
-  "model": "veo3.1-quality",
+  "task_id": "task-wave1789004688b950049238",
+  "model": "happywan",
   "action": "generate",
   "status": "queued",
-  "created_at": 1775285160040,
-  "progress": 0
+  "progress": 0,
+  "billing_status": "pending",
+  "cost_usd": 0.857,
+  "result": {
+    "images": [],
+    "videos": [],
+    "audios": []
+  },
+  "created_at": 1765152000,
+  "finished_at": 0
 }
 ```
 
-After receiving `task_id`, poll [`GET /v1/tasks/{task_id}`](/en/api-reference/task/status) until `status = completed`, then read the video URL.
+Poll [`GET /v1/tasks/{task_id}`](/en/api-reference/task/status) until `status` is `"completed"` and `billing_status` is `"settled"`, then retrieve the output link from `result.videos[].url`.
 
 ## Mode Quick Reference
 
-| Mode | Trigger Fields | Typical Vendors |
+| Mode | Typical Trigger Fields | Representative Families |
 |---|---|---|
-| **Text-to-video (T2V)** | `prompt` only | All vendors that support the generate action |
-| **Image-to-video (I2V)** | `+ first_frame_image` or `image_urls` (single image) | Seedance / Kling / Hailuo / Vidu / Wan / Veo / SkyReels / Grok / HappyHorse / FLUX 3 Video / Omni |
-| **First/last frame** | `first_frame_image + last_frame_image` (Kling takes two images in `image_urls`) | Seedance / Kling / Veo / Vidu / SkyReels / Hailuo 02 / Wan 3.0 / Gemini Omni 1.1 Flash |
-| **Reference-to-video (R2V)** | `image_urls` (multiple) | Seedance / Kling Omni / Vidu / SkyReels / HappyHorse / Wan 2.7 R2V / Omni |
-| **Video reference (R2V video)** | `+ video_urls` (reference video) | Seedance 2.x / Kling / SkyReels / Wan / MiniMax H3 / Omni |
-| **Video continuation** | `video_urls` (single clip) or `ref_task_id` | Omni / FLUX 3 Video / Seedance 2.5 (`extend`) / SkyReels V4 (`extend`) / PixVerse V6 (`extend`) |
-| **Video editing (EDIT)** | `video_urls + prompt` (optionally `image_urls` as style reference) | Wan VideoEdit / HappyHorse 1.0 / Seedance 2.5 / Kling v3 Omni · Video O1 / Grok Imagine Video |
-| **Audio reference** | `+ audio_urls` | HappyHorse / Wan / SkyReels / Seedance 2.x / MiniMax H3 |
-
-<Note>
-Not every model supports every mode — check each vendor's doc for the actual supported `action` list and field range. The backend validates whether request fields fall within the vendor's declared capabilities and returns an error if they do not.
-</Note>
+| **Text-to-Video (T2V)** | `prompt` only | HappyWan / Seedance / Veo / Kling / Vidu Q4 & Q3 / Wan / MiniMax H3 / Hailuo / HappyHorse / FLUX 3 Video / Omni / Grok |
+| **Start-Frame I2V** | `first_frame_image` (or single `image_urls`) | HappyWan / Seedance / Veo / Kling / Vidu Q4 & Q3 / Wan / Hailuo / HappyHorse / FLUX 3 Video / Omni / Grok |
+| **First & Last Frame** | `first_frame_image + last_frame_image` | HappyWan / Seedance / Veo / Vidu Q4 & Q3 / Kling / SkyReels / Hailuo 02 / Wan 3.0 / Gemini Omni 1.1 |
+| **Omni-Modal Reference (R2V)** | `image_urls` (+ optional `video_urls` / `audio_urls`) | HappyWan (up to 70 refs) / Seedance 2.x (up to 50 refs) / Vidu Q4 / Kling Omni / MiniMax H3 / SkyReels / Wan 2.7 R2V / Omni |
+| **Video Editing (Edit)** | `action: "edit"` + `video_urls` + `prompt` | HappyWan / Seedance 2.5 / Gemini Omni 1.2 Economy / Vidu Q4 / Wan VideoEdit / HappyHorse 1.0 / Kling Omni / Grok |
+| **Video Extension (Extend)** | `action: "extend"` + `video_urls` | HappyWan / Seedance 2.5 / Kling v4 / Gemini Omni 1.2 Economy / FLUX 3 Video / SkyReels V4 / PixVerse V6 |
 
 ## Field Naming Conventions
 
-- **Media references are always plural** — always `image_urls` / `video_urls` / `audio_urls`; even a single video uses a one-element array `["one.mp4"]`
-- **Frame ratio is unified as** `aspect_ratio` — vendor-internal `size` / `ratio` etc. are implementation details and not exposed
-- **Resolution is unified as** `resolution` — vendor-internal `mode` / `quality` etc. are implementation details
-- **First/last-frame fields carry the `_image` suffix** — `first_frame_image` / `last_frame_image` (emphasizing the image resource)
+- **Plural media arrays**: Prefer string arrays for `image_urls`, `video_urls`, and `audio_urls` (`["https://..."]` even for a single clip; singular aliases are also accepted).
+- **Unified `aspect_ratio` and `resolution`**: Vendor-specific parameter names are normalized automatically by the gateway.
+- **Keyframe `_image` suffix**: Use `first_frame_image` and `last_frame_image` for keyframe inputs.
 
-## Related Docs
+## Related Documentation
 
-- [Task System](/en/docs/task-system) — task state machine / polling cadence / webhook
-- [Request and Response Format](/en/docs/request-response) — common error codes / headers / rate limits
-- [Authentication](/en/docs/authentication) — API key application and usage
-- [Model List](/en/docs/models) — full model list query endpoint
+- [Submit Task](/en/api-reference/task/submit) — `POST /v1/tasks`
+- [Query Task Status](/en/api-reference/task/status) — `GET /v1/tasks/{task_id}`
+- [Task Artifacts](/en/api-reference/task/artifacts) — `GET /v1/tasks/{task_id}/artifacts`
+- [Real-Time Quote & Spend Guard](/en/api-reference/account/quote) — `POST /api/qingbo/portal/quote`
+- [Task System](/en/docs/task-system)

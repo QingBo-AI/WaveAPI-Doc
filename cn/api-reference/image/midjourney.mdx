@@ -228,7 +228,7 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 
 按次固定价，两个计费维度：**动作**与 **`speed` 档**。每个动作一个价，同一动作下 `relax`、`fast`、`turbo` 三档价格不同。`imagine` 一次返回 4 张图，按一次任务计费，不按张数。
 
-单价见 `GET /v1/models` 返回的 `price_config`，或控制台「模型市场」。单次调用的实际花费见任务响应里的 `cost`——整数 quota，**500,000 quota = 1 USD**，不是美元。
+实时单价见 [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/cn/api-reference/account/quote) 或控制台「模型市场」。单次调用的实际美元扣费见任务响应里的 `cost_usd`（6 位小数 USD）。
 
 `version`、画幅和提示词长度都不影响价格，参考图也不额外计费，提交前即可确定单次费用。请求的动作没有对应价格键时，按兜底价结算。
 
@@ -244,23 +244,29 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
   "model": "midjourney",
   "action": "imagine",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1788771370,
-  "completed_at": 1788771447,
+  "progress": 100,
   "billing_status": "settled",
-  "cost": 25335,
+  "cost_usd": 0.05067,
   "result": {
     "images": [
-      { "expires_at": 1789089508, "url": ["https://cdn.example.com/1.png"] },
-      { "expires_at": 1789089508, "url": ["https://cdn.example.com/2.png"] },
-      { "expires_at": 1789089508, "url": ["https://cdn.example.com/3.png"] },
-      { "expires_at": 1789089508, "url": ["https://cdn.example.com/4.png"] }
-    ]
+      {
+        "url": "https://cdn.example.com/1.png"
+      },
+      {
+        "url": "https://cdn.example.com/2.png"
+      },
+      {
+        "url": "https://cdn.example.com/3.png"
+      },
+      {
+        "url": "https://cdn.example.com/4.png"
+      }
+    ],
+    "videos": [],
+    "audios": []
   },
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238/cancel"
-  }
+  "created_at": 1788771370,
+  "finished_at": 1788771447
 }
 ```
 
@@ -270,26 +276,26 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
   "model": "midjourney",
   "action": "upscale",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1788773131,
-  "completed_at": 1788773155,
+  "progress": 100,
   "billing_status": "settled",
-  "cost": 30960,
+  "cost_usd": 0.06192,
   "result": {
     "images": [
-      { "expires_at": 1789089508, "url": ["https://cdn.example.com/upscaled.png"] }
-    ]
+      {
+        "url": "https://cdn.example.com/upscaled.png"
+      }
+    ],
+    "videos": [],
+    "audios": []
   },
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1789004901b950221487",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1789004901b950221487/cancel"
-  }
+  "created_at": 1788773131,
+  "finished_at": 1788773155
 }
 ```
 
 </CodeGroup>
 
-`result.images` 按四宫格的顺序返回图片，`index` 说的就是这个顺序：`imagine` 返回 4 项，`upscale` 返回 1 项。`url` 是数组，`expires_at` 是图片链接的过期时间戳。完整字段说明见[查询任务状态](/cn/api-reference/task/status)。
+`result.images` 按四宫格的顺序返回图片，`index` 说的就是这个顺序：`imagine` 返回 4 项，`upscale` 返回 1 项。`url` 为图片地址字符串，完成后请及时下载转存。完整字段说明见[查询任务状态](/cn/api-reference/task/status)。
 
 ## 使用示例
 

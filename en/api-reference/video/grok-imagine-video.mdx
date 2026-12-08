@@ -147,12 +147,12 @@ Billing is **resolution tier × seconds**; each resolution tier has its own per-
 `grok-imagine-video` freezes quota at submission (`edit` freezes at the duration cap) and settles on the actual result when the task completes, refunding the difference.
 
 <Note>
-Per-model rates are in `price_config` on `GET /v1/models`, and in the console's Model Market.
+Per-model live rates are available via [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/en/api-reference/account/quote) and in the console's Model Market.
 
-What a single call actually cost is the `cost` field on the task response — an integer quota at 500,000 quota = 1 USD.
+The actual USD charge for a call is the `cost_usd` field on the task response (6-decimal USD).
 </Note>
 
-You are only billed for a successfully generated video. Failed and cancelled tasks, and tasks that return no usable video, are refunded in full. The final charge is the `cost` field on the task response — an integer quota, not dollars.
+You are only billed for a successfully generated video. Failed and cancelled tasks, and tasks that return no usable video, are refunded in full. The final USD charge is reported in `cost_usd` (6-decimal USD) on the task response.
 
 ## Response
 
@@ -162,23 +162,20 @@ You are only billed for a successfully generated video. Failed and cancelled tas
   "model": "grok-imagine-video-1.5-rev",
   "action": "generate",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1775285160,
-  "completed_at": 1775285352,
+  "progress": 100,
   "billing_status": "settled",
-  "cost": 64530,
+  "cost_usd": 0.12906,
   "result": {
+    "images": [],
     "videos": [
       {
-        "expires_at": 1775371560,
-        "url": ["https://cdn.example.com/result.mp4"]
+        "url": "https://cdn.example.com/result.mp4"
       }
-    ]
+    ],
+    "audios": []
   },
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499/cancel"
-  }
+  "created_at": 1775285160,
+  "finished_at": 1775285352
 }
 ```
 
@@ -198,7 +195,7 @@ Aspect ratio sets:
 - `grok-imagine-video`: `1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`
 - `grok-imagine-video-1.5-rev`: `16:9`, `9:16`, `1:1`, `3:2`, `2:3`
 
-## Official vs reverse
+## Official vs Economy
 
 The economy model shares the task endpoint and the parameter names with the official ones. Four things differ:
 

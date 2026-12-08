@@ -184,8 +184,9 @@ public class Main {
 ## 请求参数
 
 <ParamField path="model" type="string" required>
-  模型 ID，作为 URL 路径参数。**可以走这个接口的共九个模型**：
+  模型 ID，作为 URL 路径参数。**可以走这个接口的共八个在售模型**：
 
+  - `gemini-4-neon`
   - `gemini-4-argon`
   - `gemini-3.8-flash`
   - `gemini-3.7-flash`
@@ -193,11 +194,9 @@ public class Main {
   - `gemini-3.5-flash`
   - `gemini-3.1-pro-preview`
   - `gemini-3-flash-preview`
-  - `gemini-2.5-pro`
-  - `gemini-2.5-flash-lite`
 
   <Note>
-  `gemini-3.5-flash-lite` 不支持本接口，发到本接口会返回 `400`。各模型的计费方式与支持的能力见[文本模型总览 · Google Gemini](/cn/api-reference/text/overview#google-gemini)。
+  `gemini-4-carbon`、`gemini-4-hydrogen` 与 `gemini-3.5-flash-lite` 不支持本接口（请走[通用对话接口](/cn/api-reference/text/general-chat)），发到本接口会返回 `400`。各模型的计费方式与支持的能力见[文本模型总览 · Google Gemini](/cn/api-reference/text/overview#google-gemini)。
   </Note>
 </ParamField>
 

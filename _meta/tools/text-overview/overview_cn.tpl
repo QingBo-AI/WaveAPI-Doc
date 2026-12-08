@@ -12,10 +12,10 @@ description: "全部文本模型的目录：支持的能力、计费方式与调
     `POST /v1/chat/completions`。默认入口，本页所有模型都从这里调用（Responses 专用模型除外）。
   </Card>
   <Card title="Responses" icon="layer-group" href="/cn/api-reference/text/openai-multimodal">
-    `POST /v1/responses`。除 `deepseek-v3.1-terminus` 外的全部文本模型都可从这里调用，Codex 等客户端走这个入口；GPT Pro / Codex / o3-pro 系列只接受这个入口。
+    `POST /v1/responses`。除仅限 Chat 的 `gemini-4-carbon` / `gemini-4-hydrogen` 外的全部文本模型都可从这里调用，Codex 等客户端走这个入口；GPT Pro / Codex / o3-pro 系列只接受这个入口。
   </Card>
   <Card title="Claude Messages" icon="message" href="/cn/api-reference/text/claude-messages">
-    `POST /v1/messages`。为已有 Anthropic SDK 的应用保留的原生信封；GPT-5.6、GPT-6、GPT-6.1 系列与 Responses 专用模型之外的全部文本模型都可从这里调用。
+    `POST /v1/messages`。为已有 Anthropic SDK 的应用保留的原生信封；除 GPT-5.6、GPT-6、GPT-6.1、GPT-6.2 系列、Responses 专用模型与仅限 Chat 模型外均可从这里调用。
   </Card>
   <Card title="Gemini 原生" icon="google" href="/cn/api-reference/text/gemini-native">
     `POST /v1beta/models/{model}:generateContent`。为已有 Gemini 客户端保留的原生信封。
@@ -30,7 +30,7 @@ description: "全部文本模型的目录：支持的能力、计费方式与调
 
 以下规则适用于全部文本模型，模型之间的差异见各厂商表格与表下的「模型备注」。
 
-- **售价来源**：按官方标准价九折或原价制定，不高于官方；不使用 Batch、Flex、Priority 等特殊价。具体单价见 `GET /v1/models` 的 `price_config`。
+- **售价来源**：按官方标准价 8.2 折至原价制定，不高于官方；不使用 Batch、Flex、Priority 等特殊价。具体单价见 `GET /v1/models` 或 `GET https://wave.qingbo.ai/api/qingbo/portal/catalog` 的 `price_config`。
 - **输入总量含缓存**：`prompt_tokens` 是输入总量，其中实际报告的缓存命中 / 缓存写入 token 按对应缓存价计费，其余按普通输入价；缓存部分是输入的组成部分，不在总量之外再加一次。
 - **思考含在输出里**：`completion_tokens` 已包含 `completion_tokens_details.reasoning_tokens`，思考 token 按输出价计费一次，不再叠加。
 - **两项计价模型**：计费方式为「输入输出两项」的模型没有缓存价，响应里的缓存统计按普通输入价计，显式 `cache_control` 会被忽略，输入全部按输入价计费。
@@ -76,10 +76,10 @@ quota      = 费用（USD） × 500,000，向下取整，最低 1
 | 档 | 判据 | 模型 |
 |---|---|---|
 | 无缓存优惠 | `cache_billing: "input_output"` | 目录中其余全部模型；响应里若带缓存统计，一律按普通输入价计 |
-| 只有缓存读 | 配了 `cache_read` | `gpt-5.5` `gpt-5.4` `gpt-5.4-mini` `gpt-5.4-nano` `gpt-5.2` `gpt-5.1` `gpt-5` `gpt-5-mini` `gpt-5-nano` `gpt-4.1` `gpt-4.1-mini` `gpt-4.1-nano` `o4-mini` `o3-mini` `o1` `grok-4.7` `grok-4.6` `gemini-3.6-flash` `gemini-3.7-flash` `gemini-3.8-flash` `kimi-k3` `glm-5.3` |
+| 只有缓存读 | 配了 `cache_read` | `gpt-6.2-astra` `gpt-6.2-sol` `gpt-6.1-terra` `gpt-5.5` `gpt-5.4` `gpt-5.4-mini` `gpt-5.4-nano` `gpt-5.2` `gpt-5.1` `gpt-5` `gpt-5-mini` `gpt-5-nano` `gpt-4.1` `gpt-4.1-mini` `grok-4.7` `grok-4.6` `gemini-4-neon` `gemini-4-argon` `gemini-4-carbon` `gemini-4-hydrogen` `gemini-3.6-flash` `gemini-3.7-flash` `gemini-3.8-flash` `kimi-k3` `glm-5.3` `glm-5.3-flash` |
 | 缓存读 + 写 | 再配 `cache_write` | `gpt-5.6-luna` `gpt-5.6-terra` `gpt-5.6-sol` `gpt-6-astra` `gpt-6-sol` `gpt-6-luna` `gpt-6.1-sol` `qwen3.8-max` `qwen3.8-max-0902` `qwen3.8-2.4t-a95b` `qwen3.8-27b` `qwen3.8-flash` `qwen3.7-flash` |
-| 缓存读 + 5 分钟写 + 1 小时写 | 再配 `cache_write_1h` | `claude-opus-5-5` `claude-sonnet-5-5` `claude-opus-5` `claude-sonnet-5` `claude-fable-5` `claude-fable-5-1` `claude-opus-4-8` `claude-opus-4-7` `claude-opus-4-6` `claude-sonnet-4-6` `claude-sonnet-4-5` `claude-haiku-4-5` |
-| 时段缓存价 | `text_schedule` 各时段带 `cache_read` | `deepseek-v4-pro` `deepseek-v4-flash` |
+| 缓存读 + 5 分钟写 + 1 小时写 | 再配 `cache_write_1h` | `claude-fable-5.2` `claude-fable-5-1` `claude-fable-5` `claude-opus-5-5` `claude-sonnet-5-5` `claude-haiku-5-5` `claude-opus-5` `claude-sonnet-5` `claude-opus-4-8` `claude-opus-4-7` `claude-opus-4-6` `claude-sonnet-4-6` `claude-haiku-4-5` |
+| 时段缓存价 | `text_schedule` 各时段带 `cache_read` | `deepseek-v4.1-flash` `deepseek-v4-pro` `deepseek-v4-flash` |
 
 ### 自动缓存与显式缓存
 
@@ -90,11 +90,11 @@ quota      = 费用（USD） × 500,000，向下取整，最低 1
 
 | 模型 | 显式 `cache_control` |
 |---|---|
-| `claude-opus-5-5` `claude-sonnet-5-5` `claude-opus-5` `claude-sonnet-5` `claude-fable-5` `claude-fable-5-1` `claude-opus-4-8` `claude-opus-4-7` `claude-opus-4-6` `claude-sonnet-4-6` `claude-sonnet-4-5` `claude-haiku-4-5` | ✅ 放行，三档缓存价齐备（读 / 5 分钟写 / 1 小时写） |
+| `claude-fable-5.2` `claude-fable-5-1` `claude-fable-5` `claude-opus-5-5` `claude-sonnet-5-5` `claude-haiku-5-5` `claude-opus-5` `claude-sonnet-5` `claude-opus-4-8` `claude-opus-4-7` `claude-opus-4-6` `claude-sonnet-4-6` `claude-haiku-4-5` | ✅ 放行，三档缓存价齐备（读 / 5 分钟写 / 1 小时写） |
 | `qwen3.8-*`、`qwen3.7-flash` | ✅ 放行，写入按缓存写入价计，显式命中按缓存读价计 |
 | 所有 `gemini-*` | 上游只有自动缓存，`cache_control` 不生效；原生接口的 `cachedContent` 不支持，传入返回 400 |
 | 两项计价模型 | `cache_control` 会被忽略，输入全部按输入价计费 |
-| 其余（`gpt-4.1*`、`gpt-5*`、`gpt-6-astra`、`o1`、`o3-mini`、`o4-mini`、`grok-4.6`、`grok-4.7`、`glm-5.3`、`kimi-k3`、`deepseek-v4-*`） | 上游只有自动缓存，不需要也不用传 `cache_control` |
+| 其余（`gpt-4.1*`、`gpt-5*`、`gpt-6*`、`grok-4.6`、`grok-4.7`、`glm-5.3*`、`kimi-k3`、`deepseek-v4*`） | 上游只有自动缓存，不需要也不用传 `cache_control` |
 
 不支持的请求返回 `400`，不计费。
 
@@ -155,7 +155,7 @@ Chat 响应里 `usage.prompt_tokens_details.cached_tokens` 是命中量；原生
 ## 模型目录
 
 <Note>
-**怎么读表**：所有模型都支持非流式与流式文本输出，因此不单列。「JSON / 工具」一列左为 JSON Schema 结构化输出、右为函数调用——**平台只返回函数名和参数，工具由你的应用执行**；`✓` 表示支持，`—` 表示不支持。「计费方式」一列说明该模型按哪些维度计费，单价见[目录接口](#目录接口)。带长上下文分档的模型以**输入总量**（含缓存）判断档位，达到阈值后整单切换，阈值写在表下的「模型备注」里。「模型备注」还写各模型的输入输出上限与专有限制；上限是接口允许的最大值，输入和输出不能同时用到上限。
+**表格说明**：所有模型都支持非流式与流式文本输出，因此不单列。「JSON / 工具」一列左为 JSON Schema 结构化输出、右为函数调用——**平台只返回函数名和参数，工具由你的应用执行**；`✓` 表示支持，`—` 表示不支持。「计费方式」一列说明该模型按哪些维度计费，单价见[目录接口](#目录接口)。带长上下文分档的模型以**输入总量**（含缓存）判断档位，达到阈值后整单切换，阈值见各表下方的「模型备注」。「模型备注」还列出各模型的输入输出上限与专有限制；上限是接口允许的最大值，输入和输出不能同时用到上限。
 </Note>
 
 {{CATALOG}}

@@ -1,0 +1,205 @@
+---
+title: "Real-Time Quote & Spend Guard"
+description: "Fetch exact pre-flight USD quotes, digest bindings, and per-request spend caps before execution"
+api: "POST https://wave.qingbo.ai/api/qingbo/portal/quote"
+---
+
+WaveAPI provides two complementary pre-flight quoting endpoints. Both evaluate live catalog pricing rules read-only with **zero billing impact and zero upstream calls**:
+
+1. **Public Retail Quote `POST https://wave.qingbo.ai/api/qingbo/portal/quote`**: Unauthenticated endpoint covering all text, image, video, and audio models — computes unit and total USD charges across resolution, duration, count, and reference inputs.
+2. **Bounded Synchronous Spend Quote `POST https://wave.qingbo.ai/waveapi/public/spend_quote`**: Authenticated via `Bearer sk-...` (or QingBo service-to-service `X-Nous-*` HMAC headers) for bounded synchronous `chat` and `speech` payloads — computes a conservative upper bound and issues `price_digest` and `request_digest` fingerprints.
+
+<Note>
+Both quote endpoints are served on the portal host `https://wave.qingbo.ai`, while actual inference and task submissions continue to target the data-plane gateway `https://api.qingbo.ai/v1`.
+</Note>
+
+## Public Retail Quote (portal/quote)
+
+Ideal for UI price calculators, batch orchestration scripts, or checking exact media task costs before calling `/v1/tasks`.
+
+<ParamField body="slug" type="string" required>
+  Canonical model slug (such as `"happywan"`, `"happywan-prime"`, `"seedream-5.5"`, or `"gpt-6.2-sol"`).
+</ParamField>
+
+<ParamField body="action" type="string" default="generate">
+  Task operation (such as `"generate"`, `"reference"`, `"edit"`, or `"extend"`).
+</ParamField>
+
+<ParamField body="params" type="object">
+  Dimension parameters affecting pricing — commonly `resolution`, `quality`, `aspect_ratio`, `duration`, `count` (or `n`), `generate_audio`, `input_tokens`, and `output_tokens`.
+</ParamField>
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST https://wave.qingbo.ai/api/qingbo/portal/quote \
+  -H "Content-Type: application/json" \
+  -d '{
+    "slug": "happywan",
+    "action": "generate",
+    "params": {
+      "resolution": "1080p",
+      "duration": 5,
+      "generate_audio": true
+    }
+  }'
+```
+
+```python Python
+import requests
+
+quote = requests.post(
+    "https://wave.qingbo.ai/api/qingbo/portal/quote",
+    json={
+        "slug": "happywan",
+        "action": "generate",
+        "params": {"resolution": "1080p", "duration": 5},
+    },
+    timeout=15,
+).json()
+
+print("Total USD:", quote["data"]["total_usd"])
+```
+
+</CodeGroup>
+
+### Response Shape & Fields
+
+```json
+{
+  "success": true,
+  "data": {
+    "unit_price_usd": 0.1714,
+    "unit": "second",
+    "requested_quantity": 5,
+    "billed_quantity": 5,
+    "min_billing_applied": false,
+    "multipliers": [],
+    "count": 1,
+    "total_usd": 0.857
+  }
+}
+```
+
+<ResponseField name="data.unit_price_usd" type="number">
+  Base USD unit rate for the selected configuration (for example per second or per image).
+</ResponseField>
+
+<ResponseField name="data.unit" type="string">
+  Billing unit, such as `"second"`, `"image"`, `"request"`, or `"1m_tokens"`.
+</ResponseField>
+
+<ResponseField name="data.requested_quantity" type="number">
+  Raw quantity requested by the caller (for example video seconds).
+</ResponseField>
+
+<ResponseField name="data.billed_quantity" type="number">
+  Effective billable quantity after applying any minimum billing threshold.
+</ResponseField>
+
+<ResponseField name="data.min_billing_applied" type="boolean">
+  Whether a minimum billable quantity floor was applied.
+</ResponseField>
+
+<ResponseField name="data.count" type="integer">
+  Output batch count (corresponding to `count` or `n`, defaulting to `1`).
+</ResponseField>
+
+<ResponseField name="data.total_usd" type="number">
+  Estimated total USD cost (up to 6 decimal places). For usage-settled media models, the response additionally includes `"estimate": true`, `"settlement": "usage"`, `"max_total_usd"`, and `"usage_rates_usd_per_million_tokens"`; for models with time-of-day scheduled pricing, `"price_selection"` indicates the active UTC window.
+</ResponseField>
+
+## Bounded Synchronous Spend Quote (spend_quote)
+
+When you want cryptographic assurance that neither catalog pricing nor request payload has drifted before executing a bounded synchronous call (`/v1/chat/completions` or `/v1/audio/speech`), call `POST https://wave.qingbo.ai/waveapi/public/spend_quote` (also mounted at `/api/qingbo/public/spend_quote`).
+
+Authenticate with `Authorization: Bearer YOUR_API_KEY` (or internal service `X-Nous-Signature` `v1=`/`v2=` HMAC headers). Chat payloads must include an explicit completion token bound (`max_completion_tokens` or `max_tokens`).
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST https://wave.qingbo.ai/waveapi/public/spend_quote \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "kind": "chat",
+    "request": {
+      "model": "gpt-6.2-sol",
+      "messages": [{"role": "user", "content": "Summarize WaveAPI v3 Spend Guard in 3 bullets."}],
+      "max_completion_tokens": 256
+    }
+  }'
+```
+
+```python Python
+import requests
+
+API_KEY = "YOUR_API_KEY"
+chat_payload = {
+    "model": "gpt-6.2-sol",
+    "messages": [{"role": "user", "content": "Summarize WaveAPI v3 Spend Guard in 3 bullets."}],
+    "max_completion_tokens": 256,
+}
+
+# 1. Request a bounded spend quote
+sq = requests.post(
+    "https://wave.qingbo.ai/waveapi/public/spend_quote",
+    headers={"Authorization": f"Bearer {API_KEY}"},
+    json={"kind": "chat", "request": chat_payload},
+    timeout=15,
+).json()["data"]
+
+# 2. Execute inference with the full digest-bound Spend Guard triad
+res = requests.post(
+    "https://api.qingbo.ai/v1/chat/completions",
+    headers={
+        "Authorization": f"Bearer {API_KEY}",
+        "X-WaveAPI-Max-Cost-USD": f"{sq['maximum_usd']:.6f}",
+        "X-WaveAPI-Price-Digest": sq["price_digest"],
+        "X-WaveAPI-Request-Digest": sq["request_digest"],
+    },
+    json=chat_payload,
+    timeout=60,
+)
+res.raise_for_status()
+```
+
+</CodeGroup>
+
+```json
+{
+  "success": true,
+  "message": "",
+  "data": {
+    "kind": "chat",
+    "maximum_quota": 1240,
+    "maximum_usd": 0.00248,
+    "price_digest": "sha256:9b74c9897bac770ffc029102a200c5de...",
+    "request_digest": "sha256:4f8b42c22dd3729b519ba6f68d2da7cc...",
+    "group_ratio_max": "1"
+  }
+}
+```
+
+## Spend Guard Modes & Settlement Semantics
+
+WaveAPI supports two Spend Guard modes across inference and async tasks. Whenever a request is blocked, the response guarantees `X-WaveAPI-Billing-Status: not_started` and `X-WaveAPI-Cost: 0`:
+
+| Mode | Request Headers | Supported Endpoints | Enforcement Behavior |
+|---|---|---|---|
+| **Mode 1: USD Cap Only** | `X-WaveAPI-Max-Cost-USD` | `/v1/tasks` and bounded sync endpoints | Rejects with HTTP `409` (`code: "quote_changed"`) if estimated maximum USD exceeds the cap, or HTTP `400` (`code: "invalid_cost_limit"`) if malformed |
+| **Mode 2: Cap + Dual Digests** | `X-WaveAPI-Max-Cost-USD` + `X-WaveAPI-Price-Digest` + `X-WaveAPI-Request-Digest` | Bounded sync endpoints (`/v1/chat/completions`, `/v1/audio/speech`) | Verifies catalog rate digest, canonical payload digest, and USD ceiling simultaneously; any mismatch returns HTTP `409` (`code: "quote_changed"`) |
+
+### Billing Expressions & Multi-Dimensional Settlement
+
+Media and multimodal models in the WaveAPI catalog evaluate holds and terminal charges through a unified billing expression engine (`billing_expr`):
+
+- **Fixed-dimension models (per-image / per-second / per-request)**: Tiered rates match `resolution`, `quality`, `duration`, and `generate_audio` deterministically, so the initial hold equals the settled `cost_usd` upon completion.
+- **Smart-duration & omni-reference video (`happywan`, `happywan-prime`, `seedance-2.5`)**: When `duration: -1` (or adaptive `edit` mode) is used, submission holds up to the mode's maximum duration; once `completed`, `cost_usd` settles on **actual output seconds + billable reference video input seconds** (image and audio references incur no surcharge), automatically releasing unused held balance.
+- **Usage-settled media models (`settlement: "usage"`)**: Submission holds up to `max_total_usd` and reconciles `cost_usd` on completion against exact upstream input/output token counts.
+
+## Related Documentation
+
+- [Get Balance](/en/api-reference/account/balance) — `GET /v1/dashboard/billing/balance`
+- [Request & Response Format](/en/docs/request-response)
+- [Submit Task](/en/api-reference/task/submit) — `POST /v1/tasks`

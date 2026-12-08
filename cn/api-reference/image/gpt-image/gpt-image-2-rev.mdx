@@ -1,5 +1,5 @@
 ---
-title: "GPT Image 2 逆向版"
+title: "GPT Image 2 经济版"
 description: "文生图与参考图编辑，按输出分辨率固定张价"
 api: "POST https://api.qingbo.ai/v1/tasks"
 ---
@@ -7,7 +7,7 @@ api: "POST https://api.qingbo.ai/v1/tasks"
 `gpt-image-2-rev` 通过聚合供应商提供 GPT Image 2 的文生图和参考图编辑能力。它按输出分辨率固定计费，适合希望在提交前明确知道单张成本的场景。
 
 <Warning>
-这是逆向线路，并非 OpenAI 官方 API。需要画质、掩码、透明背景或输出格式控制时，请使用 [`gpt-image-2`](/cn/api-reference/image/gpt-image/gpt-image-2)。平台不会在两条线路之间自动切换。
+这是经济版（`-rev`）路线，并非 OpenAI 官方直连 API。需要画质、掩码、透明背景或输出格式控制时，请使用 [`gpt-image-2`](/cn/api-reference/image/gpt-image/gpt-image-2)。平台不会在两条路线之间自动切换。
 </Warning>
 
 ## 快速开始
@@ -82,7 +82,7 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 
 通用的 `callback_url`、`callback_events`、`Prefer: wait`、`Idempotency-Key` 和费用上限请求头见[提交任务](/cn/api-reference/task/submit)。
 
-逆向线路不支持 `quality`、`mask_url`、`background`、`output_format`、`output_compression`、`moderation` 和 `seed`，这些是官方线路独有的参数。以上之外的参数会返回 `400`，不计费。
+经济版路线不支持 `quality`、`mask_url`、`background`、`output_format`、`output_compression`、`moderation` 和 `seed`，这些是官方路线独有的参数。以上之外的参数会返回 `400`，不计费。
 
 ## 限制
 
@@ -96,7 +96,7 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 
 按成功生成的图片**固定张价**收费，`1k` / `2k` / `4k` 三档价格不同。
 
-单价见 `GET /v1/models` 返回的 `price_config`，或控制台「模型市场」。单次调用的实际花费见任务响应里的 `cost`——整数 quota，**500,000 quota = 1 USD**，不是美元。
+实时单价见 [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/cn/api-reference/account/quote) 或控制台「模型市场」。单次调用的实际美元扣费见任务响应里的 `cost_usd`（6 位小数 USD）。
 
 `generate` 与 `edit` 同价，参考图不加价，画幅与提示词长度都不影响单张价格——**分辨率是唯一的计费维度，提交前即可确定单次费用**。`resolution` 不是 `1k` / `2k` / `4k` 时，按 `1k` 的价格结算。
 
@@ -110,26 +110,30 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
   "model": "gpt-image-2-rev",
   "action": "edit",
   "status": "completed",
-  "progress": "100%",
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.009562,
   "result": {
     "images": [
       {
-        "url": ["https://cdn.example.com/result.png"]
+        "url": "https://cdn.example.com/result.png"
       }
-    ]
+    ],
+    "videos": [],
+    "audios": []
   },
-  "billing_status": "settled",
-  "cost": 4781
+  "created_at": 1775285160,
+  "finished_at": 1775285184
 }
 ```
 
 `result.images` 返回生成的图片。完整字段说明见[任务状态](/cn/api-reference/task/status)。
 
-## 与官方线路的区别
+## 与官方版的区别
 
 | | `gpt-image-2-rev` | [`gpt-image-2`](/cn/api-reference/image/gpt-image/gpt-image-2) |
 |---|---|---|
-| 接入 | 聚合供应商逆向线路 | 官方 API 线路 |
+| 接入 | 经济版路线（`-rev`） | 官方 API 路线 |
 | 计费 | 按分辨率固定张价 | 按实际 token 用量 |
 | 文生图 / 参考图编辑 | 支持 | 支持 |
 | 画质档位 | 不支持 | `low` / `medium` / `high` |
@@ -140,7 +144,6 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 ## 相关文档
 
 - [GPT Image 系列](/cn/api-reference/image/gpt-image/overview)
-- [GPT Image 1 与 1.5 官方版](/cn/api-reference/image/gpt-image/gpt-image-1)
 - [GPT Image 2 官方版](/cn/api-reference/image/gpt-image/gpt-image-2)
 - [提交任务](/cn/api-reference/task/submit)
 - [查询任务状态](/cn/api-reference/task/status)

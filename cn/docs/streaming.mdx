@@ -12,6 +12,7 @@ description: "使用 SSE 实时接收文本生成结果"
 - `/v1/chat/completions` — OpenAI 兼容
 - `/v1/messages` — Claude Messages
 - `/v1/responses` — OpenAI Responses API
+- `/v1beta/models/{model}:streamGenerateContent` — Gemini 原生流式
 
 ## 使用示例
 
@@ -93,7 +94,7 @@ data: {"id":"chatcmpl-xxx","choices":[],"usage":{"prompt_tokens":12,"completion_
 data: [DONE]
 ```
 
-- `usage.cost` 是本次调用的计费额度（quota，整数），不是美元（USD）；`150` 表示 150 quota
+- `usage.cost` 是本次调用的计费额度（quota，整数），不是美元（USD）；`150` 表示 `150 quota`（换算关系：`500,000 quota = 1 USD`）
 - 默认就会下发；显式传 `stream_options: {"include_usage": false}` 时不下发
 - 使用 OpenAI SDK 时，末帧的 `chunk.usage` 即为该数据
-- 若连接中断或未收到 usage 帧，不要将缺失的 `cost` 当作 0；请到控制台用量记录核对
+- 若连接中断或未收到 usage 帧，不要将缺失的 `cost` 当作 0；请到 [门户控制台](/cn/guides/console) 的调用日志中核对实际结算金额

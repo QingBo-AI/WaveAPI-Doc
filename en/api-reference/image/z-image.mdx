@@ -66,7 +66,7 @@ This model does not accept `image_urls`, `n`, `seed`, `quality`, `negative_promp
 
 Billed at a **fixed price per successfully generated image**, with a single unit price.
 
-Rates are in `price_config` on `GET /v1/models` and in the console's Model Market. What a single call actually cost is the `cost` field on the task response — an integer quota at **500,000 quota = 1 USD**, not dollars.
+Live rates are available via [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/en/api-reference/account/quote) and in the console's Model Market. The actual USD charge for a call is the `cost_usd` field on the task response (6-decimal USD).
 
 Resolution, aspect ratio and prompt length do not affect the price, so the cost of a call is known before it is sent.
 
@@ -80,27 +80,24 @@ You are only billed for a successfully generated image. Failed and cancelled tas
   "model": "z-image-turbo",
   "action": "generate",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1788766173,
-  "completed_at": 1788766187,
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.01125,
   "result": {
     "images": [
       {
-        "expires_at": 1789089508,
-        "url": ["https://cdn.example.com/result.png"]
+        "url": "https://cdn.example.com/result.png"
       }
-    ]
+    ],
+    "videos": [],
+    "audios": []
   },
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238/cancel"
-  },
-  "billing_status": "settled",
-  "cost": 5625
+  "created_at": 1788766173,
+  "finished_at": 1788766187
 }
 ```
 
-Generated images come back in `result.images`, and `expires_at` is when that link stops working. See [Query Task Status](/en/api-reference/task/status) for the full field list.
+Generated image URLs are returned in `result.images[].url`; download and archive the file promptly after completion. See [Query Task Status](/en/api-reference/task/status) for the full field list.
 
 ## Related
 

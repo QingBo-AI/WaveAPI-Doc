@@ -1,0 +1,112 @@
+---
+title: "Task Artifacts"
+description: "GET /v1/tasks/{task_id}/artifacts — Enumerate normalized media artifacts and stream binary content"
+api: "GET https://api.qingbo.ai/v1/tasks/{task_id}/artifacts"
+---
+
+List all normalized media artifacts (video, image, audio, or file) produced by an asynchronous task and download raw binary content with HTTP `Range` support.
+
+## Path Parameters
+
+<ParamField path="task_id" type="string" required>
+  Unique `task_id` returned when the task was submitted.
+</ParamField>
+
+## Example Request
+
+<CodeGroup>
+
+```bash cURL
+# 1. List task artifacts
+curl https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238/artifacts \
+  -H "Authorization: Bearer $WAVE_API_KEY"
+
+# 2. Download a specific artifact (supports -L redirect following and Range headers)
+curl -L https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238/artifacts/video/content \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -o output.mp4
+```
+
+```python Python
+import requests
+
+API_KEY = "YOUR_API_KEY"
+TASK_ID = "task-wave1789004688b950049238"
+HEADERS = {"Authorization": f"Bearer {API_KEY}"}
+
+# 1. Fetch artifact manifest
+meta = requests.get(
+    f"https://api.qingbo.ai/v1/tasks/{TASK_ID}/artifacts",
+    headers=HEADERS,
+    timeout=30,
+).json()
+
+# 2. Stream each artifact to disk
+for item in meta.get("artifacts", []):
+    url = f"https://api.qingbo.ai{item['content_url']}" if item["content_url"].startswith("/") else item["content_url"]
+    with requests.get(url, headers=HEADERS, stream=True, timeout=120) as r:
+        r.raise_for_status()
+        with open(f"{item['key']}.bin", "wb") as f:
+            for chunk in r.iter_content(chunk_size=65536):
+                if chunk:
+                    f.write(chunk)
+```
+
+</CodeGroup>
+
+## Response Example
+
+```json
+{
+  "task_id": "task-wave1789004688b950049238",
+  "artifacts": [
+    {
+      "key": "video",
+      "type": "video",
+      "mime_type": "video/mp4",
+      "content_url": "/v1/tasks/task-wave1789004688b950049238/artifacts/video/content"
+    }
+  ]
+}
+```
+
+<Note>
+While a task is still in `queued` or `processing` state, `GET /v1/tasks/{task_id}/artifacts` returns HTTP `200` with an empty `artifacts: []` array.
+</Note>
+
+## Response Fields
+
+<ResponseField name="task_id" type="string">
+  Unique task identifier.
+</ResponseField>
+
+<ResponseField name="artifacts" type="object[]">
+  Normalized artifact descriptors (up to 64 items):
+  - `key` (`string`) — Artifact identifier within the task (such as `"video"`, `"image_0"`, `"audio_0"`), matching `[A-Za-z0-9._~-]+`
+  - `type` (`string`) — Media category: `"video"`, `"image"`, `"audio"`, or `"file"`
+  - `mime_type` (`string`, optional) — Standard MIME type (such as `"video/mp4"`, `"image/png"`, `"audio/mpeg"`)
+  - `content_url` (`string`) — Relative content path pointing to `GET /v1/tasks/{task_id}/artifacts/{artifact_key}/content`
+</ResponseField>
+
+## Streaming Binary Artifact Content
+
+Once you have an `artifacts[].key`, fetch or probe the binary stream directly via:
+
+- `GET https://api.qingbo.ai/v1/tasks/{task_id}/artifacts/{artifact_key}/content`
+- `HEAD https://api.qingbo.ai/v1/tasks/{task_id}/artifacts/{artifact_key}/content`
+
+The content endpoint forwards `Range`, `If-Range`, `If-None-Match`, and `If-Modified-Since` headers, enabling video scrubbing and resumable large-file downloads.
+
+## Error Codes
+
+| HTTP Status | `error.code` | Description |
+|---|---|---|
+| `401` | Authentication failed | API key missing or invalid |
+| `404` | `artifact_not_found` | Task not found, belongs to another user, `artifact_key` does not exist, or retention has expired |
+| `409` | `artifact_not_ready` | Returned by `/content` when the task has not yet reached `completed` status |
+| `503` | `artifact_plugin_unavailable` | Artifact content adaptor is temporarily unavailable; safe to retry |
+
+## Related Documentation
+
+- [Query Task Status](/en/api-reference/task/status) — `GET /v1/tasks/{task_id}`
+- [Submit Task](/en/api-reference/task/submit) — `POST /v1/tasks`

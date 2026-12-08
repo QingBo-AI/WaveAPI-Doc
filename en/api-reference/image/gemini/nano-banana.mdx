@@ -147,7 +147,7 @@ The official line does not support `mask_url`, `quality` or `seed`. `google_sear
 
 The official line is **billed from actual token usage** across four dimensions: text input, image input, text output and image output. Reference images count as image input, so more references and higher resolutions cost more.
 
-Rates are in `price_config` on `GET /v1/models` and in the console's Model Market. What a single call actually cost is the `cost` field on the task response — an integer quota at **500,000 quota = 1 USD**, not dollars.
+Live rates are available via [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/en/api-reference/account/quote) and in the console's Model Market. The actual USD charge for a call is the `cost_usd` field on the task response (6-decimal USD).
 
 ### Holds and settlement
 
@@ -158,7 +158,7 @@ Submitting a task places a hold for the estimated usage; the task then settles f
 - **Text input** — a floor of 64 tokens
 - **Reference images** — 560 tokens each on `gemini-3-pro-image`; the other two tiers use 768px tiles at 258 tokens per tile
 
-Because text output is reserved at the model's ceiling, the hold is usually well above the final settled amount, and the difference is released when the task finishes. The estimated output tokens per resolution are in `price_config.image_usage_reservation` on `GET /v1/models`.
+Because text output is reserved at the model's ceiling, the hold is usually well above the final settled amount, and the difference is released when the task finishes. The estimated output tokens per resolution are in `price_config.image_usage_reservation` on `GET https://wave.qingbo.ai/api/qingbo/portal/catalog` (or quote directly with [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/en/api-reference/account/quote)).
 
 Ordinary failures, cancellation, or an upstream success with no deliverable image receive a full refund. Content-review input fees are the exception described below.
 
@@ -170,27 +170,24 @@ Ordinary failures, cancellation, or an upstream success with no deliverable imag
   "model": "gemini-3-pro-image",
   "action": "generate",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1788783283,
-  "completed_at": 1788783304,
+  "progress": 100,
   "billing_status": "settled",
-  "cost": 66553,
+  "cost_usd": 0.133106,
   "result": {
     "images": [
       {
-        "expires_at": 1789089508,
-        "url": ["https://cdn.example.com/result.jpg"]
+        "url": "https://cdn.example.com/result.jpg"
       }
-    ]
+    ],
+    "videos": [],
+    "audios": []
   },
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238/cancel"
-  }
+  "created_at": 1788783283,
+  "finished_at": 1788783304
 }
 ```
 
-Generated images come back in `result.images`, where `url` is an array and `expires_at` is when the link stops working. See [Query Task Status](/en/api-reference/task/status) for the full field list.
+Generated image URLs are returned in `result.images[].url`; download and archive the file promptly after completion. See [Query Task Status](/en/api-reference/task/status) for the full field list.
 
 ## Available models
 

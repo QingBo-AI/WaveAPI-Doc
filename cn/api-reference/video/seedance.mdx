@@ -4,10 +4,9 @@ description: "字节跳动 Seedance 视频生成：文生 / 图生 / 首尾帧 /
 api: "POST https://api.qingbo.ai/v1/tasks"
 ---
 
-<Warning>Seedance 1.5 Pro 已随上游下架，不再接受 `seedance-1.5-pro` 新请求。历史任务、账单和下载记录保留。需要迁移时请显式选择其他可用型号（例如 `seedance-2.0-mini`），并按新型号重新核对参数和价格；不会自动替换模型。下文涉及 1.5 Pro 的内容仅供历史请求参考。</Warning>
+<Warning>Seedance 1.5 Pro 已随上游下架，不再接收新请求；历史任务、账单和下载记录保留。需要迁移时请显式选择其他在售模型（例如 `seedance-2.0-mini`），并按新模型核对参数与单价；网关不会自动静默替换模型。</Warning>
 
-
-字节跳动 Seedance 视频生成系列：1.0 两档做文生视频与首尾帧控制，1.5 Pro 加上多图参考与原生音频，2.0 三档把参考素材扩展到图片、视频和音频，2.5 在此之上多出视频编辑与视频延长两个动作。本页覆盖六个可用模型及已退役的 1.5 Pro 历史说明，它们共用同一个任务接口和同一套通用参数，差异集中在可选分辨率、时长范围、可接收的参考素材种类与数量上，换档只改 `model`。
+字节跳动 Seedance 视频生成系列：1.0 两档面向文生视频与首尾帧控制，2.0 五档（含面部与角色一致性专版 `seedance-2.0-face` / `seedance-2.0-fast-face`）支持多图、视频、音频多模态参考与原生音轨，2.5 两档（`seedance-2.5` / `seedance-2.5-flash`）在此基础上增加视频编辑与视频延长两个动作及模型自定时长。本页覆盖全部九款在售模型，它们共用 `POST /v1/tasks`，切换模型只改 `model` 字段。
 
 <Note>
 Seedance 是视频模型；同名的图像模型是 [Seedream 系列](/cn/api-reference/image/seedream)，两者的参数与计费方式都不同。
@@ -139,22 +138,22 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 
 <ParamField body="action" type="string" default="generate">
   - `generate`：生成视频，所有模型都支持
-  - `edit`：编辑源视频，仅 `seedance-2.5`
-  - `extend`：延长源视频，仅 `seedance-2.5`
+  - `edit`：编辑源视频，仅 `seedance-2.5` 与 `seedance-2.5-flash`
+  - `extend`：延长源视频，仅 `seedance-2.5` 与 `seedance-2.5-flash`
 
   `edit` 与 `extend` 都必须提供 `video_urls`，并使用 `adaptive` 画幅。
 </ParamField>
 
 <ParamField body="prompt" type="string" required>
-  视频描述或编辑指令。`seedance-2.0`、`seedance-2.0-fast`、`seedance-2.0-mini` 在带参考素材时提示词可选，其余情况必填。
+  视频描述或编辑指令。`seedance-2.0`、`seedance-2.0-fast`、`seedance-2.0-mini` 在带参考素材时提示词可选，其余模型必填。
 </ParamField>
 
 <ParamField body="duration" type="integer">
-  输出时长（秒），整数。取值范围按模型不同：`seedance-1.0-pro` 与 `seedance-1.0-pro-fast` 为 `2`–`12`，`seedance-1.5-pro` 为 `4`–`12`，2.0 三档为 `4`–`15`，`seedance-2.5` 为 `4`–`30`。
+  输出时长（秒），整数。取值范围按模型不同：`seedance-1.0-pro` 与 `seedance-1.0-pro-fast` 为 `2`–`12`；2.0 五款（含 Face 系列）为 `4`–`15`；`seedance-2.5` 与 `seedance-2.5-flash` 为 `4`–`30`。
 
-  `seedance-2.5` 的语义值：
+  `seedance-2.5` 与 `seedance-2.5-flash` 的特殊取值：
 
-  - `generate`、`extend` 传 `0`：由模型自定时长（4–30 秒），按实际生成的时长结算
+  - `generate`、`extend` 传 `0`（或 `-1`）：由模型自定时长（4–30 秒），按实际生成的时长结算
   - `edit` 传 `0`：输出沿用源视频时长
 </ParamField>
 
@@ -163,9 +162,9 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 </ParamField>
 
 <ParamField body="aspect_ratio" type="string">
-  画面比例：`16:9`、`9:16`、`1:1`、`4:3`、`3:4`、`21:9`。2.x 四个模型另支持 `adaptive`（跟随输入素材）。
+  画面比例：`16:9`、`9:16`、`1:1`、`4:3`、`3:4`、`21:9`（`seedance-2.0-face` 与 `seedance-2.0-fast-face` 支持 `16:9`、`9:16`、`1:1`）。2.0 标准三档与 2.5 两档另支持 `adaptive`（跟随输入素材）。
 
-  默认值：`seedance-2.5` 为 `adaptive`，其余模型为 `16:9`。2.x 的首帧、首尾帧任务以及 `edit`、`extend` 都只能用 `adaptive`。
+  默认值：2.5 两档为 `adaptive`，其余模型为 `16:9`。2.x 的首帧、首尾帧任务以及 `edit`、`extend` 都使用 `adaptive`。
 </ParamField>
 
 <ParamField body="n" type="integer" default="1">
@@ -177,27 +176,27 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 </ParamField>
 
 <ParamField body="first_frame_image" type="string">
-  首帧图片 URL。所有模型都支持。
+  首帧图片 URL。除 Face 系列外的模型均支持。
 </ParamField>
 
 <ParamField body="last_frame_image" type="string">
-  尾帧图片 URL，必须与 `first_frame_image` 一起提供。`seedance-1.0-pro-fast` 不支持。
+  尾帧图片 URL，必须与 `first_frame_image` 一起提供。`seedance-1.0-pro-fast` 与 Face 系列不支持。
 </ParamField>
 
 <ParamField body="image_urls" type="string[]">
-  参考图 URL 数组。`seedance-1.5-pro` 最多 2 张，2.0 三档最多 9 张，`seedance-2.5` 最多 30 张；`seedance-1.0-pro` 与 `seedance-1.0-pro-fast` 不接受该字段。传首帧或尾帧时不能同时传参考图；`seedance-1.5-pro` 与 2.0 三档不能与 `image_with_roles` 同时传。
+  参考图 URL 数组。2.0 标准三档最多 9 张，`seedance-2.0-face` / `seedance-2.0-fast-face` 用于传入面部与角色参考图，`seedance-2.5-flash` 最多 10 张，`seedance-2.5` 最多 30 张；1.0 两档不接受该字段。传首帧或尾帧时不能同时传参考图；2.0 系列不能与 `image_with_roles` 同时传。
 </ParamField>
 
 <ParamField body="video_urls" type="string[]">
-  参考视频 URL 数组。2.0 三档最多 3 段、总时长 2–15 秒，`seedance-2.5` 最多 10 段、总时长 2–30 秒；1.0 与 1.5 不接受该字段。`seedance-2.5` 的 `edit` 与 `extend` 用它传源视频。
+  参考视频 URL 数组。2.0 标准三档最多 3 段、总时长 2–15 秒，`seedance-2.5-flash` 最多 5 段、`seedance-2.5` 最多 10 段、总时长 2–30 秒；1.0 与 Face 系列不接受该字段。2.5 两档的 `edit` 与 `extend` 用它传源视频。
 </ParamField>
 
 <ParamField body="audio_urls" type="string[]">
-  参考音频 URL 数组。2.0 三档最多 3 段、总时长不超过 15 秒，`seedance-2.5` 最多 10 段、总时长不超过 30 秒、单段 2–30 秒；1.0 与 1.5 不接受该字段。
+  参考音频 URL 数组。2.0 标准三档最多 3 段、总时长不超过 15 秒，`seedance-2.5-flash` 最多 5 段、`seedance-2.5` 最多 10 段、总时长不超过 30 秒（单段 2–30 秒）；1.0 与 Face 系列不接受该字段。
 </ParamField>
 
 <ParamField body="generate_audio" type="boolean" default="true">
-  是否生成带声音的视频。`seedance-1.5-pro` 与 2.x 四个模型支持；`seedance-1.0-pro` 与 `seedance-1.0-pro-fast` 不支持。
+  是否生成带声音的视频。2.0 全系（含 Face 系列）与 2.5 两档均支持；`seedance-1.0-pro` 与 `seedance-1.0-pro-fast` 不支持。
 </ParamField>
 
 <ParamField body="watermark" type="boolean">
@@ -205,38 +204,34 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 </ParamField>
 
 <ParamField body="image_with_roles" type="object[]">
-  带角色的图片数组，与 `first_frame_image`、`last_frame_image` 合并发送。每项包含 `url` 和 `role`，所有模型都支持。`role` 取值：
+  带角色的图片数组，与 `first_frame_image`、`last_frame_image` 合并发送。每项包含 `url` 和 `role`：
 
-  - `seedance-1.0-pro`、`seedance-1.5-pro`：`first_frame` 或 `last_frame`，各最多一张
+  - `seedance-1.0-pro`：`first_frame` 或 `last_frame`，各最多一张
   - `seedance-1.0-pro-fast`：只能取 `first_frame`
-  - 2.0 三档与 `seedance-2.5`：`first_frame`、`last_frame` 或 `reference_image`
+  - 2.0 标准三档与 `seedance-2.5`：`first_frame`、`last_frame` 或 `reference_image`
 
-  `seedance-1.5-pro` 与 2.0 三档不能与 `image_urls` 同时传。
-</ParamField>
-
-<ParamField body="camerafixed" type="boolean" default="false">
-  固定镜头，减少相机运动。仅 `seedance-1.5-pro` 的 `generate` 支持。
+  2.0 标准三档不能与 `image_urls` 同时传。
 </ParamField>
 
 <ParamField body="return_last_frame" type="boolean" default="false">
-  额外返回尾帧图，便于连续生成。2.x 四个模型支持。
+  额外返回尾帧图，便于连续生成。2.0 全系（含 Face 系列）与 2.5 两档均支持。
 </ParamField>
 
 <ParamField body="tools" type="object[]">
-  增强工具列表，目前仅支持 `[{"type": "web_search"}]`，生成时参考联网信息。2.x 四个模型支持。
+  增强工具列表，目前仅支持 `[{"type": "web_search"}]`，生成时参考联网信息。2.0 标准三档与 `seedance-2.5` 支持。
 </ParamField>
 
 <ParamField body="output_format" type="string" default="mp4">
-  输出视频封装格式，`mp4` 或 `mov`。仅 `seedance-2.5` 支持。
+  输出视频封装格式，`mp4` 或 `mov`。仅 `seedance-2.5` 与 `seedance-2.5-flash` 支持。
 </ParamField>
 
 <ParamField body="omni_reference_task_type" type="string" default="auto">
-  `generate` 时的参考模式提示，`auto` 或 `reference`。传 `reference` 会在提交时按参考生视频的约束校验，不合法直接返回 `400`，不建任务也不计费。`edit` 与 `extend` 由 `action` 决定，不需要这个字段。仅 `seedance-2.5` 支持。
+  `generate` 时的参考模式提示，`auto` 或 `reference`。传 `reference` 会在提交时按参考生视频的约束校验，不合法直接返回 `400`，不建任务也不计费。`edit` 与 `extend` 由 `action` 决定，不需要这个字段。仅 `seedance-2.5` 与 `seedance-2.5-flash` 支持。
 </ParamField>
 
 ### 素材引用（`asset://`）
 
-`seedance-2.0`、`seedance-2.0-fast`、`seedance-2.0-mini`、`seedance-2.5` 的媒体字段可以直接填 `asset://<素材 ID>`，引用在[素材库](/cn/api-reference/assets/overview)上传的素材，可与普通链接混用：
+`seedance-2.0`、`seedance-2.0-fast`、`seedance-2.0-mini`、`seedance-2.5`、`seedance-2.5-flash` 的媒体字段可以直接填 `asset://<素材 ID>`，引用在[素材库](/cn/api-reference/assets/overview)上传的素材，可与普通链接混用：
 
 | 素材类型 | 可引用字段 |
 |---|---|
@@ -253,42 +248,36 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 ## 限制
 
 - 每次任务只生成一个视频。
-- 该模型必须提供提示词。（`seedance-1.0-pro`、`seedance-1.0-pro-fast`、`seedance-1.5-pro`、`seedance-2.5`）
+- 该模型必须提供提示词。（`seedance-1.0-pro`、`seedance-1.0-pro-fast`、`seedance-2.0-face`、`seedance-2.0-fast-face`、`seedance-2.5`、`seedance-2.5-flash`）
 - 纯文生视频必须提供提示词；有参考素材时提示词可选。（`seedance-2.0`、`seedance-2.0-fast`、`seedance-2.0-mini`）
-- generate/extend 必须明确传入 2–12 秒时长。（`seedance-1.0-pro`、`seedance-1.0-pro-fast`）
-- generate/extend 必须明确传入 4–12 秒时长。（`seedance-1.5-pro`）
-- generate/extend 必须明确传入 4–15 秒时长。（`seedance-2.0`、`seedance-2.0-fast`、`seedance-2.0-mini`）
-- generate/extend 必须传入 duration：4–30 秒，或传 0 由模型自定时长。（`seedance-2.5`）
-- 尾帧必须与首帧一起提供。（`seedance-1.0-pro-fast` 之外的模型）
+- generate 必须明确传入 2–12 秒时长。（`seedance-1.0-pro`、`seedance-1.0-pro-fast`）
+- generate 必须明确传入 4–15 秒时长。（2.0 五款模型）
+- generate/extend 必须传入 duration：4–30 秒，或传 0 由模型自定时长。（`seedance-2.5`、`seedance-2.5-flash`）
+- 尾帧必须与首帧一起提供。
 - 首尾帧不能与一般图片引用混用。
-- 2.x 首帧任务必须使用 adaptive 画幅。
-- 2.x 首尾帧任务必须使用 adaptive 画幅。
-- 最多提供两张参考图。（`seedance-1.5-pro`）
-- 参考视频必须是可读取时长的 HTTP(S) MP4/MOV/WebM，或本人已激活的 asset:// 视频素材；总时长须为 2–15 秒。（`seedance-2.0`、`seedance-2.0-fast`、`seedance-2.0-mini`）
-- 参考视频必须是可读取时长的 HTTP(S) MP4/MOV/WebM，或本人已激活的 asset:// 视频素材；总时长须为 2–30 秒。（`seedance-2.5`）
+- 2.x 首帧任务与首尾帧任务必须使用 adaptive 画幅。
+- 参考视频必须是可读取时长的 HTTP(S) MP4/MOV/WebM，或本人已激活的 asset:// 视频素材；总时长须为 2–15 秒（2.0 标准三档）或 2–30 秒（2.5 两档）。
 - Seedance 2.0 系列不接受纯音频参考。
-- image_with_roles 不能与 image_urls 同时使用。（`seedance-1.5-pro`、`seedance-2.0`、`seedance-2.0-fast`、`seedance-2.0-mini`）
-- 视频编辑需要源视频、adaptive 画幅，输出时长沿用源视频。（`seedance-2.5` · `edit`）
-- 待编辑源视频必须为 4–30 秒。（`seedance-2.5` · `edit`）
-- 视频延长需要源视频并使用 adaptive 画幅。（`seedance-2.5` · `extend`）
+- image_with_roles 不能与 image_urls 同时使用。（`seedance-2.0`、`seedance-2.0-fast`、`seedance-2.0-mini`）
+- 视频编辑需要源视频、adaptive 画幅，输出时长沿用源视频，且待编辑源视频必须为 4–30 秒。（2.5 两档 · `edit`）
+- 视频延长需要源视频并使用 adaptive 画幅。（2.5 两档 · `extend`）
 
-| 项目 | 1.0 Pro / Pro Fast | 1.5 Pro | 2.0 / Fast / Mini | 2.5 |
+| 项目 | 1.0 Pro / Pro Fast | 2.0 / Fast / Mini | 2.0 Face / Fast Face | 2.5 / 2.5 Flash |
 |---|---|---|---|---|
-| 参考图 `image_urls` | 不支持 | 2 张 | 9 张 | 30 张 |
-| 参考视频 `video_urls` | 不支持 | 不支持 | 3 段，总时长 2–15 秒 | 10 段，总时长 2–30 秒 |
-| 参考音频 `audio_urls` | 不支持 | 不支持 | 3 段，总时长 ≤ 15 秒 | 10 段，总时长 ≤ 30 秒 |
-| 时长 `duration` | 2–12 秒 | 4–12 秒 | 4–15 秒 | 4–30 秒，或 `0` 由模型自定 |
-| 传首帧 / 尾帧时不能同时传 | 该档不接受参考素材 | `image_urls` | `image_urls` / `video_urls` / `audio_urls` | `image_urls` |
+| 参考图 `image_urls` | 不支持 | 9 张 | 面部与主体参考图 | 30 张（Flash 10 张） |
+| 参考视频 `video_urls` | 不支持 | 3 段，总时长 2–15 秒 | 不支持 | 10 段（Flash 5 段），2–30 秒 |
+| 参考音频 `audio_urls` | 不支持 | 3 段，总时长 ≤ 15 秒 | 不支持 | 10 段（Flash 5 段），≤ 30 秒 |
+| 时长 `duration` | 2–12 秒 | 4–15 秒 | 4–15 秒 | 4–30 秒，或 `0` 由模型自定 |
 
 2.5 的子任务类型上游还会从提示词判断一次：`edit` 的提示词写成删除、替换、修改一类的编辑指令，`extend` 的提示词写成继续、往后接一类的续拍指令，与 `action` 保持一致。
 
 ## 计费
 
-Seedance 2.5 和 Seedance 2.5 Flash 按分辨率及有无参考视频分档，提交时按时长预估并冻结额度。实际结算额按任务返回的计费用量乘以 `price_config.video_completion_token_prices` 对应档位，最高为预扣。无参考视频用分辨率键，带参考视频用 `<resolution>_video_ref`。每档费率的单位为美元 / 百万 Token。
+`seedance-2.5` 与 `seedance-2.5-flash` 按分辨率及有无参考视频分档，提交时按时长预估并冻结余额。实际结算金额按任务完成后返回的计费用量乘以 `price_config.video_completion_token_prices` 对应档位（单位为美元 / 百万 Token），最高不超过冻结上限。无参考视频用分辨率键，带参考视频用 `<resolution>_video_ref`。
 
-其他型号按**输出分辨率档 × 输出秒数**计费。同一模型下分辨率越高越贵；同一分辨率下，`seedance-2.0-mini` 最便宜、`seedance-2.0-fast` 居中、`seedance-2.0` 最贵。
+其余模型按**输出分辨率档 × 输出秒数**计费。同一模型下分辨率越高单价越高；同一分辨率下，`seedance-2.0-mini` 最低、`seedance-2.0-fast` / `seedance-2.0-fast-face` 居中、`seedance-2.0` / `seedance-2.0-face` 最高。
 
-通过 `video_urls` 提供参考视频时，2.0 三档的费用和 2.5 系列的预扣都包含两部分：
+通过 `video_urls` 提供参考视频时，2.0 标准三档的费用和 2.5 两档的冻结金额都包含两部分：
 
 - **输出秒数**按该分辨率的**参考视频档**单价计
 - **参考视频的输入秒数**按**输入秒**单价再计一笔
@@ -299,49 +288,45 @@ Seedance 2.5 和 Seedance 2.5 Flash 按分辨率及有无参考视频分档，�
 | 2.5 / 2.5 Flash · `generate` / `extend` | 请求的 `duration`；传 `0` 时预估为 30 秒 | 参考视频实际时长，且不低于输出秒数的 0.75 倍（向上取整） |
 | 2.5 / 2.5 Flash · `edit` | 源视频时长 | 源视频时长 |
 
-参考视频时长在提交时读取，读不到时按该模型的参考视频时长上限计入；`asset://` 素材取上传时测得的时长。参考图与参考音频不单独计费。
+参考视频时长在提交时读取，读不到时按该模型的参考视频时长上限计入；`asset://` 素材取上传时测得的时长。参考图与参考音频不单独计费；开启或关闭 `generate_audio` 不改变计费档位。
 
-`seedance-1.5-pro` 有独立的带声档，开启 `generate_audio` 时按对应分辨率的带声档计；其余模型音频不改变计费档位。
-
-`seedance-2.5` 提交时冻结额度（`duration: 0` 按 30 秒冻结），完成后按实际生成结果结算退差。
+2.5 两档在提交时冻结余额（`duration: 0` 按 30 秒冻结），完成后按实际生成结果结算并退回差额。
 
 <Note>
-各模型的单价见 `GET /v1/models` 返回的 `price_config`，或控制台「模型市场」。
-
-看这一单实际花了多少：任务响应里的 `cost`（整数 quota，500,000 quota = 1 USD）。
+各模型实时单价见 [模型市场](https://wave.qingbo.ai/explore)、[模型价目表](https://wave.qingbo.ai/pricing) 或实时报价接口 `POST https://wave.qingbo.ai/api/qingbo/portal/quote`。
+单次任务实际扣费以终态响应（`billing_status: "settled"`）中的 `cost_usd`（USD，最多 6 位小数）为准。
 </Note>
 
-只有成功出片才计费。任务失败、取消，或上游返回成功但没有可交付视频时，全额退款。最终费用以任务响应里的 `cost` 为准，它是整数 quota 不是美元。
+只有成功出片才计费。任务失败、取消，或上游返回成功但没有可交付视频时，冻结余额全额退回（`cost_usd: 0`）。
 
 ## 响应
 
 ```json 任务完成
 {
   "task_id": "task-wave1775285160b950328499",
-  "model": "seedance-2.0",
+  "model": "seedance-2.5",
   "action": "generate",
+  "platform": "volcengine",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1775285160,
-  "completed_at": 1775285300,
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 1.107,
+  "fail_reason": "",
   "result": {
+    "images": [],
     "videos": [
       {
-        "expires_at": 1775371560,
-        "url": ["https://cdn.example.com/result.mp4"]
+        "url": "https://cdn.example.com/result.mp4"
       }
-    ]
+    ],
+    "audios": []
   },
-  "billing_status": "settled",
-  "cost": 75000,
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499/cancel"
-  }
+  "created_at": 1775285160,
+  "finished_at": 1775285300
 }
 ```
 
-`result.videos` 返回生成的视频，`url` 是数组，`expires_at` 是链接过期时间（Unix 秒），过期前请自行转存。提交时带了 `return_last_frame` 的任务，结果里还会附带尾帧图。完整字段说明见[查询任务状态](/cn/api-reference/task/status)。
+`result.videos[].url` 返回生成的视频地址，请在有效期内自行转存。提交时带了 `return_last_frame` 的任务，`result.images[].url` 中还会附带尾帧图。完整字段说明见[查询任务状态](/cn/api-reference/task/status)。
 
 ## 可用模型
 
@@ -352,8 +337,10 @@ Seedance 2.5 和 Seedance 2.5 Flash 按分辨率及有无参考视频分档，�
 | `seedance-2.0` | `480p` / `720p` / `1080p` / `4k` | 4–15 | 首尾帧、图 ×9、视频 ×3、音频 ×3 | `generate` |
 | `seedance-2.0-fast` | `480p` / `720p` | 4–15 | 首尾帧、图 ×9、视频 ×3、音频 ×3 | `generate` |
 | `seedance-2.0-mini` | `480p` / `720p` | 4–15 | 首尾帧、图 ×9、视频 ×3、音频 ×3 | `generate` |
-| `seedance-2.5` | `480p` / `720p` / `1080p` / `4k` | 4–30，或模型自定 | 首尾帧、图 ×30、视频 ×10、音频 ×10 | `generate` / `edit` / `extend` |
-| `seedance-2.5-flash` | `480p` / `720p` | 4–30，或模型自定 | 首尾帧、图 ×10、视频 ×5、音频 ×5 | `generate` / `edit` / `extend` |
+| `seedance-2.0-face` | `480p` / `720p` / `1080p` | 4–15 | 面部与角色一致性参考图 | `generate` |
+| `seedance-2.0-fast-face` | `480p` / `720p` | 4–15 | 面部与角色一致性参考图（高速低价） | `generate` |
+| `seedance-2.5` | `480p` / `720p` / `1080p` / `4k` | 4–30，或 `0` 模型自定 | 首尾帧、图 ×30、视频 ×10、音频 ×10 | `generate` / `edit` / `extend` |
+| `seedance-2.5-flash` | `480p` / `720p` | 4–30，或 `0` 模型自定 | 首尾帧、图 ×10、视频 ×5、音频 ×5 | `generate` / `edit` / `extend` |
 
 ## 相关文档
 

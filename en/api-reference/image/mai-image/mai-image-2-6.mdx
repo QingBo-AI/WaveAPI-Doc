@@ -1,10 +1,10 @@
 ---
-title: "MAI-Image-2.6"
-description: "Microsoft MAI-Image-2.6 and its Flash version: text-to-image, single-image editing and composition from up to 5 references, exact pixel sizes, billed from actual token usage"
+title: "MAI-Image Series"
+description: "Microsoft MAI-Image 2.7 and 2.6 series (including Flash editions): 1K / 2K text-to-image and up to 5-reference composition, billed from actual token usage"
 api: "POST https://api.qingbo.ai/v1/tasks"
 ---
 
-MAI-Image-2.6 is Microsoft's image model for text-to-image, single-image editing and multi-image composition from up to 5 reference images, with PNG output. This page covers the standard `mai-image-2.6` and the faster, lower-cost `mai-image-2.6-flash`: the two share the same actions, parameters and billing model and differ only in rates — switching models means changing `model` and nothing else. For masked inpainting use [`gpt-image-2`](/en/api-reference/image/gpt-image/gpt-image-2).
+MAI-Image is Microsoft's image generation and editing family for `1K` / `2K` text-to-image, single-image editing, and multi-image composition from up to 5 reference images, outputting PNGs settled on actual token usage. This page covers four live models: `mai-image-2.7` and `mai-image-2.7-flash`, alongside `mai-image-2.6` and `mai-image-2.6-flash` (which additionally expose exact pixel dimensions and web grounding). For masked inpainting use [`gpt-image-2.6-flare`](/en/api-reference/image/gpt-image/gpt-image-2.6) or [`gpt-image-2`](/en/api-reference/image/gpt-image/gpt-image-2).
 
 ## Quick start
 
@@ -16,7 +16,7 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: mai-demo-001" \
   -d '{
-    "model": "mai-image-2.6",
+    "model": "mai-image-2.7",
     "action": "generate",
     "prompt": "A university library plaza at dusk, photorealistic, warm backlight",
     "aspect_ratio": "16:9",
@@ -44,7 +44,7 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: mai-edit-001" \
   -d '{
-    "model": "mai-image-2.6",
+    "model": "mai-image-2.7",
     "action": "edit",
     "prompt": "Make the cup dark green and add a bunch of dried flowers on the table",
     "image_urls": ["https://cdn.example.com/source.png"]
@@ -73,7 +73,7 @@ A successful submission returns a `task_id`. Retrieve the result with [`GET /v1/
 ## Request parameters
 
 <ParamField body="model" type="string" required>
-  One of `mai-image-2.6` or `mai-image-2.6-flash`.
+  One of `mai-image-2.7`, `mai-image-2.7-flash`, `mai-image-2.6`, or `mai-image-2.6-flash`.
 </ParamField>
 
 <ParamField body="action" type="string" default="generate">
@@ -92,9 +92,9 @@ A successful submission returns a `task_id`. Retrieve the result with [`GET /v1/
 </ParamField>
 
 <ParamField body="aspect_ratio" type="string" default="1:1">
-  Aspect ratio: `auto`, `1:1`, `4:3`, `3:4`, `3:2`, `2:3`, `16:9`, `9:16`, `2:1`, `1:2`, `21:9`, `9:21`, `4:1`, `1:4`. `auto` lets the model pick the ratio from the prompt.
+  Aspect ratio: `1:1`, `4:3`, `3:4`, `3:2`, `2:3`, `16:9`, `9:16`, `2:1`, `1:2`, `21:9`, `9:21`, `4:1`, `1:4`. `mai-image-2.6` and `mai-image-2.6-flash` also support `auto` (letting the model pick the ratio from the prompt).
 
-  Applies to `generate` only; when `width` and `height` are sent, the pixel size wins.
+  Applies to `generate` only; on 2.6, when `width` and `height` are sent, the pixel size wins.
 </ParamField>
 
 <ParamField body="resolution" type="string" default="1k">
@@ -108,22 +108,22 @@ A successful submission returns a `task_id`. Retrieve the result with [`GET /v1/
 </ParamField>
 
 <ParamField body="web_grounding" type="boolean" default="false">
-  Search for real-time information before generating; useful for real people, places and events. Available for both `generate` and `edit`.
+  Supported on `mai-image-2.6` and `mai-image-2.6-flash` only: search for real-time information before generating; useful for real people, places and events (`generate` and `edit`). Unsupported on 2.7.
 </ParamField>
 
 <ParamField body="width" type="integer">
-  Exact output width in pixels, sent together with `height`; at least `768`, width × height at most 2,359,296 (the pixel count of 1536 × 1536), rounded down to a multiple of 32. Overrides `aspect_ratio` and `resolution`. `action: "generate"` only; sending it with `edit` returns `400`.
+  Supported on `mai-image-2.6` and `mai-image-2.6-flash` under `action: "generate"` only: exact output width in pixels, sent together with `height`; at least `768`, width × height at most 2,359,296 (the pixel count of 1536 × 1536), rounded down to a multiple of 32. Overrides `aspect_ratio` and `resolution`. Sending it with `edit` or on 2.7 returns `400`.
 
   The cap is on total pixels, not on each side: `2048 × 1152` and `3072 × 768` are both valid. Values that are not multiples of 32 are rounded down, so `1000 × 1000` comes out as `992 × 992`.
 </ParamField>
 
 <ParamField body="height" type="integer">
-  Exact output height in pixels, sent together with `width`; same limits as `width`. `action: "generate"` only.
+  Supported on `mai-image-2.6` and `mai-image-2.6-flash` under `action: "generate"` only: exact output height in pixels, sent together with `width`; same limits as `width`.
 </ParamField>
 
 See [Submit Task](/en/api-reference/task/submit) for `callback_url`, `callback_events`, `Prefer: wait`, `Idempotency-Key`, and the maximum-cost header.
 
-Neither model accepts `seed`, `quality`, `background`, `output_format`, `negative_prompt` or `mask_url`: output is always PNG and masked editing is not supported. These and any other parameters not listed above return `400` and are not billed.
+Neither model family supports `seed`, `quality`, `background`, `output_format`, `negative_prompt`, or `mask_url`: output is always PNG and masked editing is unsupported. Any parameter outside those above returns `400` and is not billed.
 
 ## Limits
 
@@ -167,56 +167,56 @@ Because the short side is at least 768, the more extreme the ratio, the more pix
 
 Submitting a task places a hold for the estimated usage; the task then settles from actual usage and the difference is released. The estimate is built from:
 
-- **Image output** — 2,304 tokens, the largest output size, regardless of aspect ratio and tier
+- **Image output** — 4,096 tokens on the 2.7 series and 2,304 tokens on the 2.6 series, regardless of aspect ratio and tier
 - **Text input** — a floor of 64 tokens
 - **Reference images** — width × height ÷ 1024 tokens each; 4,096 tokens when the size cannot be read
 
-Because image output is reserved at the maximum, the hold is above the final settled amount whenever the output is smaller (for example `1:1` at `1k`, or an edit), and the difference is released when the task finishes.
+Because image output is reserved at the ceiling, the hold is above the final settled amount whenever the output is smaller (for example `1:1` at `1k`, or an edit), and the difference is released when the task finishes.
 
 <Note>
-Per-model rates are in `price_config` on `GET /v1/models`, and in the console's Model Market.
-
-What a single call actually cost is the `cost` field on the task response — an integer quota at 500,000 quota = 1 USD.
+Live token rates are available in [Explore](https://wave.qingbo.ai/explore), [Pricing](https://wave.qingbo.ai/pricing), and `POST https://wave.qingbo.ai/api/qingbo/portal/quote`.
+Reconcile final charges against `cost_usd` (USD, up to 6 decimal places) once `billing_status` is `"settled"`.
 </Note>
 
-You are only billed for a successfully generated image. Failed and cancelled tasks, and tasks that return no usable image, are refunded in full. The final charge is the `cost` field on the task response — an integer quota, not dollars.
+You are only billed for a successfully generated image. Failed, cancelled, or empty-output tasks release all held funds in full (`cost_usd: 0`).
 
 ## Response
 
 ```json Completed task
 {
   "task_id": "task-wave1791564844b950137402",
-  "model": "mai-image-2.6",
+  "model": "mai-image-2.7",
   "action": "generate",
+  "platform": "microsoft",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1791564844,
-  "completed_at": 1791564896,
+  "progress": 100,
   "billing_status": "settled",
-  "cost": 17533,
+  "cost_usd": 0.035066,
+  "fail_reason": "",
   "result": {
     "images": [
       {
-        "expires_at": 1792169696,
-        "url": ["https://cdn.example.com/result.png"]
+        "url": "https://cdn.example.com/result.png"
       }
-    ]
+    ],
+    "videos": [],
+    "audios": []
   },
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1791564844b950137402",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1791564844b950137402/cancel"
-  }
+  "created_at": 1791564844,
+  "finished_at": 1791564896
 }
 ```
 
-Generated images (PNG) come back in `result.images`, where `url` is an array and `expires_at` is when the link stops working. See [Query Task Status](/en/api-reference/task/status) for the full field list.
+Generated images (PNG) come back in `result.images[].url`; persist them to your own storage before expiration. See [Query Task Status](/en/api-reference/task/status) for the full field list.
 
 ## Available models
 
-| Model ID | Positioning | Billing |
-|---|---|---|
-| `mai-image-2.6` | Standard | Actual token usage |
-| `mai-image-2.6-flash` | Faster, lower cost; same capabilities and parameters as `mai-image-2.6` | Actual token usage, lower rates |
+| Model ID | Tier | Specific Capabilities | Billing |
+|---|---|---|---|
+| `mai-image-2.7` | 2.7 Standard | 13 fixed aspect ratios, 1K / 2K, up to 5-image editing | Actual token usage |
+| `mai-image-2.7-flash` | 2.7 Flash (faster, lower rates) | Same parameters as `mai-image-2.7` | Actual token usage |
+| `mai-image-2.6` | 2.6 Standard | Also supports `auto` ratio, exact `width`/`height`, and `web_grounding` | Actual token usage |
+| `mai-image-2.6-flash` | 2.6 Flash (faster, lower rates) | Same parameters as `mai-image-2.6` | Actual token usage |
 
 ## Related
 

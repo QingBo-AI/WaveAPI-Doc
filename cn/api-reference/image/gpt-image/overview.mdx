@@ -1,55 +1,42 @@
 ---
 title: "GPT Image 系列"
-description: "GPT Image 模型对照：官方线路按 token 用量计费，逆向线路按张固定价"
+description: "GPT Image 模型对照：官方版按实际 token 用量计费，经济版（-rev）按张固定价结算"
 ---
 
-GPT Image 系列都走 `POST /v1/tasks`，请求地址不随模型变化。它们的动作和请求形状一致，差别集中在画幅与分辨率的取值、专有参数和计费方式三处，选型只改 `model` 字段。
-
-## GPT Image 2.6
-
-<CardGroup cols={2}>
-  <Card title="GPT Image 2.6 Flare" href="/cn/api-reference/image/gpt-image/gpt-image-2.6">
-    `gpt-image-2.6-flare` · 按 token 结算，1K / 2K / 4K，标注与掩码编辑
-  </Card>
-  <Card title="GPT Image 2.6 Flare 经济版" href="/cn/api-reference/image/gpt-image/gpt-image-2.6-rev">
-    `gpt-image-2.6-flare-rev` · 1K / 2K / 4K 按张计费，GIF 文生图
-  </Card>
-  <Card title="GPT Image 2.6 Sunburst" href="/cn/api-reference/image/gpt-image/gpt-image-2.6">
-    `gpt-image-2.6-sunburst` · 按 token 结算，1K / 2K / 4K，标注与掩码编辑
-  </Card>
-  <Card title="GPT Image 2.6 Sunburst 经济版" href="/cn/api-reference/image/gpt-image/gpt-image-2.6-rev">
-    `gpt-image-2.6-sunburst-rev` · 1K / 2K / 4K 按张计费，GIF 文生图
-  </Card>
-</CardGroup>
-
-下方为 GPT Image 2.5 及更早版本的对照。2.6 的参数、默认值与费用以上方新页面为准。
+GPT Image 全系列统一通过 `POST /v1/tasks` 调用，请求地址不随模型变化。官方版与经济版（`-rev`）共享相同的提交与轮询协议，差别集中在画幅与分辨率集合、专有参数（如掩码重绘、透明背景、输出格式）及计费方式三处，选型只改 `model` 字段。
 
 ## 可用模型
 
 <CardGroup cols={2}>
-  <Card title="GPT Image 1" href="/cn/api-reference/image/gpt-image/gpt-image-1">
-    `gpt-image-1` · 文生图、最多 15 张参考图编辑、掩码重绘与透明背景；按实际 token 用量结算
+  <Card title="GPT Image 2.6 Flare" href="/cn/api-reference/image/gpt-image/gpt-image-2.6">
+    `gpt-image-2.6-flare` · 官方版，按实际 token 结算，1K / 2K / 4K，支持标注与掩码编辑
   </Card>
-  <Card title="GPT Image 1.5" href="/cn/api-reference/image/gpt-image/gpt-image-1">
-    `gpt-image-1.5` · 与 `gpt-image-1` 同一套动作和参数，计费维度多一项文本输出；按实际 token 用量结算
+  <Card title="GPT Image 2.6 Flare 经济版" href="/cn/api-reference/image/gpt-image/gpt-image-2.6-rev">
+    `gpt-image-2.6-flare-rev` · 经济版，1K / 2K / 4K 按张固定价结算，支持 GIF 文生图
   </Card>
-  <Card title="GPT Image 2 官方版" href="/cn/api-reference/image/gpt-image/gpt-image-2">
-    `gpt-image-2` · 15 种画幅、`1k` / `2k` / `4k` 分辨率、最多 16 张参考图、掩码重绘与 WebP 输出；按实际 token 用量结算
+  <Card title="GPT Image 2.6 Sunburst" href="/cn/api-reference/image/gpt-image/gpt-image-2.6">
+    `gpt-image-2.6-sunburst` · 官方版，偏向复杂编辑精度，按实际 token 结算，1K / 2K / 4K
+  </Card>
+  <Card title="GPT Image 2.6 Sunburst 经济版" href="/cn/api-reference/image/gpt-image/gpt-image-2.6-rev">
+    `gpt-image-2.6-sunburst-rev` · 经济版，1K / 2K / 4K 按张固定价结算，支持 GIF 文生图
   </Card>
   <Card title="GPT Image 2.5 Flare" href="/cn/api-reference/image/gpt-image/gpt-image-2.5">
-    `gpt-image-2.5-flare` · Flare 线，五档画质（含 `xhigh`、`max`）、15 种画幅、最多 16 张参考图、掩码重绘；出图更快；按实际 token 用量结算
+    `gpt-image-2.5-flare` · 官方版，五档画质（含 `xhigh`、`max`）、15 种画幅、最多 16 张参考图、掩码重绘；按 token 结算
+  </Card>
+  <Card title="GPT Image 2.5 Flare 经济版" href="/cn/api-reference/image/gpt-image/gpt-image-2.5-rev">
+    `gpt-image-2.5-flare-rev` · 经济版，最多 16 张参考图编辑、`auto` 与 10 种画幅；按 `1k` / `2k` / `4k` 固定张价结算
   </Card>
   <Card title="GPT Image 2.5 Sunburst" href="/cn/api-reference/image/gpt-image/gpt-image-2.5">
-    `gpt-image-2.5-sunburst` · Sunburst 线，与 Flare 同参数同单价，取舍偏向编辑精度；按实际 token 用量结算
+    `gpt-image-2.5-sunburst` · 官方版，与 Flare 同参数同单价，取舍偏向编辑精度；按 token 结算
   </Card>
-  <Card title="GPT Image 2 逆向版" href="/cn/api-reference/image/gpt-image/gpt-image-2-rev">
-    `gpt-image-2-rev` · 文生图与最多 15 张参考图编辑；按 `1k` / `2k` / `4k` 固定张价结算
+  <Card title="GPT Image 2.5 Sunburst 经济版" href="/cn/api-reference/image/gpt-image/gpt-image-2.5-rev">
+    `gpt-image-2.5-sunburst-rev` · 经济版，与 Flare 经济版同参数同单价；按 `1k` / `2k` / `4k` 固定张价结算
   </Card>
-  <Card title="GPT Image 2.5 Flare 逆向版" href="/cn/api-reference/image/gpt-image/gpt-image-2.5-rev">
-    `gpt-image-2.5-flare-rev` · 文生图与最多 16 张参考图编辑，`auto` 与 10 种画幅；出图更快；按 `1k` / `2k` / `4k` 固定张价结算
+  <Card title="GPT Image 2 官方版" href="/cn/api-reference/image/gpt-image/gpt-image-2">
+    `gpt-image-2` · 官方版，15 种画幅、`1k` / `2k` / `4k`、最多 16 张参考图、掩码重绘与 WebP 输出；按 token 结算
   </Card>
-  <Card title="GPT Image 2.5 Sunburst 逆向版" href="/cn/api-reference/image/gpt-image/gpt-image-2.5-rev">
-    `gpt-image-2.5-sunburst-rev` · 与 Flare 逆向版同参数同单价，取舍偏向编辑精度；按 `1k` / `2k` / `4k` 固定张价结算
+  <Card title="GPT Image 2 经济版" href="/cn/api-reference/image/gpt-image/gpt-image-2-rev">
+    `gpt-image-2-rev` · 经济版，文生图与最多 15 张参考图编辑；按 `1k` / `2k` / `4k` 固定张价结算
   </Card>
 </CardGroup>
 
@@ -57,30 +44,26 @@ GPT Image 系列都走 `POST /v1/tasks`，请求地址不随模型变化。它�
 
 | 需求 | 推荐模型 | 原因 |
 |---|---|---|
-| 最高画质，或 `xhigh` / `max` 档位 | `gpt-image-2.5-flare` `gpt-image-2.5-sunburst` | 只有 2.5 官方版有五档画质；同名档位与上一代不通用 |
-| 编辑精度优先的成品素材 | `gpt-image-2.5-sunburst` | 与 Flare 同参数同价，取舍偏向精度 |
-| `2k` / `4k` 分辨率，或 `1:1` `2:3` `3:2` 之外的画幅 | `gpt-image-1` 与 `gpt-image-1.5` 之外的六个 | `gpt-image-1` 与 `gpt-image-1.5` 不接受 `resolution`，画幅只有三种 |
-| 提交前确定单张价格 | `gpt-image-2-rev` `gpt-image-2.5-flare-rev` `gpt-image-2.5-sunburst-rev` | 按输出分辨率固定计费，与画幅和提示词长度无关 |
-| 由模型决定画幅（`auto`） | `gpt-image-2.5-flare-rev` `gpt-image-2.5-sunburst-rev` | 只有这两个接受 `aspect_ratio: "auto"` |
-| 掩码局部重绘 | 五个官方版 | 官方版都接受 `mask_url`；逆向版没有这个参数 |
-| 透明背景或输出格式控制 | 五个官方版 | 官方版都提供这组专有参数 |
-| WebP 输出 | `gpt-image-2` `gpt-image-2.5-flare` `gpt-image-2.5-sunburst` | `gpt-image-1` 与 `gpt-image-1.5` 只输出 `png` 和 `jpeg`；逆向版没有输出格式选项 |
-| 多图参考编辑 | 八个都支持 | `gpt-image-1`、`gpt-image-1.5` 与 `gpt-image-2-rev` 最多 15 张，其余五个最多 16 张 |
+| 最新旗舰画质、标注与掩码编辑 | `gpt-image-2.6-flare` · `gpt-image-2.6-sunburst` | 2.6 官方版兼具最高编辑精度、掩码控制与透明底输出 |
+| 提交前确定固定单张成本、高频出图或 GIF 生成 | `gpt-image-2.6-flare-rev` · `gpt-image-2.6-sunburst-rev` | 按 `1k` / `2k` / `4k` 固定张价计费，与画幅及提示词长度无关 |
+| `xhigh` / `max` 五档画质精细控制 | `gpt-image-2.5-flare` · `gpt-image-2.5-sunburst` | 2.5 官方版提供五档 `quality` 调节 |
+| 掩码局部重绘（`mask_url`）或透明背景 / WebP 输出 | 五款官方版模型 | 官方版均提供 `mask_url`、`background` 与 `output_format` 专有参数；经济版不提供该组参数 |
+| 由模型自动决定画幅（`aspect_ratio: "auto"`） | 2.5 / 2.6 经济版（`-rev`） | 支持 `auto` 自适应画幅，按分辨率固定张价结算 |
 
 <Note>
-模型之间不会自动切换：`model` 字段决定用哪个模型，参数以该模型的页面为准。
+官方版与 `-rev` 经济版路线严格独立：由 `model` 字段显式指定，网关绝不会在两条路线之间自动静默切换。
 </Note>
 
 ## 共同点
 
-以下部分八个模型完全一致：
+以下契约在十款在售模型上保持一致：
 
 | 项目 | 取值 |
 |---|---|
-| 端点 | `POST /v1/tasks`（异步任务，见[任务系统](/cn/docs/task-system)） |
+| 端点 | `POST /v1/tasks`（统一异步任务，见 [任务系统](/cn/docs/task-system)） |
 | 动作 | `generate` 文生图 · `edit` 参考图编辑（必须带 `image_urls`） |
-| 默认画幅 | `1:1`；可选画幅集合各模型不同，见各模型页 |
-| 每次输出 | 1 张 |
+| 分辨率 | `1k` · `2k` · `4k` |
+| 每次输出 | `1` 张 |
 | 不支持 | `seed` |
 
 ## 统一调用方式
@@ -90,23 +73,24 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
   -H "Authorization: Bearer $WAVE_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-image-2",
+    "model": "gpt-image-2.6-flare",
     "action": "generate",
     "prompt": "一只蓝色陶瓷杯放在白色桌面上，柔和自然光",
     "aspect_ratio": "1:1",
-    "n": 1
+    "resolution": "2k"
   }'
 ```
 
-把 `model` 换成本页任意一个模型 ID 都能直接跑。提交成功后返回 `task_id`。用 [`GET /v1/tasks/{task_id}`](/cn/api-reference/task/status) 查询结果，也可以用 [`Prefer: wait`](/cn/api-reference/task/submit#请求内等待prefer-wait) 在一次调用里等待，或配置 Webhook。
+将 `model` 替换为本页任意一款在售模型 ID 即可直接运行。提交成功后返回 `task_id`，通过 [`GET /v1/tasks/{task_id}`](/cn/api-reference/task/status) 查询终态结果与 `cost_usd`。
 
 ## 相关文档
 
-- [GPT Image 1 与 1.5 官方版](/cn/api-reference/image/gpt-image/gpt-image-1)
-- [GPT Image 2 官方版](/cn/api-reference/image/gpt-image/gpt-image-2)
+- [GPT Image 2.6](/cn/api-reference/image/gpt-image/gpt-image-2.6)
+- [GPT Image 2.6 经济版](/cn/api-reference/image/gpt-image/gpt-image-2.6-rev)
 - [GPT Image 2.5 官方版](/cn/api-reference/image/gpt-image/gpt-image-2.5)
-- [GPT Image 2 逆向版](/cn/api-reference/image/gpt-image/gpt-image-2-rev)
-- [GPT Image 2.5 逆向版](/cn/api-reference/image/gpt-image/gpt-image-2.5-rev)
+- [GPT Image 2.5 经济版](/cn/api-reference/image/gpt-image/gpt-image-2.5-rev)
+- [GPT Image 2 官方版](/cn/api-reference/image/gpt-image/gpt-image-2)
+- [GPT Image 2 经济版](/cn/api-reference/image/gpt-image/gpt-image-2-rev)
 - [提交任务](/cn/api-reference/task/submit)
 - [查询任务状态](/cn/api-reference/task/status)
 - [任务系统](/cn/docs/task-system)

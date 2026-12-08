@@ -61,6 +61,6 @@ Use resolution and aspect_ratio to select output specifications. width, height a
 
 Successful tasks use the fixed per-image rate for 1k, 2k or 4k. Generation and editing share rates, with no reference surcharge.
 
-Read current rates in the model market or price_config from GET /v1/models. Images are in result.images and videos in result.videos; url is an array. Failed or cancelled tasks receive a full reservation refund. Read final cost in integer quota (500,000 quota = 1 USD) and confirm billing_status is settled.
+Live rates are available in the console's Model Market and via [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/en/api-reference/account/quote). Generated images are returned in `result.images[].url` and videos in `result.videos[].url` (`url` is a string). Failed or cancelled tasks release their reservation hold in full. Read the final USD charge from `cost_usd` (6-decimal USD) and confirm `billing_status` is `settled`.
 
 For callbacks, waiting, idempotency and spending limits, see [Submit a task](/en/api-reference/task/submit)。

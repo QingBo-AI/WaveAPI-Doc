@@ -1,51 +1,192 @@
 ---
-title: "Gemini Omni 1.2 Flash Economy"
-description: "Asynchronous generation, accepted parameters, metered billing and real output examples"
+title: "Gemini Omni 1.2 Flash"
+description: "Google Gemini Omni 1.2 Flash Official and Economy (-rev): 3–15s video from 360p to 4K, plus video editing and extension on the Economy route"
 api: "POST https://api.qingbo.ai/v1/tasks"
 ---
 
-Model IDs: `gemini-omni-1.2-flash-rev`.
-
-`-rev` identifies the **Economy** edition. Version 1.2 is independent and does not replace 1.1 or `omni-flash-ext`.
+Gemini Omni 1.2 Flash is a standalone generation of all-in-one video models available in both Official (`gemini-omni-1.2-flash`) and Economy (`gemini-omni-1.2-flash-rev`) editions alongside the 1.1 series and `omni-flash-ext`. Both share `POST /v1/tasks` and support `3–15` second clips from `360p` to `4k` across text-to-video, first-frame I2V, and multi-image reference generation (up to 10 images); the Economy route `gemini-omni-1.2-flash-rev` additionally unlocks `edit` and `extend` workflows.
 
 ## Quick start
 
-```bash
-curl https://api.qingbo.ai/v1/tasks \
+<CodeGroup>
+
+```bash Official Text-to-Video
+curl -X POST https://api.qingbo.ai/v1/tasks \
   -H "Authorization: Bearer $WAVE_API_KEY" \
   -H "Content-Type: application/json" \
-  -H "Idempotency-Key: gemini-omni-1.2-flash-example-001" \
+  -H "Idempotency-Key: gemini-omni-1.2-official-001" \
+  -d '{
+    "model": "gemini-omni-1.2-flash",
+    "action": "generate",
+    "prompt": "Warm sunset caustics move across an amber glass orb resting in a shallow reflecting pool, subtle camera glide, no text.",
+    "resolution": "1080p",
+    "aspect_ratio": "16:9",
+    "duration": 6
+  }'
+```
+
+```bash Economy Reference-to-Video
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
   -d '{
     "model": "gemini-omni-1.2-flash-rev",
     "action": "generate",
-    "prompt": "Warm sunset caustics move across an amber glass orb resting in a shallow reflecting pool, subtle camera glide, no text.",
+    "prompt": "Preserve the character design from the reference image, walking along a coastal boardwalk in golden wind, side tracking camera",
+    "image_urls": ["https://cdn.example.com/character.png"],
     "resolution": "720p",
     "aspect_ratio": "16:9",
-    "duration": 3
-}'
+    "duration": 5
+  }'
 ```
 
-Poll the original task with [`GET /v1/tasks/{task_id}`](/en/api-reference/task/status). Check both `status` and `billing_status`. Output URLs are in `result.videos[0].url[]`; download them before expiration. A client timeout does not justify a new submission.
+```bash Economy Video Edit
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gemini-omni-1.2-flash-rev",
+    "action": "edit",
+    "prompt": "Shift afternoon daylight into twilight violet-gold glow while keeping ocean wave and subject motion intact",
+    "video_urls": ["https://cdn.example.com/source-clip.mp4"],
+    "resolution": "1080p"
+  }'
+```
 
-## Accepted parameters
+```bash Economy Video Extend
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gemini-omni-1.2-flash-rev",
+    "action": "extend",
+    "prompt": "Continue gliding forward through the stone archway to reveal an open courtyard",
+    "video_urls": ["https://cdn.example.com/source-clip.mp4"],
+    "resolution": "1080p",
+    "duration": 5
+  }'
+```
 
-| Parameter | Range |
-|---|---|
-| `action` | `generate` |
-| `duration` | 3–15 integer seconds; default 10 |
-| `resolution` | 360p / 720p / 1080p / 4k; default 720p |
-| `aspect_ratio` | `16:9` / `9:16`; default 16:9 |
-| Image input | `image_urls` or `first_frame_image`, up to 10 images |
-| `watermark` | Default false |
+</CodeGroup>
 
-This release exposes text/image generation. Video editing, video references and extension are not yet exposed.
+Submission returns a `task_id`. Poll [`GET /v1/tasks/{task_id}`](/en/api-reference/task/status) for progress and completion; if your client poll times out, continue querying the original `task_id` rather than resubmitting.
 
-## Billing
+## Request parameters
 
-The official edition has not passed availability acceptance and is not exposed. Economy: **$0.018/s** at 360p, **$0.027/s** at 720p / 1080p, **$0.063/s** at 4K.
+<ParamField body="model" type="string" required>
+  Model slug: `gemini-omni-1.2-flash` (Official) or `gemini-omni-1.2-flash-rev` (Economy). Both routes are strictly isolated with no silent cross-routing.
+</ParamField>
 
-## Real outputs
+<ParamField body="action" type="string" default="generate">
+  - `generate` — Text-to-video, first-frame I2V, or multi-image reference generation (both Official and Economy)
+  - `edit` — Video editing; requires `video_urls` (`gemini-omni-1.2-flash-rev` only)
+  - `extend` — Video continuation; requires `video_urls` (`gemini-omni-1.2-flash-rev` only)
+</ParamField>
+
+<ParamField body="prompt" type="string" required>
+  Scene description, camera direction, or editing/continuation instruction.
+</ParamField>
+
+<ParamField body="resolution" type="string" default="720p">
+  Output resolution tier: `360p`, `720p`, `1080p`, or `4k`.
+</ParamField>
+
+<ParamField body="aspect_ratio" type="string" default="16:9">
+  Output aspect ratio: `16:9` or `9:16`. Under `extend`, the output keeps the source video's aspect ratio.
+</ParamField>
+
+<ParamField body="duration" type="integer">
+  Output clip length in seconds:
+  - `generate`: integer `3`–`15`
+  - `edit` (Economy only): output keeps the source video length — omit `duration` (or pass `0`)
+  - `extend` (Economy only): extension length to append, integer `3`–`10`
+</ParamField>
+
+<ParamField body="first_frame_image" type="string">
+  Opening frame image URL.
+</ParamField>
+
+<ParamField body="image_urls" type="string[]">
+  Reference image URLs, up to **10 images**. On the Economy route, reference images may also accompany the source video in `edit` and `extend`.
+</ParamField>
+
+<ParamField body="video_urls" type="string[]">
+  Supported on `gemini-omni-1.2-flash-rev` under `edit` or `extend` only: 1 source video URL up to 15 seconds long. Unsupported on `gemini-omni-1.2-flash`.
+</ParamField>
+
+<ParamField body="watermark" type="boolean" default="false">
+  Apply a watermark to the output video.
+</ParamField>
+
+For shared task options (`callback_url`, `callback_events`, `Prefer: wait`, `Idempotency-Key`, and `X-WaveAPI-Max-Cost-USD`), see [Submit Task](/en/api-reference/task/submit).
+
+Neither model supports `n`, `seed`, `quality`, or `audio_urls`. Any parameter outside those above returns HTTP `400` at zero cost.
+
+## Limits
+
+- Each task returns 1 video; up to 10 reference images are supported.
+- On `gemini-omni-1.2-flash-rev`, upload a source video URL for editing or extension: provide one source video, up to 15 seconds, and optional reference images.
+- On `gemini-omni-1.2-flash-rev`, editing uses the source length (omit `duration`), while extensions add `3–10` seconds and keep the source aspect ratio.
+
+## Pricing
+
+The Official and Economy routes settle differently — choose the explicit `model` slug matching your workflow:
+
+| Model ID | Route | Settlement Model |
+|---|---|---|
+| `gemini-omni-1.2-flash` | Official | Holds an estimate by resolution tier (10s minimum billing floor) and reconciles on actual upstream usage (`settle_video_by_usage: true`) upon completion |
+| `gemini-omni-1.2-flash-rev` | Economy | Fixed per-second tier billing by output resolution (`360p` / `720p` / `1080p` / `4k`) |
+
+You pay only for successful outputs; failed, cancelled, or empty-output tasks release all held funds in full (`cost_usd: 0`).
+
+<Note>
+Live per-second rates are available in [Explore](https://wave.qingbo.ai/explore), [Pricing](https://wave.qingbo.ai/pricing), and `POST https://wave.qingbo.ai/api/qingbo/portal/quote`.
+Reconcile final charges against `cost_usd` (USD, up to 6 decimal places) once `billing_status` is `"settled"`.
+</Note>
+
+## Response
+
+```json
+{
+  "task_id": "task-wave1789004688b950049270",
+  "model": "gemini-omni-1.2-flash-rev",
+  "action": "generate",
+  "platform": "gemini",
+  "status": "completed",
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.135,
+  "fail_reason": "",
+  "result": {
+    "images": [],
+    "videos": [
+      {
+        "url": "https://cdn.example.com/output/task-wave1789004688b950049270.mp4"
+      }
+    ],
+    "audios": []
+  },
+  "created_at": 1765152800,
+  "finished_at": 1765152838
+}
+```
+
+`result.videos[].url` delivers the generated video URL; download and persist it before expiration. See [Query Task Status](/en/api-reference/task/status) for complete response fields.
 
 <video controls playsInline loop muted src="https://s3.qingbo.ai/qingbo-public/waveapi/site/assets/2026/11/7819af30-f94e-4558-a577-de1af8673e7a.mp4" />
 
-Generated by the named models and archived for public display.
+## Available models
+
+| Model ID | Route | Actions | Resolutions | Duration (s) | Media Inputs |
+|---|---|---|---|---|---|
+| `gemini-omni-1.2-flash` | Official | `generate` | `360p` · `720p` · `1080p` · `4k` | `3–15` | First frame, up to 10 reference images |
+| `gemini-omni-1.2-flash-rev` | Economy | `generate` · `edit` · `extend` | `360p` · `720p` · `1080p` · `4k` | `generate` `3–15`; `edit` source length; `extend` `3–10` | First frame, up to 10 reference images, 1 source video ≤15s |
+
+## Related
+
+- [Omni Video Series](/en/api-reference/video/omni/overview)
+- [Gemini Omni Flash](/en/api-reference/video/omni/gemini-omni-flash)
+- [Omni-Flash-Ext](/en/api-reference/video/omni/omni-flash-ext)
+- [Submit Task](/en/api-reference/task/submit)
+- [Query Task Status](/en/api-reference/task/status)
+- [Task System](/en/docs/task-system)

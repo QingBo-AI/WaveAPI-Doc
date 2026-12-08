@@ -1,35 +1,35 @@
 ---
 title: "Quickstart"
-description: "Get up and running with QWave API in 5 minutes"
+description: "Get up and running with WaveAPI in 5 minutes"
 ---
 
 ## Prerequisites
 
-- A QWave API account ([sign up](https://wave.qingbo.ai/login))
-- An API key
-- Basic programming knowledge
+- A WaveAPI account ([sign in / sign up](https://wave.qingbo.ai/login))
+- A valid API key (`sk-...`)
+- A basic HTTP or SDK development environment
 
 ## Get an API Key
 
 <Steps>
-  <Step title="Sign in to the dashboard">
-    Visit the [Dashboard](https://wave.qingbo.ai/dashboard/keys) and log in
+  <Step title="Sign in to the console">
+    Open [API Keys](https://wave.qingbo.ai/dashboard/keys) and sign in with your QingBo account, Google / GitHub, email OTP, or a passkey
   </Step>
   <Step title="Create a key">
-    On the API keys page, click "Create new key"
+    Click "Create new key" and optionally configure an expiration date, USD spend cap, model allowlist, or IP allowlist
   </Step>
   <Step title="Save your key">
-    Copy the key and store it somewhere safe — it's only shown once
+    Copy and store the full `sk-...` key securely — the plaintext secret is shown only once
   </Step>
 </Steps>
 
 <Warning>
-Never expose your API key in frontend code or public repositories.
+Never expose your API key in browser code, mobile app bundles, or public repositories.
 </Warning>
 
 ## Send Your First Request
 
-QWave API is fully compatible with the OpenAI SDK — just swap the `base_url`.
+WaveAPI is drop-in compatible with the OpenAI SDK — set `base_url` to `https://api.qingbo.ai/v1`.
 
 <CodeGroup>
 
@@ -44,7 +44,7 @@ client = OpenAI(
 response = client.chat.completions.create(
     model="gpt-5.6-luna",
     messages=[
-        {"role": "user", "content": "你好，介绍一下你自己"}
+        {"role": "user", "content": "Hello! Tell me a little about yourself."}
     ]
 )
 
@@ -62,7 +62,7 @@ const client = new OpenAI({
 const response = await client.chat.completions.create({
   model: 'gpt-5.6-luna',
   messages: [
-    { role: 'user', content: '你好，介绍一下你自己' }
+    { role: 'user', content: 'Hello! Tell me a little about yourself.' }
   ]
 });
 
@@ -76,7 +76,7 @@ curl https://api.qingbo.ai/v1/chat/completions \
   -d '{
     "model": "gpt-5.6-luna",
     "messages": [
-      {"role": "user", "content": "你好，介绍一下你自己"}
+      {"role": "user", "content": "Hello! Tell me a little about yourself."}
     ]
   }'
 ```
@@ -89,20 +89,21 @@ curl https://api.qingbo.ai/v1/chat/completions \
 {
   "id": "chatcmpl-123",
   "object": "chat.completion",
-  "created": 1677652288,
+  "created": 1765152000,
   "model": "gpt-5.6-luna",
   "choices": [{
     "index": 0,
     "message": {
       "role": "assistant",
-      "content": "你好！我是一个 AI 助手..."
+      "content": "Hello! I am an AI assistant..."
     },
     "finish_reason": "stop"
   }],
   "usage": {
-    "prompt_tokens": 9,
-    "completion_tokens": 12,
-    "total_tokens": 21
+    "prompt_tokens": 11,
+    "completion_tokens": 14,
+    "total_tokens": 25,
+    "cost": 180
   }
 }
 ```
@@ -110,26 +111,26 @@ curl https://api.qingbo.ai/v1/chat/completions \
 ## Next Steps
 
 <Tip>
-`gpt-5.6-luna` is only an example. Available text models, their rates and each model's verified capabilities are in the [Text Models Overview](/en/api-reference/text/overview); parameters differ by vendor (GPT-5 and later take `max_completion_tokens`, Claude takes `max_tokens`), so follow that vendor's section there.
+`gpt-5.6-luna` is only an example. Available text models and verified capabilities are listed in the [Text Models Overview](/en/api-reference/text/overview); parameter names vary slightly by vendor (GPT-5 and later take `max_completion_tokens`, Claude takes `max_tokens`).
 </Tip>
 
 <CardGroup cols={2}>
+  <Card title="Console Guide" href="/en/guides/console">
+    Sign-in methods, top-up channels, key limits, and log reconciliation
+  </Card>
   <Card title="Text Models Overview" href="/en/api-reference/text/overview">
-    Model catalog, pricing and billing rules
+    Model catalog, long-context tiers, and billing rules
   </Card>
-  <Card title="Get balance" href="/en/api-reference/account/balance">
-    Check available credit and usage with your own key
+  <Card title="Real-Time Quote & Spend Guard" href="/en/api-reference/account/quote">
+    Estimate call costs in USD and enforce per-call spend ceilings
   </Card>
-  <Card title="Authentication & Keys" href="/en/docs/authentication">
-    Learn about authentication and API key management
+  <Card title="Get Balance" href="/en/api-reference/account/balance">
+    Check available credit and cumulative spend with your API key
   </Card>
   <Card title="Sync vs. Async" href="/en/docs/sync-async">
-    Understand the two endpoint patterns
-  </Card>
-  <Card title="Text Generation API" href="/en/api-reference/text/general-chat">
-    Full chat API reference and parameters
+    Compare synchronous streaming endpoints with asynchronous media tasks
   </Card>
   <Card title="Task System" href="/en/docs/task-system">
-    The async workflow for image and video generation
+    The unified `/v1/tasks` workflow for image, video, and music models
   </Card>
 </CardGroup>

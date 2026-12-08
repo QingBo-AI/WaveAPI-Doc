@@ -319,12 +319,12 @@ The whole series is billed by **resolution tier × output seconds**; an input vi
 **`wan3.0-video` / `wan3.0-video-prime`** freeze quota at submission (at 30 seconds when `duration` is `0` or omitted) and settle on the actual result when the task completes, refunding the difference.
 
 <Note>
-Per-model rates are in `price_config` on `GET /v1/models`, and in the console's Model Market.
+Per-model live rates are available via [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/en/api-reference/account/quote) and in the console's Model Market.
 
-What a single call actually cost is the `cost` field on the task response — an integer quota at 500,000 quota = 1 USD.
+The actual USD charge for a call is the `cost_usd` field on the task response (6-decimal USD).
 </Note>
 
-You are only billed for a successfully generated video. Failed and cancelled tasks, and tasks that return no usable video, are refunded in full. The final charge is the `cost` field on the task response — an integer quota, not dollars.
+You are only billed for a successfully generated video. Failed and cancelled tasks, and tasks that return no usable video, are refunded in full. The final USD charge is reported in `cost_usd` (6-decimal USD) on the task response.
 
 ## Response
 
@@ -334,27 +334,24 @@ You are only billed for a successfully generated video. Failed and cancelled tas
   "model": "wan2.7",
   "action": "generate",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1775285160,
-  "completed_at": 1775285281,
+  "progress": 100,
   "billing_status": "settled",
-  "cost": 225000,
+  "cost_usd": 0.45,
   "result": {
+    "images": [],
     "videos": [
       {
-        "expires_at": 1775544360,
-        "url": ["https://cdn.example.com/result.mp4"]
+        "url": "https://cdn.example.com/result.mp4"
       }
-    ]
+    ],
+    "audios": []
   },
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1775285160b950328499/cancel"
-  }
+  "created_at": 1775285160,
+  "finished_at": 1775285281
 }
 ```
 
-Generated videos are returned in `result.videos`; `url` is an array and `expires_at` is when the video link expires. See [Query Task Status](/en/api-reference/task/status) for the full field reference.
+Generated video URLs are returned in `result.videos[].url`; download and archive the file promptly after completion. See [Query Task Status](/en/api-reference/task/status) for the full field reference.
 
 ## Available models
 

@@ -1,9 +1,9 @@
 ---
-title: "QWave API"
-description: "Unified AI model API gateway — call every major LLM through a single endpoint"
+title: "WaveAPI"
+description: "Unified AI model API gateway by QingBo — one API key for leading text, image, video, and audio models"
 ---
 
-An OpenAI-compatible unified API endpoint. Call GPT-4o, Claude, Gemini, VEO, and other leading models with a single line of code. Just swap your `base_url` — no other changes required.
+An OpenAI-compatible multimodal API gateway. Access GPT, Claude, Gemini, HappyWan, Seedance, Veo, Kling, Nano Banana, MiniMax, and more with a single API key. Swap `base_url` for text SDKs, and run all image, video, and music workflows through the unified `/v1/tasks` async endpoint.
 
 <CodeGroup>
 
@@ -53,29 +53,29 @@ curl https://api.qingbo.ai/v1/chat/completions \
 
 ## AI Model Capabilities
 
-Access a full range of AI models through QWave API.
+Access multimodal generation and reasoning models through WaveAPI.
 
 <CardGroup cols={3}>
   <Card
     title="Text Generation"
     img="/images/cards/text-generation.svg"
-    href="/en/api-reference/text/general-chat"
+    href="/en/api-reference/text/overview"
   >
-    GPT, Claude, Gemini, DeepSeek, and other leading LLMs with streaming support
+    GPT, Claude, Gemini, DeepSeek, Qwen, GLM, MiniMax, and more with streaming and tool calling
   </Card>
   <Card
     title="Image Generation"
     img="/images/cards/image-generation.svg"
     href="/en/api-reference/image/overview"
   >
-    GPT Image, Nano Banana, Seedream, FLUX, and more image generation models
+    GPT Image, Nano Banana, Seedream 5.5, FLUX 3, Kling Image, MAI-Image, and more
   </Card>
   <Card
     title="Video Generation"
     img="/images/cards/video-generation.svg"
     href="/en/api-reference/video/overview"
   >
-    Veo, Kling, Hailuo, Seedance, and other video generation models
+    HappyWan, Seedance 2.5, Veo 3.1, Kling 4.0, Vidu Q4, MiniMax H3, Gemini Omni, and more
   </Card>
 </CardGroup>
 
@@ -85,38 +85,38 @@ Access a full range of AI models through QWave API.
     img="/images/cards/audio.svg"
     href="/en/api-reference/audio/tts"
   >
-    Whisper speech recognition, TTS text-to-speech, Suno and Flow Music music generation
+    Whisper speech recognition, TTS speech synthesis, Suno and Flow Music generation
   </Card>
   <Card
     title="Task Management"
     img="/images/cards/task-management.svg"
-    href="/en/api-reference/task/status"
+    href="/en/api-reference/task/submit"
   >
-    Track asynchronous task status and monitor image/video generation progress
+    Unified `/v1/tasks` async media gateway with fail-closed validation and max-cost guards
   </Card>
   <Card
-    title="OpenAI Compatible"
+    title="Portal Console"
     img="/images/cards/openai-compatible.svg"
-    href="/en/guides/quickstart"
+    href="/en/guides/console"
   >
-    Fully compatible with the OpenAI SDK — just change the URL
+    Live price estimator, scoped API keys, multi-channel top-ups, and micro-USD ledger logs
   </Card>
 </CardGroup>
 
-## Why QWave API
+## Why WaveAPI
 
 <CardGroup cols={2}>
   <Card title="Zero-Cost Migration" icon="rotate">
-    OpenAI-compatible format — point your existing code at a new base_url and you're done
+    Compatible with OpenAI, Anthropic, and Gemini SDKs — point your existing client at `https://api.qingbo.ai/v1`
   </Card>
-  <Card title="Unified Model Access" icon="layer-group">
-    One API key, every major model. Switch between providers via the model parameter
+  <Card title="Canonical Slugs & Route Isolation" icon="layer-group">
+    Standard official model slugs across the platform; Economy tiers carry an explicit `-rev` suffix with zero silent cross-tier fallback
   </Card>
-  <Card title="Async Task System" icon="clock-rotate-left">
-    Image and video generation run as asynchronous tasks with real-time status and progress
+  <Card title="Unified Async Media Gateway" icon="clock-rotate-left">
+    Image, video, and music models share `POST /v1/tasks` with pre-billing parameter validation (`X-WaveAPI-Billing-Status: not_started`)
   </Card>
-  <Card title="Stable & Reliable" icon="shield-check">
-    High-performance gateway with intelligent routing for dependable service
+  <Card title="Transparent Live Pricing & Spend Guard" icon="shield-check">
+    Pay-as-you-go USD balance that never expires, backed by live quote APIs and `X-WaveAPI-Max-Cost-USD` per-call ceilings
   </Card>
 </CardGroup>
 
@@ -124,12 +124,12 @@ Access a full range of AI models through QWave API.
 
 <Steps>
   <Step title="Get an API Key">
-    Sign up and grab your API key at the [Dashboard](https://wave.qingbo.ai/dashboard/keys)
+    Sign in and create an API key in the [WaveAPI Console](https://wave.qingbo.ai/dashboard/keys)
   </Step>
   <Step title="Swap the Base URL">
-    Point your OpenAI SDK at `https://api.qingbo.ai/v1`
+    Point your SDK at `https://api.qingbo.ai/v1`
   </Step>
-  <Step title="Pick a Model and Call It">
-    Specify the model you want via the `model` parameter and send your request
+  <Step title="Pick a Canonical Model Slug and Call It">
+    Specify the `model` parameter for synchronous chat or `/v1/tasks` asynchronous media generation
   </Step>
 </Steps>

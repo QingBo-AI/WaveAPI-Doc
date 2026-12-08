@@ -228,7 +228,7 @@ This model does not support `n`, `resolution` or `quality`. Any other parameter 
 
 Billed at a **fixed price per call** across two dimensions: the **action** and the **`speed` tier**. Every action has its own price, and `relax`, `fast` and `turbo` price differently within one action. An `imagine` call returns four images and is billed once, not per image.
 
-Rates are in `price_config` on `GET /v1/models` and in the console's Model Market. What a single call actually cost is the `cost` field on the task response — an integer quota at **500,000 quota = 1 USD**, not dollars.
+Live rates are available via [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/en/api-reference/account/quote) and in the console's Model Market. The actual USD charge for a call is the `cost_usd` field on the task response (6-decimal USD).
 
 `version`, aspect ratio and prompt length have no effect on the price, and reference images add no fee, so the cost of a call is known before it is sent. An action with no price key of its own settles at the fallback price.
 
@@ -244,23 +244,29 @@ You are only billed for a successfully generated image. Failed and cancelled tas
   "model": "midjourney",
   "action": "imagine",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1788771370,
-  "completed_at": 1788771447,
+  "progress": 100,
   "billing_status": "settled",
-  "cost": 25335,
+  "cost_usd": 0.05067,
   "result": {
     "images": [
-      { "expires_at": 1789089508, "url": ["https://cdn.example.com/1.png"] },
-      { "expires_at": 1789089508, "url": ["https://cdn.example.com/2.png"] },
-      { "expires_at": 1789089508, "url": ["https://cdn.example.com/3.png"] },
-      { "expires_at": 1789089508, "url": ["https://cdn.example.com/4.png"] }
-    ]
+      {
+        "url": "https://cdn.example.com/1.png"
+      },
+      {
+        "url": "https://cdn.example.com/2.png"
+      },
+      {
+        "url": "https://cdn.example.com/3.png"
+      },
+      {
+        "url": "https://cdn.example.com/4.png"
+      }
+    ],
+    "videos": [],
+    "audios": []
   },
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238/cancel"
-  }
+  "created_at": 1788771370,
+  "finished_at": 1788771447
 }
 ```
 
@@ -270,26 +276,26 @@ You are only billed for a successfully generated image. Failed and cancelled tas
   "model": "midjourney",
   "action": "upscale",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1788773131,
-  "completed_at": 1788773155,
+  "progress": 100,
   "billing_status": "settled",
-  "cost": 30960,
+  "cost_usd": 0.06192,
   "result": {
     "images": [
-      { "expires_at": 1789089508, "url": ["https://cdn.example.com/upscaled.png"] }
-    ]
+      {
+        "url": "https://cdn.example.com/upscaled.png"
+      }
+    ],
+    "videos": [],
+    "audios": []
   },
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1789004901b950221487",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1789004901b950221487/cancel"
-  }
+  "created_at": 1788773131,
+  "finished_at": 1788773155
 }
 ```
 
 </CodeGroup>
 
-`result.images` returns the images in grid order, which is the order `index` refers to: `imagine` returns four entries, `upscale` returns one. `url` is an array and `expires_at` is when the image link expires. See [Query Task Status](/en/api-reference/task/status) for the full field reference.
+`result.images` returns the images in grid order, which is the order `index` refers to: `imagine` returns four entries, `upscale` returns one. `url` is the image URL string; download and archive the files promptly after completion. See [Query Task Status](/en/api-reference/task/status) for the full field reference.
 
 ## Examples
 

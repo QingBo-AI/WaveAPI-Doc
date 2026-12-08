@@ -110,7 +110,7 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 
 **按次计费，两个动作价格不同**：`generate` 一次一价，`lyrics` 一次一价，`generate` 明显高于 `lyrics`。`length`、`bpm`、`version` 和歌词长度都不影响单价——动作是唯一的计费维度，提交前即可确定单次费用。
 
-单价见 `GET /v1/models` 返回的 `price_config.audio_prices`（按动作分键），或控制台「模型市场」。单次调用的实际花费见任务响应里的 `cost`——整数 quota，**500,000 quota = 1 USD**，不是美元。
+各动作实时单价见 [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/cn/api-reference/account/quote)、目录接口 `GET https://wave.qingbo.ai/api/qingbo/portal/catalog` 的 `price_config.audio_prices`（按动作分键），或控制台「模型市场」。单次调用的实际美元扣费见任务响应里的 `cost_usd`（6 位小数 USD）。
 
 只有成功产出结果才计费。任务失败、取消，或没有返回可交付结果时，全额退款。
 
@@ -124,23 +124,20 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
   "model": "flow-music",
   "action": "generate",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1788768730,
-  "completed_at": 1788768792,
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.0675,
   "result": {
+    "images": [],
+    "videos": [],
     "audios": [
       {
-        "expires_at": 1789089508,
-        "url": ["https://cdn.example.com/result.m4a"]
+        "url": "https://cdn.example.com/result.m4a"
       }
     ]
   },
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238/cancel"
-  },
-  "billing_status": "settled",
-  "cost": 33750
+  "created_at": 1788768730,
+  "finished_at": 1788768792
 }
 ```
 
@@ -150,31 +147,26 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
   "model": "flow-music",
   "action": "lyrics",
   "status": "completed",
-  "progress": "100%",
-  "created_at": 1788769450,
-  "completed_at": 1788769485,
-  "result": {
-    "audios": {
-      "lyrics": [
-        {
-          "lyrics": "[Verse 1]\nSalt on my shoulders\n...",
-          "title": "Wed to Ground"
-        }
-      ]
-    }
-  },
-  "urls": {
-    "get": "https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238",
-    "cancel": "https://api.qingbo.ai/v1/tasks/task-wave1789004688b950049238/cancel"
-  },
+  "progress": 100,
   "billing_status": "settled",
-  "cost": 11250
+  "cost_usd": 0.0225,
+  "result": {
+    "images": [],
+    "videos": [],
+    "audios": [
+      {
+        "url": "lyrics"
+      }
+    ]
+  },
+  "created_at": 1788769450,
+  "finished_at": 1788769485
 }
 ```
 
 </CodeGroup>
 
-`generate` 的产物在 `result.audios[]`：一次一首，`url` 是音频地址数组，`expires_at` 是链接过期时间。
+`generate` 的产物在 `result.audios[]`：一次一首，`url` 为音频地址字符串，完成后请及时下载转存。
 
 `lyrics` 不产出音频：歌词文本在 `result.audios.lyrics[]` 的 `lyrics` 字段里，同一元素还带 `title`，可以直接回填到 `generate` 的 `lyrics` 与 `title`。
 

@@ -24,7 +24,7 @@ curl https://api.qingbo.ai/v1/tasks \
 }'
 ```
 
-Poll the original task with [`GET /v1/tasks/{task_id}`](/en/api-reference/task/status). Check both `status` and `billing_status`. Output URLs are in `result.images[].url[]`; download them before expiration. A client timeout does not justify a new submission.
+Poll the original task with [`GET /v1/tasks/{task_id}`](/en/api-reference/task/status). Check both `status` and `billing_status`. Output URLs are in `result.images[].url`; download them before expiration. A client timeout does not justify a new submission.
 
 ## Accepted parameters
 
@@ -43,14 +43,14 @@ Exact pixel sizes and separately billed pre-moderation are not yet exposed.
 
 ## Billing
 
-Billed on actual modality-specific tokens, **not a fixed price per image**. USD per million tokens:
+Billed on actual modality-specific tokens, **not a fixed price per image**. Both models share the same text-input token rate, while `minimax-h3-image-highspeed` bills higher rates for image-input and image-output tokens than standard `minimax-h3-image`:
 
-| Model | Text input | Image input | Image output |
-|---|---:|---:|---:|
-| H3 Image | 2.4107139 | 1.6071426 | 4.0178574 |
-| H3 Image Highspeed | 2.4107139 | 3.2142861 | 8.0357139 |
+| Model ID | Metered dimensions | Notes |
+|---|---|---|
+| `minimax-h3-image` | Text input + image input + image output tokens | Standard generation tier |
+| `minimax-h3-image-highspeed` | Text input + image input + image output tokens | High-speed generation tier with higher image input/output rates |
 
-The quote is a reservation ceiling covering image count, prompt enhancement and references. Completion reconciles actual usage and refunds the difference, capped at the reserved amount.
+Submission holds a ceiling amount covering image count, prompt enhancement, and references. Completion reconciles actual usage and refunds the difference; the final USD charge is reported in `cost_usd` on the task response. Live per-token rates are available in the console's Model Market and via [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/en/api-reference/account/quote).
 
 ## Real outputs
 

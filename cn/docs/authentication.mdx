@@ -1,38 +1,50 @@
 ---
 title: "认证与密钥"
-description: "API 密钥管理与认证方式"
+description: "API 密钥认证方式、协议请求头与精细权限边界"
 ---
 
 ## 认证方式
 
-所有 清波 API 请求使用 Bearer Token 认证：
+所有模型调用接口均使用你在控制台创建的 WaveAPI API Key（`sk-...`）进行鉴权。门户网页会话或清波生态登录 Token 不能直接调用模型数据面接口。
+
+默认使用 HTTP Bearer Token：
 
 ```bash
 Authorization: Bearer YOUR_API_KEY
 ```
 
-## 获取 API Key
+各原生兼容入口还支持对应 SDK 的标准鉴权头：
+
+| 接口协议 | 基础路径 | 支持的鉴权方式 |
+|---|---|---|
+| OpenAI 兼容（Chat / Responses / Embeddings / Audio）与 `/v1/tasks` | `https://api.qingbo.ai/v1` | `Authorization: Bearer YOUR_API_KEY` |
+| Claude 原生 Messages（`/v1/messages`） | `https://api.qingbo.ai` | `x-api-key: YOUR_API_KEY` 或 `Authorization: Bearer YOUR_API_KEY` |
+| Gemini 原生（`/v1beta/models/*`） | `https://api.qingbo.ai/v1beta` | `x-goog-api-key: YOUR_API_KEY`、`Authorization: Bearer YOUR_API_KEY` 或查询参数 `?key=YOUR_API_KEY` |
+
+## 获取与管理 API Key
 
 <Steps>
-  <Step title="注册账户">
-    访问 [Dashboard](https://wave.qingbo.ai/dashboard/keys) 注册
+  <Step title="登录门户控制台">
+    访问 [密钥管理](https://wave.qingbo.ai/dashboard/keys) 并完成登录（支持清波账号 SSO、Google / GitHub、邮箱验证码与通行密钥）。
   </Step>
-  <Step title="创建密钥">
-    在密钥管理页面点击"创建新密钥"
+  <Step title="配置权限与额度边界">
+    点击「创建新密钥」，可设置过期时间、单把密钥美元消费上限、可用模型白名单与来源 IP 白名单。
   </Step>
-  <Step title="保存密钥">
-    复制并安全保存，密钥只显示一次
+  <Step title="保存明文密钥">
+    复制并安全保存 `sk-...` 明文。密钥创建后，用户列表与运营后台均只保留脱敏掩码，无法再次读取明文。
   </Step>
 </Steps>
 
+完整控制台操作见[门户控制台指南](/cn/guides/console)。
+
 ## Base URL
 
-```
+```text
 https://api.qingbo.ai/v1
 ```
 
-所有端点都基于此 URL。如果你已经在使用 OpenAI SDK，只需替换 `base_url` 即可。
+绝大多数 OpenAI 兼容客户端、异步任务 `/v1/tasks` 与账户余额查询均基于此地址。Claude Code 等 Anthropic 原生客户端的 `ANTHROPIC_BASE_URL` 填 `https://api.qingbo.ai`（不含 `/v1`）。
 
 <Warning>
-请勿在前端代码或公开仓库中暴露 API Key。
+请勿在前端代码、公开仓库或客户端日志中硬编码 API Key。生产环境建议为不同服务拆分独立密钥，并结合 IP 白名单、额度上限与 [`X-WaveAPI-Max-Cost-USD`](/cn/api-reference/account/quote) 单次预算保护头控制风险。
 </Warning>
