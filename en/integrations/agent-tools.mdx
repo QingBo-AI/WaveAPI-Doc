@@ -1,19 +1,19 @@
 ---
 title: "MCP & Skill"
-description: "Let Codex, Claude Code, Cursor and other agents find models, read parameters, get prices and submit image, video and audio tasks"
+description: "Let Codex, Claude Code, Cursor and other agents discover live models, inspect schemas, quote USD prices, check balance, submit media tasks and download artifacts"
 ---
 
-Let agents generate images, videos and audio with WaveAPI. To run Codex or Claude Code on WaveAPI text models, see [Codex](/en/integrations/codex) and [Claude Code](/en/integrations/claude-code).
+Let agents generate and edit images, videos and audio with WaveAPI v3. To run Codex or Claude Code on WaveAPI text models, see [Codex](/en/integrations/codex) and [Claude Code](/en/integrations/claude-code).
 
 Three ways to connect. Pick one per client:
 
 | Option | For | Needs |
 |---|---|---|
 | Remote MCP | Clients that support remote MCP (Codex, Claude Code, Cursor, …) | API key |
-| Agent Skill | Clients that support skills, or when you don't want to configure MCP | API key, Node.js 18+ |
+| Agent Skill | Clients that support skills, CLI scripts, or when you don't want to configure MCP | API key, Node.js 18+ |
 | AI docs | Agents that only read the docs and write calling code | Nothing |
 
-MCP and the skill call the same endpoints. Prices, validation and billing are the same as calling [`POST /v1/tasks`](/en/api-reference/task/submit) directly.
+MCP and the skill share WaveAPI v3's live catalog, strict parameter allowlist validation and unified task engine. Prices, validation and billing match calling [`POST /v1/tasks`](/en/api-reference/task/submit) directly.
 
 ## Set the API key
 
@@ -33,7 +33,7 @@ launchctl setenv WAVEAPI_API_KEY "$WAVEAPI_API_KEY"
 | Item | Value |
 |---|---|
 | URL | `https://api.qingbo.ai/v1/mcp` |
-| Transport | Streamable HTTP |
+| Transport | Streamable HTTP (stateless JSON response) |
 | Auth | `Authorization: Bearer <API key>` |
 
 <CodeGroup>
@@ -67,44 +67,47 @@ The Claude Code command uses single quotes, so `${WAVEAPI_API_KEY}` is stored as
 Test it with:
 
 ```text
-Use WaveAPI to list 5 video models. Don't generate anything.
+Use WaveAPI to list 5 video models (distinguishing official and -rev Economy routes). Don't generate anything.
 ```
 
 ### Tools
 
 | Tool | Does | Billed |
 |---|---|---|
-| `list_models` | Lists the image, video and audio models this key can use; filter by modality or keyword | No |
-| `get_model_docs` | Returns the model's documentation page as Markdown | No |
-| `get_model_schema` | Returns the model's capabilities (actions, parameters, allowed values, defaults, constraints) and list prices | No |
-| `estimate_cost` | Prices a request without creating a task | No |
-| `create_task` | Submits a generation task; same parameters as `POST /v1/tasks` | Yes |
-| `get_task` | Returns task status and results | No |
-| `cancel_task` | Cancels a queued task and refunds its reservation | No |
+| `list_models` | Lists live image, video and audio models this key can call via `/v1/tasks`; filter by modality, `variant` (`official` / `economy`), or keyword | No |
+| `get_model_docs` | Returns the model's live Markdown documentation page with workflow examples and special modes | No |
+| `get_model_schema` | Returns live capabilities (actions, parameter allowlist, enums, defaults, input limits) and sanitized retail USD list prices | No |
+| `estimate_cost` | Validates parameters fail-closed and calculates a USD price estimate using this key's group ratio without creating a task | No |
+| `create_task` | Submits an async generation task; same parameters as `POST /v1/tasks`, plus `idempotency_key`, `wait_seconds`, and `max_cost_usd` | Yes |
+| `get_task` | Returns task status, USD cost (`cost_usd`), `billing_status`, result URLs, and standardized `artifacts` when completed | No |
+| `get_task_artifacts` | Lists standardized downloadable artifacts (`key`, `type`, `mime_type`, signed `content_url`) for PNG/JPG/SVG/MP4/MP3 outputs | No |
+| `cancel_task` | Cancels a task not yet dispatched upstream and refunds its reservation (returns `task_not_cancellable` once accepted upstream) | No |
+| `get_balance` | Returns the account's available USD balance, cumulative spend, and total granted credit (`GET /v1/dashboard/billing/balance`) | No |
 
-- `create_task` accepts `idempotency_key`. Retrying with the same key and the same input does not create a second task.
-- `create_task` accepts `wait_seconds` (0–45). A task that finishes within that time returns its result directly.
-- `get_task` returns `terminal`, `should_poll` and `next_poll_after_seconds`. Result URLs expire at `expires_at` (Unix seconds) in `result`.
-- The cost fields `cost` and `pre_consumed_cost` are in quota. `cost_usd` and `pre_consumed_cost_usd` give the USD amounts.
+- `create_task` supports `idempotency_key` (`Idempotency-Key`): retries within 24 hours with identical input reuse the first task without double-charging; reusing a key with different input returns `409 idempotency_conflict`.
+- `create_task` supports `wait_seconds` (0–45, mapped to `Prefer: wait=N`) and `max_cost_usd` (mapped to `X-WaveAPI-Max-Cost-USD`, rejecting over-budget requests at zero cost).
+- `get_task` returns `cost_usd`, `billing_status` (`pending` / `settled`), `terminal`, `should_poll`, and `next_poll_after_seconds`. Result URLs are time-limited; download them promptly via `result` or `get_task_artifacts`.
+- Enabled, non-expired API keys with zero remaining quota can still call read-only discovery, balance, and existing task/artifact polling tools; creating new billed tasks enforces normal balance and quota limits.
 
-## Agent Skill
+## Agent Skill & Zero-Dependency CLI
 
 ```bash
 npx skills add QingBo-AI/skills --skill waveapi-media
 ```
 
-The skill ships a zero-dependency script that reads `WAVEAPI_API_KEY`; the client needs no MCP setup. See [waveapi-media](https://github.com/QingBo-AI/skills/tree/main/skills/waveapi-media).
+The skill ships a zero-dependency Node.js 18+ CLI (`scripts/waveapi.mjs`) that defaults to `POST /v1/mcp` with seamless v3 REST fallback (`--transport auto|mcp|rest`). It provides `models`, `inspect`, `docs`, `schema`, `quote`, `balance`, `create`, `generate` (with `--poll`, `--max-cost-usd`, and `--out DIR` automatic download), `task` / `status`, `artifacts`, `download` (atomic PNG/JPG/SVG/MP4/MP3 streaming), `cancel`, and `key`. See [waveapi-media](https://github.com/QingBo-AI/skills/tree/main/skills/waveapi-media).
 
 ## AI docs
 
 - Documentation index: [`https://docs.qingbo.dev/llms.txt`](https://docs.qingbo.dev/llms.txt)
-- Append `.md` to any page URL for its Markdown source, e.g. `https://docs.qingbo.dev/en/api-reference/video/seedance.md`
+- Append `.md` to any page URL for its Markdown source, e.g. `https://docs.qingbo.dev/en/api-reference/image/gemini/nano-banana-3.md` or `https://docs.qingbo.dev/en/api-reference/video/happywan.md`
+- Unauthenticated live catalog: `GET https://wave.qingbo.ai/api/qingbo/portal/catalog`; live quote: `POST https://wave.qingbo.ai/api/qingbo/portal/quote`
 - For chat apps without web access, paste [PROMPT.md](https://github.com/QingBo-AI/skills/blob/main/skills/waveapi-media/PROMPT.md) at the start of the chat
 
 ## Limits
 
 | Item | Rule |
 |---|---|
-| Models | Image, video and audio models called through `/v1/tasks`. For text models use the [OpenAI-compatible endpoints](/en/api-reference/text/overview) |
-| Media inputs | Public `http(s)` URLs, or `asset://` on models that support it. Local paths, `file://` and base64 are not accepted |
-| Model scope | Follows the API key's model restrictions |
+| Model scope | Live image, video and audio models executed through `/v1/tasks`, filtered by the API key's model limits and group permissions. Use protocol-native endpoints for text and synchronous speech models |
+| Official vs Economy isolation | Official models use canonical slugs; Economy routes carry the `-rev` suffix. Routing pools are strictly isolated with zero silent fallback |
+| Media inputs | Public `http(s)` URLs. Local paths and `file://` URIs are rejected; avoid large inline base64 data URIs over MCP (1 MiB request body limit) |
