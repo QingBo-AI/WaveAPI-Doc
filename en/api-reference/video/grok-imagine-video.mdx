@@ -4,7 +4,7 @@ description: "xAI Grok Imagine video generation: three models across the officia
 api: "POST https://api.qingbo.ai/v1/tasks"
 ---
 
-The xAI Grok Imagine video line offers three model IDs. The official `grok-imagine-video-1.5` reaches 1080p, starts at 1 second and takes multiple reference images; the official `grok-imagine-video` generates at 480p / 720p and adds a video edit action, `edit`; the economy `grok-imagine-video-1.5-rev` offers 480p / 720p only, starts at 6 seconds, and takes up to 7 reference images with no extra fee. For images, see [Grok Imagine Series](/en/api-reference/image/grok-imagine).
+The xAI Grok Imagine video line offers three model IDs. The official `grok-imagine-video-1.5` reaches 1080p, starts at 1 second and takes multiple reference images; the official `grok-imagine-video` generates at 480p / 720p and adds a video edit action, `edit`; the economy `grok-imagine-video-1.5-rev` supports 480p / 720p / 1080p, starts at 6 seconds, and takes up to 7 reference images with no extra fee. For images, see [Grok Imagine Series](/en/api-reference/image/grok-imagine).
 
 ## Quick start
 
@@ -99,7 +99,7 @@ A successful submission returns a `task_id`. Retrieve the result with [`GET /v1/
 </ParamField>
 
 <ParamField body="resolution" type="string" default="480p">
-  Output resolution. `grok-imagine-video-1.5` supports `480p`, `720p` and `1080p`; the other two models support `480p` and `720p`. No effect under `action: "edit"`, where the output keeps the source resolution (up to `720p`).
+  Output resolution. `grok-imagine-video-1.5` and `grok-imagine-video-1.5-rev` support `480p`, `720p` and `1080p`; `grok-imagine-video` supports `480p` and `720p`. No effect under `action: "edit"`, where the output keeps the source resolution (up to `720p`).
 </ParamField>
 
 <ParamField body="aspect_ratio" type="string">
@@ -142,7 +142,7 @@ Billing is **resolution tier × seconds**; each resolution tier has its own per-
 | `grok-imagine-video` · `generate` | `480p` / `720p` per-second rate × output seconds; reference images charged per image |
 | `grok-imagine-video` · `edit` | Edit per-second rate × actual output seconds + source-video per-second rate × source seconds |
 | `grok-imagine-video-1.5` · `generate` | `480p` / `720p` / `1080p` per-second rate × `duration`; reference images charged per image |
-| `grok-imagine-video-1.5-rev` · `generate` | `480p` / `720p` per-second rate × `duration`; no fee for reference images |
+| `grok-imagine-video-1.5-rev` · `generate` | `480p` / `720p` / `1080p` per-second rate × `duration`; no fee for reference images |
 
 `grok-imagine-video` freezes quota at submission (`edit` freezes at the duration cap) and settles on the actual result when the task completes, refunding the difference.
 
@@ -187,7 +187,7 @@ You are only billed for a successfully generated video. Failed and cancelled tas
 |---|---|---|---|---|
 | `grok-imagine-video` | `generate` `edit` | `480p` `720p` | 1–15; `edit` follows the source | Multiple, charged per image |
 | `grok-imagine-video-1.5` | `generate` | `480p` `720p` `1080p` | 1–15 | Multiple, charged per image |
-| `grok-imagine-video-1.5-rev` | `generate` | `480p` `720p` | 6–15 | Up to 7, no extra fee |
+| `grok-imagine-video-1.5-rev` | `generate` | `480p` `720p` `1080p` | 6–15 | Up to 7, no extra fee |
 
 Aspect ratio sets:
 
@@ -199,7 +199,7 @@ Aspect ratio sets:
 
 The economy model shares the task endpoint and the parameter names with the official ones. Four things differ:
 
-- **Resolution** — `1080p` exists only on `grok-imagine-video-1.5`; the economy model tops out at `720p`.
+- **Resolution** — `grok-imagine-video-1.5` and `grok-imagine-video-1.5-rev` both support `480p` / `720p` / `1080p`; `grok-imagine-video` tops out at `720p`.
 - **Duration** — the two official models start at 1 second, the economy model at 6 seconds; all cap at 15.
 - **Reference images** — both official models charge per image; `grok-imagine-video-1.5-rev` takes up to 7 with no extra fee.
 - **Video edit** — only `grok-imagine-video` supports `action: "edit"`.

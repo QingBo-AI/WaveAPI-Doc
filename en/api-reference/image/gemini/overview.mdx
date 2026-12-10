@@ -8,17 +8,23 @@ Nano Banana is Google's Gemini image model line. It comes in an official and an 
 ## Available models
 
 <CardGroup cols={2}>
+  <Card title="Nano Banana 3" href="/en/api-reference/image/gemini/nano-banana-3">
+    `gemini-nano-banana-3` — Flagship Official route: up to 8K, transparent PNG, batch upscale, masked inpainting, layer decomposition, layered SVG & web search, settled on actual token and search usage
+  </Card>
+  <Card title="Nano Banana 3 Economy" href="/en/api-reference/image/gemini/nano-banana-3-rev">
+    `gemini-nano-banana-3-rev` — Up to 8K, 14 aspect ratios, transparent PNG, batch upscale & web search at fixed per-image resolution tiers
+  </Card>
+  <Card title="Nano Banana 2.1" href="/en/api-reference/image/gemini/nano-banana-2-1">
+    `gemini-nano-banana-2.1` — Google's official API line, 1K–4K, billed from actual token usage, up to 4 images per request
+  </Card>
+  <Card title="Nano Banana 2.1 Economy" href="/en/api-reference/image/gemini/nano-banana-2-1-rev">
+    `gemini-nano-banana-2.1-rev` — 1K–4K at a fixed price per successful image
+  </Card>
   <Card title="Nano Banana Official" href="/en/api-reference/image/gemini/nano-banana">
     `gemini-3-pro-image` · `gemini-3.1-flash-image` · `gemini-3.1-flash-lite-image` — Google's official API line, billed from actual token usage
   </Card>
   <Card title="Nano Banana Economy" href="/en/api-reference/image/gemini/nano-banana-rev">
     `gemini-3-pro-image-rev` · `gemini-3.1-flash-image-rev` · `gemini-3.1-flash-lite-image-rev` · `gemini-2.5-flash-image-preview-rev` — a fixed price per successful image
-  </Card>
-  <Card title="Nano Banana 2.1" href="/en/api-reference/image/gemini/nano-banana-2-1">
-    `gemini-nano-banana-2.1` — Google's official API line, billed from actual token usage, up to 4 images per request
-  </Card>
-  <Card title="Nano Banana 2.1 Economy" href="/en/api-reference/image/gemini/nano-banana-2-1-rev">
-    `gemini-nano-banana-2.1-rev` — a fixed price per successful image
   </Card>
 </CardGroup>
 
@@ -26,13 +32,14 @@ Nano Banana is Google's Gemini image model line. It comes in an official and an 
 
 | Need | Recommended model | Why |
 |---|---|---|
-| A fixed per-image price before submission | Any economy tier | Resolution is the only billing dimension, and reference images add no fee |
-| Cost that follows actual usage | Any official tier | Billed from text and image tokens |
-| Complex instructions and accurate text rendering | `gemini-3-pro-image` or `gemini-3-pro-image-rev` | The flagship tier, up to 4K |
-| Extreme banner ratios (`1:4`, `8:1`, …) | `gemini-3.1-flash-image` or `gemini-3.1-flash-image-rev` | Only the fast tier offers those four ratios |
-| Web search to ground the image | `gemini-3.1-flash-image` or `gemini-3.1-flash-image-rev` | Only the fast tier accepts `google_search` |
-| Several images in one request | `gemini-nano-banana-2.1` | Up to 4 images per request; every other model returns one |
-| Low latency at a fixed 1K | `gemini-3.1-flash-lite-image` or `gemini-3.1-flash-lite-image-rev` | 1K output only, no `resolution` parameter |
+| Up to 8K ultra-HD, transparent PNG, or batch upscaling | `gemini-nano-banana-3` or `gemini-nano-banana-3-rev` | Native `1k`–`8k`, true-alpha transparent PNGs, and 1–14 image batch `upscale` |
+| Layered vector SVG, layer decomposition, or masked inpainting | `gemini-nano-banana-3` | Official-only `task: "svg"`, `layer_decomposition`, and `mask_url` |
+| Fixed per-image price locked before submission | Any Economy tier (recommended: `gemini-nano-banana-3-rev`) | Flat resolution-tiered pricing with no extra charge for references or search |
+| Cost that tracks actual token usage | Any Official tier (recommended: `gemini-nano-banana-3`) | Billed from actual text/image tokens and executed search queries |
+| Extreme banner ratios (`1:4`, `8:1`, …) | `gemini-nano-banana-3` / `3-rev`, `2.1`, or `gemini-3.1-flash-image` | Nano Banana 3 supports all 14 ratios across every resolution |
+| Web and image search grounding | `gemini-nano-banana-3` / `3-rev` or `gemini-3.1-flash-image` / `-rev` | Supports `google_search` and `google_image_search` |
+| Several images in one request (`n: 1–4`) | `gemini-nano-banana-3` (1K–4K) or `gemini-nano-banana-2.1` | Up to 4 images per request; Economy standard generation returns 1 |
+| Low latency at a fixed 1K | `gemini-3.1-flash-lite-image` or `gemini-3.1-flash-lite-image-rev` | Fixed 1K output with the lowest latency and unit cost |
 
 <Note>
 The two lines never switch automatically: the model ID selects the line, and its own page is authoritative for the parameters it accepts.
@@ -44,10 +51,10 @@ The two lines never switch automatically: the model ID selects the line, and its
 |---|---|
 | Endpoint | `POST /v1/tasks` (async task, see [Task system](/en/docs/task-system)) |
 | Actions | `generate` text-to-image · `edit` reference-image editing (requires `image_urls`) |
-| Output count | One image per request (up to 4 on `gemini-nano-banana-2.1`) |
+| Output count | 1 image on Economy standard calls (or input count on `upscale`); up to 4 on `gemini-nano-banana-3` (1K–4K) and `2.1` |
 | Reference images | Up to 14 (`gemini-2.5-flash-image-preview-rev` leaves the ceiling to the upstream model) |
-| Aspect ratios | 15 on the fast tier and Nano Banana 2.1, 11 on every other tier, default `1:1` |
-| Not supported | `mask_url`, `quality`, `seed` |
+| Aspect ratios | `auto` + 14 ratios on Nano Banana 3 / 2.1 and the fast tier; `auto` + 10 on other tiers |
+| Masking & vector layers | `gemini-nano-banana-3` supports `mask_url`, `layer_decomposition`, and `svg`; other tiers do not support `mask_url`, and no tier accepts `quality` or `seed` |
 
 The differences are concentrated in **billing** and in the **resolutions** each tier offers — see "Choose a line" above.
 
@@ -58,11 +65,11 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
   -H "Authorization: Bearer $WAVE_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gemini-3-pro-image",
+    "model": "gemini-nano-banana-3",
     "action": "generate",
     "prompt": "A celadon teacup on an oak table, natural window light, product photography",
     "aspect_ratio": "1:1",
-    "resolution": "1k",
+    "resolution": "2k",
     "n": 1
   }'
 ```
@@ -71,10 +78,12 @@ A successful submission returns a `task_id`. Retrieve the result with [`GET /v1/
 
 ## Related
 
-- [Nano Banana Official](/en/api-reference/image/gemini/nano-banana)
-- [Nano Banana Economy](/en/api-reference/image/gemini/nano-banana-rev)
+- [Nano Banana 3](/en/api-reference/image/gemini/nano-banana-3)
+- [Nano Banana 3 Economy](/en/api-reference/image/gemini/nano-banana-3-rev)
 - [Nano Banana 2.1](/en/api-reference/image/gemini/nano-banana-2-1)
 - [Nano Banana 2.1 Economy](/en/api-reference/image/gemini/nano-banana-2-1-rev)
+- [Nano Banana Official](/en/api-reference/image/gemini/nano-banana)
+- [Nano Banana Economy](/en/api-reference/image/gemini/nano-banana-rev)
 - [Submit Task](/en/api-reference/task/submit)
 - [Query Task Status](/en/api-reference/task/status)
 - [Task System](/en/docs/task-system)

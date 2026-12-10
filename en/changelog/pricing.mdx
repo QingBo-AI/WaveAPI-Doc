@@ -2,6 +2,33 @@
 title: "Pricing Updates"
 ---
 
+<Update label="2026-12-10" description="Nano Banana 3 launch pricing & Grok video 1080p tier">
+**Nano Banana 3 Official & Economy Launch Pricing; `grok-imagine-video-1.5-rev` 1080p Tier Rate**
+
+- **`gemini-nano-banana-3` (Official — settled on actual tokens + search queries)**:
+
+| Metered Component | Rate (USD) | Reference Estimate |
+|---|---|---|
+| Text input / Image input | **\$1.35 / 1M tokens** | ~70–2,240 tokens per reference image depending on `media_resolution` |
+| Text output (Thinking & SVG code) | **\$6.75 / 1M tokens** | Layered SVG deposit hold **~\$0.0454** (reconciled on actual output) |
+| Image output | **\$27.00 / 1M tokens** | Typical image output cost: 1K **~\$0.0302** \| 2K **~\$0.0454** \| 4K **~\$0.1021** \| 8K **~\$0.3062** |
+| Web / Image Search grounding | **\$16.80 / 1,000 queries** (**\$0.0168 / query**) | Billed only when `google_search` / `google_image_search` executes a query |
+
+- **`gemini-nano-banana-3-rev` (Economy — fixed per-image resolution tiers)**:
+
+| Model ID | 1K (Default) | 2K | 4K | 8K | Reference Images & Search Grounding |
+|---|---|---|---|---|---|
+| `gemini-nano-banana-3-rev` | **\$0.015 / image** | **\$0.018 / image** | **\$0.023 / image** | **\$0.026 / image** | Included at no extra charge |
+
+- **`grok-imagine-video-1.5-rev` 1080p tier pricing**:
+
+| Model ID | 480p | 720p | 1080p (Added) | Reference Images |
+|---|---|---|---|---|
+| `grok-imagine-video-1.5-rev` | \$0.011475 / s | \$0.02151 / s | **\$0.0394 / s** | Free (up to 7 images) |
+
+See [Nano Banana 3](/en/api-reference/image/gemini/nano-banana-3), [Nano Banana 3 Economy](/en/api-reference/image/gemini/nano-banana-3-rev), and [Grok Imagine Video Series](/en/api-reference/video/grok-imagine-video).
+</Update>
+
 <Update label="2026-12-08" description="HappyWan & Prime launch pricing">
 **Alibaba Omni-Modal Video `happywan` & `happywan-prime` Launch Rates (USD / second)**
 

@@ -4,7 +4,7 @@ description: "xAI Grok Imagine 视频生成：官方版与经济版共三个模�
 api: "POST https://api.qingbo.ai/v1/tasks"
 ---
 
-xAI 的 Grok Imagine 视频线，共三个模型 ID。官方版 `grok-imagine-video-1.5` 最高 1080p、时长从 1 秒起，可传多张参考图；官方版 `grok-imagine-video` 支持 480p / 720p 生成，另有视频编辑动作 `edit`；经济版 `grok-imagine-video-1.5-rev` 只有 480p / 720p、时长从 6 秒起，最多 7 张参考图且不加价。图像生成见 [Grok Imagine 系列](/cn/api-reference/image/grok-imagine)。
+xAI 的 Grok Imagine 视频线，共三个模型 ID。官方版 `grok-imagine-video-1.5` 最高 1080p、时长从 1 秒起，可传多张参考图；官方版 `grok-imagine-video` 支持 480p / 720p 生成，另有视频编辑动作 `edit`；经济版 `grok-imagine-video-1.5-rev` 支持 480p / 720p / 1080p、时长从 6 秒起，最多 7 张参考图且不加价。图像生成见 [Grok Imagine 系列](/cn/api-reference/image/grok-imagine)。
 
 ## 快速开始
 
@@ -99,7 +99,7 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 </ParamField>
 
 <ParamField body="resolution" type="string" default="480p">
-  输出分辨率。`grok-imagine-video-1.5` 支持 `480p`、`720p`、`1080p`；其余两个模型支持 `480p` 和 `720p`。`action: "edit"` 不生效，输出沿用源视频分辨率（最高 `720p`）。
+  输出分辨率。`grok-imagine-video-1.5` 与 `grok-imagine-video-1.5-rev` 支持 `480p`、`720p`、`1080p`；`grok-imagine-video` 支持 `480p` 和 `720p`。`action: "edit"` 不生效，输出沿用源视频分辨率（最高 `720p`）。
 </ParamField>
 
 <ParamField body="aspect_ratio" type="string">
@@ -142,7 +142,7 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 | `grok-imagine-video` · `generate` | `480p` / `720p` 每秒价 × 输出秒数；参考图按张另计 |
 | `grok-imagine-video` · `edit` | 编辑档每秒价 × 实际输出秒数 + 源视频每秒价 × 源视频秒数 |
 | `grok-imagine-video-1.5` · `generate` | `480p` / `720p` / `1080p` 每秒价 × `duration`；参考图按张另计 |
-| `grok-imagine-video-1.5-rev` · `generate` | `480p` / `720p` 每秒价 × `duration`；参考图不加价 |
+| `grok-imagine-video-1.5-rev` · `generate` | `480p` / `720p` / `1080p` 每秒价 × `duration`；参考图不加价 |
 
 `grok-imagine-video` 提交时冻结额度（`edit` 按时长上限冻结），完成后按实际生成结果结算退差。
 
@@ -187,7 +187,7 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 |---|---|---|---|---|
 | `grok-imagine-video` | `generate` `edit` | `480p` `720p` | 1–15；`edit` 跟随源视频 | 可传多张，按张另计 |
 | `grok-imagine-video-1.5` | `generate` | `480p` `720p` `1080p` | 1–15 | 可传多张，按张另计 |
-| `grok-imagine-video-1.5-rev` | `generate` | `480p` `720p` | 6–15 | 最多 7 张，不加价 |
+| `grok-imagine-video-1.5-rev` | `generate` | `480p` `720p` `1080p` | 6–15 | 最多 7 张，不加价 |
 
 画幅取值集合：
 
@@ -199,7 +199,7 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 
 经济版和官方版共用同一个任务接口、同一套参数名，差别集中在四处：
 
-- **分辨率**：`1080p` 只有 `grok-imagine-video-1.5` 有，经济版最高 `720p`。
+- **分辨率**：`grok-imagine-video-1.5` 与 `grok-imagine-video-1.5-rev` 均支持 `480p` / `720p` / `1080p`；`grok-imagine-video` 最高 `720p`。
 - **时长**：官方两个模型从 1 秒起，经济版从 6 秒起，上限都是 15 秒。
 - **参考图**：官方两个模型按张另计；`grok-imagine-video-1.5-rev` 最多 7 张，不加价。
 - **视频编辑**：只有 `grok-imagine-video` 支持 `action: "edit"`。

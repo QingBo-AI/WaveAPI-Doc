@@ -169,10 +169,12 @@
                     "root": "cn/api-reference/image/gemini/overview",
                     "expanded": true,
                     "pages": [
-                      "cn/api-reference/image/gemini/nano-banana",
-                      "cn/api-reference/image/gemini/nano-banana-rev",
+                      "cn/api-reference/image/gemini/nano-banana-3",
+                      "cn/api-reference/image/gemini/nano-banana-3-rev",
                       "cn/api-reference/image/gemini/nano-banana-2-1",
-                      "cn/api-reference/image/gemini/nano-banana-2-1-rev"
+                      "cn/api-reference/image/gemini/nano-banana-2-1-rev",
+                      "cn/api-reference/image/gemini/nano-banana",
+                      "cn/api-reference/image/gemini/nano-banana-rev"
                     ]
                   },
                   {
@@ -381,10 +383,12 @@
                     "root": "en/api-reference/image/gemini/overview",
                     "expanded": true,
                     "pages": [
-                      "en/api-reference/image/gemini/nano-banana",
-                      "en/api-reference/image/gemini/nano-banana-rev",
+                      "en/api-reference/image/gemini/nano-banana-3",
+                      "en/api-reference/image/gemini/nano-banana-3-rev",
                       "en/api-reference/image/gemini/nano-banana-2-1",
-                      "en/api-reference/image/gemini/nano-banana-2-1-rev"
+                      "en/api-reference/image/gemini/nano-banana-2-1-rev",
+                      "en/api-reference/image/gemini/nano-banana",
+                      "en/api-reference/image/gemini/nano-banana-rev"
                     ]
                   },
                   {

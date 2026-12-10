@@ -1,0 +1,225 @@
+---
+title: "Nano Banana 3 经济版"
+description: "Nano Banana 3 经济线路：最高 8K 输出、14 种画幅、透明 PNG、批量超分与联网搜索，按成功交付张数固定阶梯计费"
+api: "POST https://api.qingbo.ai/v1/tasks"
+---
+
+Nano Banana 3 经济版（`gemini-nano-banana-3-rev`）提供 Google Nano Banana 3 的文生图、最多 14 张参考图融合编辑、真 Alpha 通道透明 PNG、1–14 张批量超分放大（`task: "upscale"`）与联网/搜图增强能力，覆盖 `1k`、`2k`、`4k`、`8k` 四档分辨率与全部 14 种固定画幅（加 `auto`），按**成功交付图片张数固定阶梯计费**。需要单次生成多张（`n: 1–4`）、分层矢量 SVG、图层拆解或蒙版局部重绘时，请使用 [Nano Banana 3 官方版](/cn/api-reference/image/gemini/nano-banana-3)。
+
+<Note>
+经济版（`gemini-nano-banana-3-rev`）与官方版（`gemini-nano-banana-3`）运行在严格隔离的路由池上，不会自动互相切换：请求里的 `model` 决定所走线路与计费规则。
+</Note>
+
+## 快速开始
+
+<CodeGroup>
+
+```bash 文生图与透明背景
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: nb3-rev-t2i-001" \
+  -d '{
+    "model": "gemini-nano-banana-3-rev",
+    "action": "generate",
+    "prompt": "磨砂半透明立体玻璃奖杯，极简工业设计，纯净边缘，无底座阴影",
+    "aspect_ratio": "1:1",
+    "resolution": "4k",
+    "background": "transparent",
+    "output_format": "png"
+  }'
+```
+
+```bash 8K 多图参考编辑
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: nb3-rev-edit-001" \
+  -d '{
+    "model": "gemini-nano-banana-3-rev",
+    "action": "edit",
+    "prompt": "将图 1 的人物置于图 2 的雪山木屋露台场景中，保持五官与服装材质一致，傍晚自然光",
+    "image_urls": [
+      "https://cdn.example.com/character.png",
+      "https://cdn.example.com/cabin-scene.png"
+    ],
+    "aspect_ratio": "16:9",
+    "resolution": "8k",
+    "media_resolution": "ultra_high"
+  }'
+```
+
+```bash 批量超分放大
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: nb3-rev-upscale-001" \
+  -d '{
+    "model": "gemini-nano-banana-3-rev",
+    "action": "edit",
+    "task": "upscale",
+    "image_urls": [
+      "https://cdn.example.com/product-01.jpg",
+      "https://cdn.example.com/product-02.jpg"
+    ],
+    "resolution": "4k"
+  }'
+```
+
+```bash 联网搜索与长条画幅
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: nb3-rev-search-001" \
+  -d '{
+    "model": "gemini-nano-banana-3-rev",
+    "action": "generate",
+    "prompt": "俯瞰现代滨海城市地标天际线全景信息长卷，水彩手绘插画风",
+    "aspect_ratio": "8:1",
+    "resolution": "2k",
+    "thinking_level": "high",
+    "google_search": true,
+    "google_image_search": true
+  }'
+```
+
+</CodeGroup>
+
+提交成功后返回 `task_id`。用 [`GET /v1/tasks/{task_id}`](/cn/api-reference/task/status) 查询结果，也可以用 [`Prefer: wait`](/cn/api-reference/task/submit#请求内等待prefer-wait) 在一次调用里等待，或配置 Webhook。
+
+## 请求参数
+
+<ParamField body="model" type="string" required>
+  固定为 `gemini-nano-banana-3-rev`。
+</ParamField>
+
+<ParamField body="action" type="string" default="generate">
+  - `generate`：文生图
+  - `edit`：多图参考编辑或批量超分放大（必须提供 `image_urls`）
+</ParamField>
+
+<ParamField body="prompt" type="string">
+  画面描述或编辑指令，支持中英文。常规文生图与参考图编辑必填；批量超分（`task: "upscale"`）时可省略。
+</ParamField>
+
+<ParamField body="image_urls" type="string[]">
+  参考图或待超分图片数组，最多 **14 张**（单张不超过 20 MB，支持公网 HTTPS URL 或 Base64 Data URI）。`action: "edit"` 与 `task: "upscale"` 时必填；常规编辑下参考图不额外收费。
+</ParamField>
+
+<ParamField body="aspect_ratio" type="string" default="auto">
+  画面宽高比，支持 `auto` 与 14 种固定比例：`auto`、`1:1`、`2:3`、`3:2`、`3:4`、`4:3`、`4:5`、`5:4`、`9:16`、`16:9`、`21:9`、`1:4`、`4:1`、`1:8`、`8:1`。
+
+  经济版在 `1k`、`2k`、`4k`、`8k` 全部分辨率下均支持 `1:4`、`4:1`、`1:8`、`8:1` 超长横竖幅。
+</ParamField>
+
+<ParamField body="resolution" type="string" default="1k">
+  输出分辨率档位，大小写不敏感：`1k`、`2k`、`4k` 或 `8k`（传 `"1K"`–`"8K"` 等效）。
+
+  - 常规生成与编辑默认 `1k`
+  - 批量超分（`task: "upscale"`）仅支持 `2k`、`4k`、`8k`，未传或传 `1k` 时自动按 `2k` 输出；其中 `8k` 超分要求每张输入图总像素大于 `2,097,152`（约 2MP）
+</ParamField>
+
+<ParamField body="background" type="string" default="auto">
+  背景透明度控制：`auto`、`opaque`（不透明）或 `transparent`（透明背景，配合 `output_format: "png"` 输出带真 Alpha 通道的透明 PNG）。
+</ParamField>
+
+<ParamField body="output_format" type="string" default="png">
+  输出文件格式：`png` 或 `jpeg`。分层矢量 `svg` 仅 [Nano Banana 3 官方版](/cn/api-reference/image/gemini/nano-banana-3)支持。
+</ParamField>
+
+<ParamField body="task" type="string">
+  专项模式：经济版支持 `upscale`（批量超分放大，一次可传入 1–14 张 `image_urls` 放大至 `2k` / `4k` / `8k`）。不传则为常规文生图或图像编辑。
+</ParamField>
+
+<ParamField body="thinking_level" type="string" default="medium">
+  生成前构图与指令推理深度：`minimal`、`medium`（默认）或 `high`。经济版开启 `high` 不影响单张固定价格。
+</ParamField>
+
+<ParamField body="media_resolution" type="string" default="high">
+  参考图视觉编码精度：`low`、`medium`、`high`（默认）或 `ultra_high`。经济版调高视觉编码精度不额外加价。
+</ParamField>
+
+<ParamField body="google_search" type="boolean" default="false">
+  开启联网搜索增强。经济版按固定张价计费，开启搜索不另收检索附加费。
+</ParamField>
+
+<ParamField body="google_image_search" type="boolean" default="false">
+  开启图片搜索增强。
+</ParamField>
+
+通用的 `callback_url`、`callback_events`、`Prefer: wait`、`Idempotency-Key` 和费用上限请求头（`X-WaveAPI-Max-Cost-USD`）见[提交任务](/cn/api-reference/task/submit)。
+
+<Warning>
+经济版常规出图固定每次返回 1 张图，不接受 `n`、`mask_url`、`layer_decomposition`、`task: "svg"`、`output_format: "svg"`、`quality` 或 `seed`；传入未声明字段会在扣费前直接返回 `400`（`X-WaveAPI-Billing-Status: not_started`）。需要上述独占能力时请改用 [`gemini-nano-banana-3`](/cn/api-reference/image/gemini/nano-banana-3)。
+</Warning>
+
+## 限制
+
+| 条件 | 限制 |
+|---|---|
+| 常规生成与编辑输出张数 | 每次请求固定返回 1 张图（不接受 `n` 参数） |
+| `action: "edit"` | 编辑图片需要至少一张参考图 |
+| `image_urls` 数量与体积 | 最多 14 张，单张不超过 20 MB（HTTPS URL 或 Base64 Data URI） |
+| `task: "upscale"` | 一次可批量超分 1–14 张图，支持 `2k`（默认）/ `4k` / `8k`；`8k` 超分要求输入图总像素 > `2,097,152` |
+| 官方版独占能力 | 分层 `svg`、`mask_url` 局部重绘与 `layer_decomposition` 图层拆解仅官方版支持 |
+
+## 计费
+
+经济版按**成功交付图片张数 × 输出分辨率阶梯单价**固定结算：
+
+- `1k`、`2k`、`4k`、`8k` 四档各对应一个固定单张价格（未传 `resolution` 时按默认 `1k` 档计费；`task: "upscale"` 未传时按默认 `2k` 档计费）。
+- 常规生成与编辑固定按 1 张计费；参考图张数（最多 14 张）、提示词长度、`thinking_level`、`media_resolution` 以及 `google_search` / `google_image_search` **均不额外加价**，提交前即可精确锁定费用。
+- 批量超分（`task: "upscale"`）按实际传入并成功超分交付的图片张数（1–14 张）乘以目标分辨率档位单价计费。
+
+<Note>
+各档实时单价见 [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/cn/api-reference/account/quote) 或控制台「模型市场」（目录 `price_config.image_prices` 按 `1k`、`2k`、`4k`、`8k` 分键）。
+
+单次调用的实际美元扣费见任务响应里的 `cost_usd`（6 位小数 USD）。任务失败、取消或无可用图片返回时全额退款。
+</Note>
+
+## 响应
+
+```json 任务完成
+{
+  "task_id": "task-wave1792104850b950030002",
+  "model": "gemini-nano-banana-3-rev",
+  "action": "generate",
+  "status": "completed",
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.023,
+  "result": {
+    "images": [
+      {
+        "url": "https://cdn.example.com/output/task-wave1792104850b950030002.png"
+      }
+    ],
+    "videos": [],
+    "audios": []
+  },
+  "created_at": 1792104850,
+  "finished_at": 1792104872
+}
+```
+
+`result.images[].url` 返回生成的图片地址字符串（批量超分时按输入顺序返回多张），完成后请及时下载转存。完整字段说明见[查询任务状态](/cn/api-reference/task/status)。
+
+## 与官方线路的区别
+
+| 对比维度 | 经济版（本页） | [官方版](/cn/api-reference/image/gemini/nano-banana-3) |
+|---|---|---|
+| 模型 ID | `gemini-nano-banana-3-rev` | `gemini-nano-banana-3` |
+| 计费方式 | 按 `1k` / `2k` / `4k` / `8k` 固定张价阶梯结算 | 按实际分模态 token + 联网搜索次数结算 |
+| 参考图与联网附加费 | 不另收费（含在单张固定价内） | 按图片输入 token 与实际检索次数计费 |
+| 常规单次输出张数 | 固定 1 张（不传 `n`） | `1k`–`4k` 支持 `n: 1–4`，`8k` 固定 1 张 |
+| 透明 PNG / 14 种画幅 / 批量超分 | 支持 | 支持 |
+| 分层矢量 `svg` / `mask_url` / `layer_decomposition` | 不支持 | 支持 |
+
+## 相关文档
+
+- [Gemini 图像系列](/cn/api-reference/image/gemini/overview)
+- [Nano Banana 3 官方版](/cn/api-reference/image/gemini/nano-banana-3)
+- [Nano Banana 2.1 经济版](/cn/api-reference/image/gemini/nano-banana-2-1-rev)
+- [实时报价与预算保护](/cn/api-reference/account/quote)
+- [提交任务](/cn/api-reference/task/submit)
+- [查询任务状态](/cn/api-reference/task/status)

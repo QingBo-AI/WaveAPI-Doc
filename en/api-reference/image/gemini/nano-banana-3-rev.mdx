@@ -1,0 +1,225 @@
+---
+title: "Nano Banana 3 Economy"
+description: "Nano Banana 3 Economy route: up to 8K output, 14 aspect ratios, transparent PNG, batch upscale and web search, billed at fixed per-image resolution tiers"
+api: "POST https://api.qingbo.ai/v1/tasks"
+---
+
+Nano Banana 3 Economy (`gemini-nano-banana-3-rev`) delivers Google Nano Banana 3 text-to-image generation, up to 14-image reference editing, true-alpha transparent PNGs, 1–14 image batch super-resolution upscaling (`task: "upscale"`), and web/image search grounding across `1k`, `2k`, `4k`, and `8k` resolutions and all 14 fixed aspect ratios (plus `auto`), billed at **fixed tiered rates per successfully delivered image**. When you need multi-image generation (`n: 1–4`), layered vector SVG, multi-layer decomposition, or masked local inpainting, use [Nano Banana 3 Official](/en/api-reference/image/gemini/nano-banana-3).
+
+<Note>
+Economy (`gemini-nano-banana-3-rev`) and Official (`gemini-nano-banana-3`) run on physically isolated routing pools and never switch automatically: the `model` field in your request determines the route and billing contract.
+</Note>
+
+## Quick start
+
+<CodeGroup>
+
+```bash Text-to-image & transparent PNG
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: nb3-rev-t2i-001" \
+  -d '{
+    "model": "gemini-nano-banana-3-rev",
+    "action": "generate",
+    "prompt": "Frosted translucent glass trophy, minimalist industrial design, crisp edges, no base shadow",
+    "aspect_ratio": "1:1",
+    "resolution": "4k",
+    "background": "transparent",
+    "output_format": "png"
+  }'
+```
+
+```bash 8K multi-reference edit
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: nb3-rev-edit-001" \
+  -d '{
+    "model": "gemini-nano-banana-3-rev",
+    "action": "edit",
+    "prompt": "Place the character from image 1 onto the alpine cabin terrace in image 2, preserving facial identity and coat fabric under twilight natural lighting",
+    "image_urls": [
+      "https://cdn.example.com/character.png",
+      "https://cdn.example.com/cabin-scene.png"
+    ],
+    "aspect_ratio": "16:9",
+    "resolution": "8k",
+    "media_resolution": "ultra_high"
+  }'
+```
+
+```bash Batch upscale
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: nb3-rev-upscale-001" \
+  -d '{
+    "model": "gemini-nano-banana-3-rev",
+    "action": "edit",
+    "task": "upscale",
+    "image_urls": [
+      "https://cdn.example.com/product-01.jpg",
+      "https://cdn.example.com/product-02.jpg"
+    ],
+    "resolution": "4k"
+  }'
+```
+
+```bash Search grounding & banner ratio
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: nb3-rev-search-001" \
+  -d '{
+    "model": "gemini-nano-banana-3-rev",
+    "action": "generate",
+    "prompt": "Panoramic aerial coastal skyline landmark scroll illustration in hand-painted watercolor style",
+    "aspect_ratio": "8:1",
+    "resolution": "2k",
+    "thinking_level": "high",
+    "google_search": true,
+    "google_image_search": true
+  }'
+```
+
+</CodeGroup>
+
+A successful submission returns a `task_id`. Poll [`GET /v1/tasks/{task_id}`](/en/api-reference/task/status), wait inline with [`Prefer: wait`](/en/api-reference/task/submit#in-request-waiting-prefer-wait), or configure a webhook.
+
+## Request parameters
+
+<ParamField body="model" type="string" required>
+  Fixed to `gemini-nano-banana-3-rev`.
+</ParamField>
+
+<ParamField body="action" type="string" default="generate">
+  - `generate` — Text-to-image generation
+  - `edit` — Multi-reference image editing or batch upscaling (`image_urls` required)
+</ParamField>
+
+<ParamField body="prompt" type="string">
+  Image description or editing instruction in English or Chinese. Required for standard generation and editing; optional and ignored during batch upscaling (`task: "upscale"`).
+</ParamField>
+
+<ParamField body="image_urls" type="string[]">
+  Reference or input images array, up to **14 images** (each ≤ 20 MB, publicly reachable HTTPS URL or Base64 Data URI). Required for `action: "edit"` and `task: "upscale"`; reference images add no extra fee during editing.
+</ParamField>
+
+<ParamField body="aspect_ratio" type="string" default="auto">
+  Aspect ratio — `auto` plus 14 fixed ratios: `auto`, `1:1`, `2:3`, `3:2`, `3:4`, `4:3`, `4:5`, `5:4`, `9:16`, `16:9`, `21:9`, `1:4`, `4:1`, `1:8`, `8:1`.
+
+  All 14 ratios (including extreme banner ratios `1:4`, `4:1`, `1:8`, `8:1`) are supported across `1k`, `2k`, `4k`, and `8k`.
+</ParamField>
+
+<ParamField body="resolution" type="string" default="1k">
+  Output resolution tier (case-insensitive): `1k`, `2k`, `4k`, or `8k` (`"1K"`–`"8K"` accepted equivalently).
+
+  - Standard generation and editing default to `1k`
+  - Batch upscaling (`task: "upscale"`) supports `2k`, `4k`, and `8k` (defaulting to `2k` if omitted or set to `1k`); `8k` upscaling requires each input image to exceed `2,097,152` pixels (~2MP)
+</ParamField>
+
+<ParamField body="background" type="string" default="auto">
+  Background alpha mode: `auto`, `opaque`, or `transparent` (`transparent` with `output_format: "png"` produces a true alpha-channel transparent PNG).
+</ParamField>
+
+<ParamField body="output_format" type="string" default="png">
+  Output format: `png` or `jpeg`. Layered vector `svg` is exclusive to [Nano Banana 3 Official](/en/api-reference/image/gemini/nano-banana-3).
+</ParamField>
+
+<ParamField body="task" type="string">
+  Specialized task mode: Economy supports `upscale` (batch super-resolution upscaling of 1–14 images in `image_urls` to `2k`, `4k`, or `8k`). Omit for standard generation or editing.
+</ParamField>
+
+<ParamField body="thinking_level" type="string" default="medium">
+  Multimodal reasoning depth prior to rendering: `minimal`, `medium` (default), or `high`. Choosing `high` adds no extra charge on the Economy route.
+</ParamField>
+
+<ParamField body="media_resolution" type="string" default="high">
+  Reference-image visual encoding fidelity: `low`, `medium`, `high` (default), or `ultra_high`. Higher fidelity tiers add no extra charge on Economy.
+</ParamField>
+
+<ParamField body="google_search" type="boolean" default="false">
+  Enable live web search grounding. Included in the fixed per-image Economy price with no separate per-query surcharge.
+</ParamField>
+
+<ParamField body="google_image_search" type="boolean" default="false">
+  Enable image search visual grounding.
+</ParamField>
+
+See [Submit Task](/en/api-reference/task/submit) for `callback_url`, `callback_events`, `Prefer: wait`, `Idempotency-Key`, and the `X-WaveAPI-Max-Cost-USD` Spend Guard header.
+
+<Warning>
+Economy returns 1 image per standard generation/edit call and rejects `n`, `mask_url`, `layer_decomposition`, `task: "svg"`, `output_format: "svg"`, `quality`, and `seed` with `400` prior to billing (`X-WaveAPI-Billing-Status: not_started`). Use [`gemini-nano-banana-3`](/en/api-reference/image/gemini/nano-banana-3) when you need those Official-only capabilities.
+</Warning>
+
+## Limits
+
+| Condition | Limit |
+|---|---|
+| Standard generation & edit output count | One image per request (`n` parameter is unsupported) |
+| `action: "edit"` | Add at least one reference image to edit |
+| `image_urls` count and size | Up to 14 images, ≤ 20 MB each (HTTPS URL or Base64 Data URI) |
+| `task: "upscale"` | Batch upscales 1–14 images per call at `2k` (default), `4k`, or `8k`; `8k` upscale requires input pixels > `2,097,152` |
+| Official-only capabilities | Layered `svg`, `mask_url` inpainting, and `layer_decomposition` are supported on Official only |
+
+## Pricing
+
+The Economy route settles at a **fixed tiered price per successfully delivered image**:
+
+- `1k`, `2k`, `4k`, and `8k` each have one flat per-image price (omitting `resolution` bills at default `1k`; `task: "upscale"` without `resolution` defaults to `2k`).
+- Standard generation and editing always bill for 1 image — reference image count (up to 14), prompt length, `thinking_level`, `media_resolution`, and `google_search` / `google_image_search` **add no extra fee**, locking deterministic cost upfront.
+- Batch upscaling (`task: "upscale"`) bills the number of upscaled output images delivered (1–14) multiplied by the target resolution tier rate.
+
+<Note>
+Live tier rates are available via [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/en/api-reference/account/quote) and the console's Model Market (`price_config.image_prices` is keyed by `1k`, `2k`, `4k`, and `8k`).
+
+The final USD charge is reported in `cost_usd` (6-decimal USD) on the task response. Failed, cancelled, or empty-output tasks are refunded in full.
+</Note>
+
+## Response
+
+```json Completed task
+{
+  "task_id": "task-wave1792104850b950030002",
+  "model": "gemini-nano-banana-3-rev",
+  "action": "generate",
+  "status": "completed",
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.023,
+  "result": {
+    "images": [
+      {
+        "url": "https://cdn.example.com/output/task-wave1792104850b950030002.png"
+      }
+    ],
+    "videos": [],
+    "audios": []
+  },
+  "created_at": 1792104850,
+  "finished_at": 1792104872
+}
+```
+
+`result.images[].url` returns each generated image URL string (in input order for batch upscaling); download and archive the files promptly after completion. See [Query Task Status](/en/api-reference/task/status) for the full field reference.
+
+## Official vs Economy
+
+| Dimension | Economy (this page) | [Official](/en/api-reference/image/gemini/nano-banana-3) |
+|---|---|---|
+| Model ID | `gemini-nano-banana-3-rev` | `gemini-nano-banana-3` |
+| Billing model | Fixed per-image tiers across `1k` / `2k` / `4k` / `8k` | Actual modality tokens + search query count |
+| Reference & search fees | Included at no extra charge | Metered by image input tokens and search queries |
+| Standard output count | Fixed at 1 image (`n` omitted) | `n: 1–4` at `1k`–`4k`; 1 at `8k` |
+| Transparent PNG / 14 ratios / batch `upscale` | Supported | Supported |
+| Layered `svg` / `mask_url` / `layer_decomposition` | Unsupported | Supported |
+
+## Related
+
+- [Gemini Image Series](/en/api-reference/image/gemini/overview)
+- [Nano Banana 3 Official](/en/api-reference/image/gemini/nano-banana-3)
+- [Nano Banana 2.1 Economy](/en/api-reference/image/gemini/nano-banana-2-1-rev)
+- [Real-Time Quote & Spend Guard](/en/api-reference/account/quote)
+- [Submit Task](/en/api-reference/task/submit)
+- [Query Task Status](/en/api-reference/task/status)

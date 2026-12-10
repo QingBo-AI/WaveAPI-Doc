@@ -8,17 +8,23 @@ Nano Banana 是 Google Gemini 的图像模型线，在这里有官方版和经�
 ## 可用模型
 
 <CardGroup cols={2}>
+  <Card title="Nano Banana 3" href="/cn/api-reference/image/gemini/nano-banana-3">
+    `gemini-nano-banana-3`——新一代旗舰官方版，最高 8K、透明 PNG、批量超分、蒙版重绘、图层拆解、分层 SVG 与联网搜索，按实际 token 与搜索次数结算
+  </Card>
+  <Card title="Nano Banana 3 经济版" href="/cn/api-reference/image/gemini/nano-banana-3-rev">
+    `gemini-nano-banana-3-rev`——最高 8K、14 种画幅、透明 PNG、批量超分与联网搜索，按成功交付张数固定阶梯计费
+  </Card>
+  <Card title="Nano Banana 2.1" href="/cn/api-reference/image/gemini/nano-banana-2-1">
+    `gemini-nano-banana-2.1`——Google 官方 API 线路，1K–4K，按实际 token 用量结算，单次最多 4 张
+  </Card>
+  <Card title="Nano Banana 2.1 经济版" href="/cn/api-reference/image/gemini/nano-banana-2-1-rev">
+    `gemini-nano-banana-2.1-rev`——1K–4K，按成功出图的固定张价结算
+  </Card>
   <Card title="Nano Banana 官方版" href="/cn/api-reference/image/gemini/nano-banana">
     `gemini-3-pro-image` · `gemini-3.1-flash-image` · `gemini-3.1-flash-lite-image`——Google 官方 API 线路，按实际 token 用量结算
   </Card>
   <Card title="Nano Banana 经济版" href="/cn/api-reference/image/gemini/nano-banana-rev">
     `gemini-3-pro-image-rev` · `gemini-3.1-flash-image-rev` · `gemini-3.1-flash-lite-image-rev` · `gemini-2.5-flash-image-preview-rev`——按成功出图的固定张价结算
-  </Card>
-  <Card title="Nano Banana 2.1" href="/cn/api-reference/image/gemini/nano-banana-2-1">
-    `gemini-nano-banana-2.1`——Google 官方 API 线路，按实际 token 用量结算，单次最多 4 张
-  </Card>
-  <Card title="Nano Banana 2.1 经济版" href="/cn/api-reference/image/gemini/nano-banana-2-1-rev">
-    `gemini-nano-banana-2.1-rev`——按成功出图的固定张价结算
   </Card>
 </CardGroup>
 
@@ -26,13 +32,14 @@ Nano Banana 是 Google Gemini 的图像模型线，在这里有官方版和经�
 
 | 需求 | 推荐模型 | 原因 |
 |---|---|---|
-| 提交前确定单张费用 | 经济版任一档 | 分辨率是唯一计费维度，参考图不加价 |
-| 费用随实际用量浮动 | 官方版任一档 | 按文本与图像 token 结算 |
-| 复杂指令、精确文字渲染 | `gemini-3-pro-image` 或 `gemini-3-pro-image-rev` | 旗舰档，最高 4K |
-| 极端长条画幅（`1:4` `8:1` 等） | `gemini-3.1-flash-image` 或 `gemini-3.1-flash-image-rev` | 只有快速档支持这 4 种画幅 |
-| 联网检索辅助出图 | `gemini-3.1-flash-image` 或 `gemini-3.1-flash-image-rev` | 只有快速档接受 `google_search` |
-| 一次生成多张 | `gemini-nano-banana-2.1` | 单次最多 4 张，其余模型每次 1 张 |
-| 低延迟、固定 1K 出图 | `gemini-3.1-flash-lite-image` 或 `gemini-3.1-flash-lite-image-rev` | 只输出 1K，不接受 `resolution` |
+| 最高 8K 超清、透明 PNG 或批量超分 | `gemini-nano-banana-3` 或 `gemini-nano-banana-3-rev` | 原生支持 `1k`–`8k`、真 Alpha 透明 PNG 与 1–14 张批量超分 |
+| 分层矢量 SVG、图层拆解或蒙版局部重绘 | `gemini-nano-banana-3` | 官方版独占 `task: "svg"`、`layer_decomposition` 与 `mask_url` |
+| 提交前锁定单张固定费用 | 经济版任一档（推荐 `gemini-nano-banana-3-rev`） | 按输出分辨率固定阶梯计费，参考图与联网检索不额外加价 |
+| 费用随实际用量精细浮动 | 官方版任一档（推荐 `gemini-nano-banana-3`） | 按实际文本/图像 token 与检索次数结算 |
+| 极端长条画幅（`1:4` `8:1` 等） | `gemini-nano-banana-3` / `3-rev`、`2.1` 或 `gemini-3.1-flash-image` | Nano Banana 3 全分辨率均开放 14 种比例 |
+| 联网与搜图增强出图 | `gemini-nano-banana-3` / `3-rev` 或 `gemini-3.1-flash-image` / `-rev` | 支持 `google_search` 与 `google_image_search` |
+| 一次生成多张（`n: 1–4`） | `gemini-nano-banana-3`（1K–4K）或 `gemini-nano-banana-2.1` | 单次最多 4 张，经济版常规出图固定 1 张 |
+| 低延迟、固定 1K 轻量出图 | `gemini-3.1-flash-lite-image` 或 `gemini-3.1-flash-lite-image-rev` | 固定输出 1K，延迟与单价最低 |
 
 <Note>
 两条线路不会自动互相切换：模型 ID 决定走哪条线路，参数以该线路的页面为准。
@@ -44,10 +51,10 @@ Nano Banana 是 Google Gemini 的图像模型线，在这里有官方版和经�
 |---|---|
 | 端点 | `POST /v1/tasks`（异步任务，见[任务系统](/cn/docs/task-system)） |
 | 动作 | `generate` 文生图 · `edit` 参考图编辑（必须带 `image_urls`） |
-| 每次输出 | 1 张（`gemini-nano-banana-2.1` 最多 4 张） |
+| 每次输出 | 经济版常规 1 张（超分按输入张数）；`gemini-nano-banana-3`（1K–4K）与 `2.1` 最多 4 张 |
 | 参考图 | 最多 14 张（`gemini-2.5-flash-image-preview-rev` 的张数上限由上游决定） |
-| 画面比例 | 快速档与 Nano Banana 2.1 为 15 种，其余各档 11 种，默认 `1:1` |
-| 不支持 | `mask_url`、`quality`、`seed` |
+| 画面比例 | Nano Banana 3 / 2.1 与快速档支持 `auto` + 14 种比例，其余各档 `auto` + 10 种 |
+| 蒙版与分层能力 | `gemini-nano-banana-3` 支持 `mask_url`、`layer_decomposition` 与 `svg`；其余各档不支持 `mask_url`，全系不支持 `quality`、`seed` |
 
 差异集中在**计费方式**和各档的**分辨率**上，见「如何选择」。
 
@@ -58,11 +65,11 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
   -H "Authorization: Bearer $WAVE_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gemini-3-pro-image",
+    "model": "gemini-nano-banana-3",
     "action": "generate",
     "prompt": "青瓷茶杯放在原木桌面上，窗边自然光，产品摄影",
     "aspect_ratio": "1:1",
-    "resolution": "1k",
+    "resolution": "2k",
     "n": 1
   }'
 ```
@@ -71,10 +78,12 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 
 ## 相关文档
 
-- [Nano Banana 官方版](/cn/api-reference/image/gemini/nano-banana)
-- [Nano Banana 经济版](/cn/api-reference/image/gemini/nano-banana-rev)
+- [Nano Banana 3](/cn/api-reference/image/gemini/nano-banana-3)
+- [Nano Banana 3 经济版](/cn/api-reference/image/gemini/nano-banana-3-rev)
 - [Nano Banana 2.1](/cn/api-reference/image/gemini/nano-banana-2-1)
 - [Nano Banana 2.1 经济版](/cn/api-reference/image/gemini/nano-banana-2-1-rev)
+- [Nano Banana 官方版](/cn/api-reference/image/gemini/nano-banana)
+- [Nano Banana 经济版](/cn/api-reference/image/gemini/nano-banana-rev)
 - [提交任务](/cn/api-reference/task/submit)
 - [查询任务状态](/cn/api-reference/task/status)
 - [任务系统](/cn/docs/task-system)

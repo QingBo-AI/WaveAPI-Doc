@@ -17,7 +17,7 @@ See [Task System](/en/docs/task-system) for the complete task state machine and 
 
 <CardGroup cols={2}>
   <Card title="Gemini Image Series" href="/en/api-reference/image/gemini/overview">
-    Official Nano Banana tiers and Nano Banana 2.1 billed from actual token usage; Economy (`-rev`) tiers at fixed per-image pricing, up to 14 reference images
+    Nano Banana 3 (up to 8K, transparent PNG, batch upscale, layered SVG & layer decomposition), 2.1, and Official tiers settled on actual token usage; Economy (`-rev`) tiers at fixed per-image pricing, up to 14 references
   </Card>
   <Card title="GPT Image Series" href="/en/api-reference/image/gpt-image/overview">
     Official GPT Image 2 / 2.5 / 2.6 routes settled on actual token usage (masked inpainting & transparency); Economy (`-rev`) routes at fixed `1k` / `2k` / `4k` per-image pricing
@@ -133,7 +133,8 @@ Poll [`GET /v1/tasks/{task_id}`](/en/api-reference/task/status) until `status` i
 |---|---|---|
 | **Text-to-Image (T2I)** | `prompt` only | All image models |
 | **Multi-Reference Editing & Fusion** | `image_urls` + `action: "edit"` | Seedream 5.5 & 5.0 / Kling Image 4.0 / Gemini / GPT Image / MAI-Image / FLUX 3 / Wan / Qwen / Grok |
-| **Masked Inpainting** | `image_urls` + `mask_url` + `action: "edit"` | [GPT Image Official](/en/api-reference/image/gpt-image/overview) models (unsupported on GPT Image Economy and Nano Banana Economy routes) |
+| **Masked Inpainting** | `image_urls` + `mask_url` + `action: "edit"` | [GPT Image Official](/en/api-reference/image/gpt-image/overview) models and [Nano Banana 3 Official](/en/api-reference/image/gemini/nano-banana-3) (unsupported on Economy routes) |
+| **Batch Upscale / Layered SVG / Layers** | `task: "upscale"` / `task: "svg"` / `layer_decomposition: true` | [Nano Banana 3 Series](/en/api-reference/image/gemini/nano-banana-3) (`svg` and layer decomposition are Official-only) |
 | **Webpage & E-Commerce Long Layouts** | `kling-image-4.0-long-image` + `length` / `image_with_roles` | [Kling Image 4.0 Series](/en/api-reference/image/kling-image) |
 | **Sequential Sets & Bbox Editing** | `enable_sequential: true` or `bbox_list` | [Wan Image Series](/en/api-reference/image/wan-image) |
 
@@ -141,7 +142,7 @@ Poll [`GET /v1/tasks/{task_id}`](/en/api-reference/task/status) until `status` i
 
 - **Plural media arrays**: Always pass `image_urls` as a string array (`["https://..."]` even for one image).
 - **Unified `aspect_ratio` and `resolution`**: Vendor-internal parameter names are normalized automatically.
-- **Unified `mask_url`**: Used for masked inpainting on Official GPT Image models.
+- **Unified `mask_url`**: Used for masked inpainting on Official GPT Image models and Official Nano Banana 3.
 
 ## Related Documentation
 

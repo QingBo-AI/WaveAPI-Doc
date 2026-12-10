@@ -2,6 +2,33 @@
 title: "价格调整"
 ---
 
+<Update label="2026-12-10" description="Nano Banana 3 首发定价与 Grok 视频 1080p 阶梯价">
+**Nano Banana 3 官方版与经济版首发定价；`grok-imagine-video-1.5-rev` 新增 1080p 档位费率**
+
+- **`gemini-nano-banana-3`（官方版，按实际 Token + 联网搜索次数结算）**：
+
+| 计费分项 | 单价（USD） | 参考折算说明 |
+|---|---|---|
+| 文本输入 / 图片输入 | **\$1.35 / 1M tokens** | 图片输入单张约 70–2,240 tokens（随 `media_resolution` 变化） |
+| 文本输出（含 Thinking / SVG 代码） | **\$6.75 / 1M tokens** | 分层 SVG 预留押金约 **~\$0.0454**（按实际产出结算退差） |
+| 图片输出 | **\$27.00 / 1M tokens** | 单张图像输出参考价：1K **~\$0.0302**｜2K **~\$0.0454**｜4K **~\$0.1021**｜8K **~\$0.3062** |
+| 联网搜索 / 搜图附加费 | **\$16.80 / 1,000 次**（**\$0.0168 / 次**） | 仅在开启 `google_search` / `google_image_search` 并实际触发检索时收取 |
+
+- **`gemini-nano-banana-3-rev`（经济版，按成功交付张数固定阶梯计费）**：
+
+| 模型 ID | 1K（默认） | 2K | 4K | 8K | 参考图与联网搜索附加费 |
+|---|---|---|---|---|---|
+| `gemini-nano-banana-3-rev` | **\$0.015 / 张** | **\$0.018 / 张** | **\$0.023 / 张** | **\$0.026 / 张** | 免费（已含在单张固定价内） |
+
+- **`grok-imagine-video-1.5-rev` 补齐 `1080p` 阶梯单价**：
+
+| 模型 ID | 480p | 720p | 1080p（新增） | 参考图附加费 |
+|---|---|---|---|---|
+| `grok-imagine-video-1.5-rev` | \$0.011475 / 秒 | \$0.02151 / 秒 | **\$0.0394 / 秒** | 免费（最多 7 张） |
+
+参数与计费口径详见 [Nano Banana 3](/cn/api-reference/image/gemini/nano-banana-3)、[Nano Banana 3 经济版](/cn/api-reference/image/gemini/nano-banana-3-rev) 与 [Grok Imagine Video 系列](/cn/api-reference/video/grok-imagine-video)。
+</Update>
+
 <Update label="2026-12-08" description="HappyWan 与 Prime 首发定价">
 **阿里云全模态视频 `happywan` 与 `happywan-prime` 上线定价（USD / 秒）**
 
