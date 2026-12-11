@@ -46,7 +46,7 @@ WaveAPI enforces clean, canonical model slugs across all endpoints and never exp
 | **Usage-metered image** | Holds an estimated amount on submit, then settles on actual text input + image input + image output tokens upon completion | Official GPT Image, Official Nano Banana, MAI-Image, MiniMax H3 Image |
 | **Per-image flat rate** | Billed per delivered image × resolution/quality tier (some models add a per-reference-image fee) | `-rev` Economy image tiers, Seedream, FLUX, Qwen Image, Wan Image, Kling Image |
 | **Video per-second / per-clip / token** | Resolution tier × output seconds (plus input video seconds where applicable), flat per-clip rate, or video completion tokens | HappyWan, Seedance, Veo 3.1, Kling, Vidu, MiniMax H3, Hailuo, Omni |
-| **Audio per-char / minute / action** | TTS per input character, STT per audio minute, music per action (`generate`, `lyrics`, `extend`, etc.) | TTS, Whisper / GPT-4o Transcribe, Suno, Flow Music |
+| **Audio per-char / duration / action** | TTS per input character, STT and multimodal audio/dubbing/stems per audio duration, music per action (`generate`, `lyrics`, `extend`, etc.) | Seed Audio 1.5, TTS, Whisper / GPT-4o Transcribe, Suno, Flow Music |
 
 ## Supported Model Categories
 
@@ -60,8 +60,8 @@ WaveAPI enforces clean, canonical model slugs across all endpoints and never exp
   <Card title="Video Generation" icon="video" href="/en/api-reference/video/overview">
     HappyWan / Prime, Seedance 2.0 / 2.5, Veo 3.1, Kling 3.0 / 4.0, Vidu Q4, MiniMax H3, Wan 3.0, Gemini Omni 1.2, and more
   </Card>
-  <Card title="Audio Processing" icon="headphones" href="/en/api-reference/audio/tts">
-    GPT-4o mini TTS, Whisper / GPT-4o Transcribe, Suno V6, Flow Music
+  <Card title="Audio Processing" icon="headphones" href="/en/api-reference/audio/seed-audio">
+    Seed Audio 1.5, GPT-4o mini TTS, Whisper / GPT-4o Transcribe, Suno V6, Flow Music
   </Card>
 </CardGroup>
 

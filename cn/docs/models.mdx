@@ -46,7 +46,7 @@ WaveAPI 全站对外遵循统一的模型标识（Slug）规范，隐藏上游�
 | **图像 Token 用量计费** | 提交时按预估用量冻结，完成后按实际文本输入 + 图片输入 + 图片输出 Token 结算退差 | GPT Image 官方版、Nano Banana 官方版、MAI-Image、MiniMax H3 Image |
 | **图像按张计费** | 按成功出图张数 × 分辨率/画质档位固定单价计费（部分模型参考图按张另计） | `-rev` 经济版图像、Seedream、FLUX、Qwen Image、Wan Image、Kling Image 等 |
 | **视频按秒 / 整片 / Token 计费** | 按分辨率档 × 输出秒数（带参考/编辑视频时部分模型加计输入视频秒数）、整片固定价或视频输出 Token 结算 | HappyWan、Seedance、Veo 3.1、Kling、Vidu、MiniMax H3、Hailuo、Omni 等 |
-| **音频按字符 / 分钟 / 动作计费** | TTS 按输入字符数、转写按音频时长、音乐生成按动作（`generate` / `lyrics` / `extend` 等）计费 | TTS、Whisper / GPT-4o Transcribe、Suno、Flow Music |
+| **音频按字符 / 时长 / 动作计费** | TTS 按输入字符数、转写与多模态声轨/配音/分轨按音频时长、音乐生成按动作（`generate` / `lyrics` / `extend` 等）计费 | Seed Audio 1.5、TTS、Whisper / GPT-4o Transcribe、Suno、Flow Music |
 
 ## 支持的模型类别
 
@@ -60,8 +60,8 @@ WaveAPI 全站对外遵循统一的模型标识（Slug）规范，隐藏上游�
   <Card title="视频生成" icon="video" href="/cn/api-reference/video/overview">
     HappyWan / Prime、Seedance 2.0 / 2.5、Veo 3.1、Kling 3.0 / 4.0、Vidu Q4、MiniMax H3、Wan 3.0、Gemini Omni 1.2 等
   </Card>
-  <Card title="音频处理" icon="headphones" href="/cn/api-reference/audio/tts">
-    GPT-4o mini TTS、Whisper / GPT-4o Transcribe、Suno V6、Flow Music
+  <Card title="音频处理" icon="headphones" href="/cn/api-reference/audio/seed-audio">
+    Seed Audio 1.5、GPT-4o mini TTS、Whisper / GPT-4o Transcribe、Suno V6、Flow Music
   </Card>
 </CardGroup>
 

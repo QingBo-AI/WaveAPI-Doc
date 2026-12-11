@@ -2,6 +2,16 @@
 title: "Model Updates"
 ---
 
+<Update label="2026-12-11" description="Seed Audio 1.5 launch">
+**ByteDance Multimodal Audio Model `seed-audio-1.5` Live**
+
+- **Audio · ByteDance**: Launched `seed-audio-1.5` (Seed Audio 1.5, Official route) on `POST /v1/tasks`, supporting up to **6 minutes** of multimodal audio generation and processing settled on exact millisecond output duration (`duration_ms`):
+  - **Text-to-audio & multimodal reference scoring (`generate`)**: Sub-second `[0.5s:6s]` timeline markers, up to 6 reference audio clips (`@音频1` voice references), 1 mood reference image, or 1 reference video for synchronized soundtrack generation, with `mp3` / `wav` / `pcm` / `ogg_opus` output and sample rate, speech tempo, loudness, and pitch controls.
+  - **30-language video dubbing & translation (`dubbing`)**: Re-voices dialogue across 30 target languages while preserving original BGM and ambient SFX, supporting up to 20 glossary entries or custom translated SRT subtitles, plus optional composite muxed video and timed subtitle outputs via `include`.
+  - **Natural-language stem separation (`separate`)**: Extracts vocals/dialogue, BGM, targeted SFX, or specific speakers into up to 6 isolated tracks per call.
+- **Docs**: [Seed Audio 1.5](/en/api-reference/audio/seed-audio)
+</Update>
+
 <Update label="2026-12-10" description="Nano Banana 3 launch & Grok video 1080p">
 **Google Nano Banana 3 Official & Economy Live; `grok-imagine-video-1.5-rev` Adds 1080p**
 

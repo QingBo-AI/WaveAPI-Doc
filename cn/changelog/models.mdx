@@ -2,6 +2,16 @@
 title: "模型动态"
 ---
 
+<Update label="2026-12-11" description="Seed Audio 1.5 上线">
+**字节跳动多模态音频模型 `seed-audio-1.5` 正式上线**
+
+- **音频 · 字节跳动**：上线 `seed-audio-1.5`（Seed Audio 1.5，官方标准线路），统一走 `POST /v1/tasks`，支持单次最长 **6 分钟**多模态音频生成与处理，按实际输出 `duration_ms` 毫秒级精准结算：
+  - **文生声轨与音/图/视参考（`generate`）**：支持 `[0.5s:6s]` 精确时间戳编排、最多 6 段参考音频（`@音频1` 引用音色）、单张视觉意境参考图或 1 段参考视频同步配乐，可选 `mp3` / `wav` / `pcm` / `ogg_opus` 及采样率、语速、响度、音高调节。
+  - **30 语种视频配音与翻译（`dubbing`）**：保留原视频背景音乐与环境音效，将人声对白译配为中、英、日、韩、西、葡、法、德、阿等 30 种目标语言，支持最多 20 组专有术语表或自定义译文 SRT 字幕，并可通过 `include: ["video_url", "subtitles.srt"]` 一步输出合成配音视频与双语字幕。
+  - **自然语言多轨分轨（`separate`）**：按提示词从混音中分离对白、背景乐、音效或指定说话人，单次最多输出 6 条独立音轨。
+- **文档**：[Seed Audio 1.5](/cn/api-reference/audio/seed-audio)
+</Update>
+
 <Update label="2026-12-10" description="Nano Banana 3 上线与 Grok 视频 1080p 支持">
 **Google Nano Banana 3 官方版与经济版正式上线；`grok-imagine-video-1.5-rev` 开放 1080p**
 

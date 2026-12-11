@@ -1,0 +1,313 @@
+---
+title: "Seed Audio 1.5"
+description: "字节跳动统一多模态音频创作模型：文生声轨与音效、音图视多模态参考、30 语种视频配音翻译与最多 6 轨音频分轨，按实际输出毫秒时长结算"
+api: "POST https://api.qingbo.ai/v1/tasks"
+---
+
+`seed-audio-1.5`（Seed Audio 1.5）是字节跳动推出的统一多模态音频生成与处理模型，通过异步任务接口 `POST /v1/tasks` 提供三大动作（四种计费工作流）：
+
+- **文生音频与音/图参考生成（`action: "generate"`）**：支持最长 **6 分钟**单次音频生成、精确到秒小数位的时间戳编排（如 `[0.5s:6s]`）、最多 6 段参考音频（通过 `@音频1` 引用音色）或 1 张意境参考图。
+- **视频参考生声轨（`action: "generate"` + `video_urls`）**：根据输入视频画面节奏自动匹配环境音、动作音效与背景配乐，并可选合成回原视频。
+- **30 语种视频配音与翻译（`action: "dubbing"`）**：自动识别视频原声对白并翻译配音为目标语种，同时保留原片背景音乐与环境音效，支持术语表或自定义译文字幕。
+- **多轨音频分轨提取（`action: "separate"`）**：按自然语言提示词从混音中分离人声对白、背景音乐、特定环境音效或指定说话人，单次最多输出 **6 条独立音轨**。
+
+## 快速开始
+
+<CodeGroup>
+
+```bash 时间戳文生声轨与音效
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: seed-audio-t2a-001" \
+  -d '{
+    "model": "seed-audio-1.5",
+    "action": "generate",
+    "prompt": "[0s:3.5s] 深夜咖啡馆窗外淅沥雨声与清脆风铃声 [3.5s:15s] 温暖慵懒的木吉他与大提琴轻柔合奏",
+    "output_format": "mp3",
+    "audio_config": {
+      "sample_rate": 44100
+    }
+  }'
+```
+
+```bash 音色参考与对白编排
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: seed-audio-ref-001" \
+  -d '{
+    "model": "seed-audio-1.5",
+    "action": "generate",
+    "prompt": "使用 @音频1 的温和男声播讲：「欢迎来到新一期科技播客」，背景伴随轻微磁带底噪与轻快合成器铺底",
+    "audio_urls": [
+      "https://cdn.example.com/host-voice-sample.wav"
+    ],
+    "output_format": "wav",
+    "audio_config": {
+      "sample_rate": 48000,
+      "speech_rate": 5,
+      "loudness_rate": 10
+    }
+  }'
+```
+
+```bash 视频参考生成同步声轨
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: seed-audio-v2a-001" \
+  -d '{
+    "model": "seed-audio-1.5",
+    "action": "generate",
+    "prompt": "为画面匹配真实脚步声、海浪拍岸环境音与恢弘弦乐渐强配乐",
+    "video_urls": [
+      "https://cdn.example.com/silent-coastal-shot.mp4"
+    ],
+    "include": ["video_url"],
+    "output_format": "mp3"
+  }'
+```
+
+```bash 30 语种视频配音翻译
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: seed-audio-dub-001" \
+  -d '{
+    "model": "seed-audio-1.5",
+    "action": "dubbing",
+    "video_urls": [
+      "https://cdn.example.com/product-keynote-zh.mp4"
+    ],
+    "dubbing_config": {
+      "target_language": "en",
+      "dialogue_enhancement": "medium",
+      "glossaries": [
+        { "source": "清波", "target": "QingBo" },
+        { "source": "算力网关", "target": "AI Gateway" }
+      ]
+    },
+    "include": ["video_url", "subtitles.srt", "subtitles_source.srt"]
+  }'
+```
+
+```bash 自然语言音频分轨
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: seed-audio-sep-001" \
+  -d '{
+    "model": "seed-audio-1.5",
+    "action": "separate",
+    "prompt": "分别提取纯净人声对白、背景音乐和环境音效三条音轨",
+    "audio_urls": [
+      "https://cdn.example.com/interview-mix.mp3"
+    ],
+    "output_format": "wav"
+  }'
+```
+
+</CodeGroup>
+
+提交成功后返回 `task_id`。用 [`GET /v1/tasks/{task_id}`](/cn/api-reference/task/status) 查询任务进度与音频结果，也可配合 [`Prefer: wait`](/cn/api-reference/task/submit#请求内等待prefer-wait) 在单次请求内等待，或通过 [`GET /v1/tasks/{task_id}/artifacts`](/cn/api-reference/task/artifacts) 获取包含合成视频在内的全部产物。
+
+## 请求参数
+
+<ParamField body="model" type="string" required>
+  固定为 `seed-audio-1.5`（仅官方标准线路，无 `-rev` 经济版）。
+</ParamField>
+
+<ParamField body="action" type="string" default="generate">
+  任务模式（与 `task_type` 等效，传其一即可）：
+  - `generate`：文生音频、参考音频/参考图生声轨，或配合 `video_urls` 生成视频同步配乐与音效
+  - `separate`：自然语言音频分轨提取（必须提供 1 段 `audio_urls`）
+  - `dubbing`：多语种视频配音与翻译（必须提供 1 段 `video_urls` 及 `dubbing_config`）
+</ParamField>
+
+<ParamField body="task_type" type="string" default="generate">
+  与 `action` 等效的模式字段，取值 `generate`、`separate` 或 `dubbing`。同时传入时以 `task_type` 为准。
+</ParamField>
+
+<ParamField body="prompt" type="string">
+  创作或分轨指令，最长 **10,000 字符**。`generate` 与 `separate` 模式必填；`dubbing` 模式无需传入（传入也会被自动忽略）：
+  - **`generate` 模式**：支持用 `[起始秒:结束秒]` 精确编排时间轴（如 `[0.5s:6s]`、`[2.7s:5.7s]`），并支持用 `@音频1`、`@音频2` 对应引用 `audio_urls` 中第 1、第 2 段参考音频的音色或声学特征；单次生成最长 **6 分钟**。
+  - **`separate` 模式**：用自然语言描述需要提取的目标声轨（如人声/对白、背景音乐、特定环境音效或指定说话人），单次最多提取 **6 条音轨**。
+</ParamField>
+
+<ParamField body="audio_urls" type="string[]">
+  输入或参考音频数组：
+  - `generate`：可选，最多 **6 段**；支持公网 HTTPS 音频 URL、Base64 Data URI 或预设音色标识（`speaker://...`）
+  - `separate`：**必填**，且仅限 **1 段**待分轨源音频
+  - `dubbing`：不支持，请勿传入
+
+  <Note>
+  WaveAPI 通过 `/v1/tasks` 原生支持在 `audio_urls` 中直传公网音频 URL、Base64 Data URI 与预设音色 `speaker://...`，暂未开放独立的托管音色增删查改端点。
+  </Note>
+</ParamField>
+
+<ParamField body="image_urls" type="string[]">
+  视觉意境参考图数组，最多 **1 张**（HTTPS URL 或 Base64 Data URI）。仅在 `generate` 模式下可用，且**与 `audio_urls`、`video_urls` 互斥**（传入 `image_urls` 时请勿同时传音频或视频参考）。
+</ParamField>
+
+<ParamField body="video_urls" type="string[]">
+  参考或待配音视频数组，最多 **1 段**公网可访问视频链接：
+  - `generate`：可选；传入后按视频画面生成同步配乐与音效（计费进入 `reference_video` 档位）
+  - `dubbing`：**必填**，作为待翻译与配音的源视频
+  - `separate`：不支持，请勿传入
+</ParamField>
+
+<ParamField body="output_format" type="string" default="mp3">
+  输出音频编码格式：`mp3`（默认）、`wav`、`pcm` 或 `ogg_opus`。
+</ParamField>
+
+<ParamField body="audio_config" type="object">
+  音频采样与声学调节参数对象。
+
+  <Expandable title="audio_config 字段说明">
+    <ParamField body="audio_config.sample_rate" type="number">
+      输出音频采样率（Hz，如 `24000`、`44100`、`48000`），`generate`、`separate`、`dubbing` 三种模式均支持。
+    </ParamField>
+    <ParamField body="audio_config.speech_rate" type="number">
+      语速调节，范围 `-50` 至 `100`（`0` 为标准语速），仅 `generate` 模式生效。
+    </ParamField>
+    <ParamField body="audio_config.loudness_rate" type="number">
+      响度调节，范围 `-50` 至 `100`（`0` 为标准响度），仅 `generate` 模式生效。
+    </ParamField>
+    <ParamField body="audio_config.pitch_rate" type="number">
+      音高调节，范围 `-12` 至 `12`（`0` 为原调），仅 `generate` 模式生效。
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="dubbing_config" type="object">
+  视频配音与翻译配置对象，`action: "dubbing"` 时必填。
+
+  <Expandable title="dubbing_config 字段说明">
+    <ParamField body="dubbing_config.target_language" type="string" required>
+      目标译配语言代码，支持 **30 种语言**：`zh`、`en`、`ja`、`ko`、`th`、`vi`、`id`、`ms`、`fil`、`hi`、`ar`、`tr`、`ru`、`de`、`fr`、`it`、`es-ES`、`es-MX`、`pt-BR`、`pt-PT`、`nl`、`pl`、`sv`、`no`、`da`、`fi`、`cs`、`hu`、`ro`、`el`。
+    </ParamField>
+    <ParamField body="dubbing_config.glossaries" type="object[]">
+      专有名词术语表数组，最多 **20 组**（如 `[{"source": "清波", "target": "QingBo"}]`），确保品牌词与技术术语准确译配。与 `custom_subtitle` 互斥。
+    </ParamField>
+    <ParamField body="dubbing_config.custom_subtitle" type="string">
+      自定义译文字幕 SRT 文件 URL，按指定时间轴与译文直接配音。与 `glossaries` 互斥。
+    </ParamField>
+    <ParamField body="dubbing_config.dialogue_enhancement" type="string">
+      人声对白清晰度增强档位：`off`、`low`、`medium` 或 `high`。
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="include" type="string[]">
+  可选附加交付产物列表：
+  - `"video_url"`：在有视频输入时（`dubbing` 或带 `video_urls` 的 `generate`）一并合成并返回带新声轨的视频文件（可通过 [`GET /v1/tasks/{task_id}/artifacts`](/cn/api-reference/task/artifacts) 下载 `video` 类型产物）
+  - `"subtitles.srt"` / `"subtitles.jsonl"`：输出音频/译文对应的时间轴字幕
+  - `"subtitles_source.srt"` / `"subtitles_source.jsonl"`：仅 `dubbing` 模式支持，输出识别出的源语言原始字幕
+</ParamField>
+
+<ParamField body="duration" type="number">
+  可选预估时长提示（秒，有效范围 `5`–`360`）。**仅用于网关提交阶段的初始额度冻结估算，不会透传给上游限制实际生成长度**；任务完成后始终按上游实际产出的毫秒时长结算。
+</ParamField>
+
+<ParamField body="watermark" type="boolean" default="false">
+  是否在输出产物中嵌入标识水印，默认 `false`。
+</ParamField>
+
+通用的 `callback_url`、`callback_events`、`Prefer: wait`、`Idempotency-Key` 和费用上限请求头（`X-WaveAPI-Max-Cost-USD`）见[提交任务](/cn/api-reference/task/submit)。以上未声明的字段会在扣费前直接返回 `400`（`X-WaveAPI-Billing-Status: not_started`）。
+
+## 限制
+
+| 模式 / 条件 | 限制 |
+|---|---|
+| `prompt` 长度 | 最长 10,000 字符；`generate` 与 `separate` 必填，`dubbing` 自动忽略 |
+| 单次生成时长上限 | 最长 **6 分钟**（360 秒） |
+| `generate` 参考素材互斥 | `image_urls`（最多 1 张）不能与 `audio_urls`（最多 6 段）或 `video_urls`（最多 1 段）同时传入 |
+| `separate` 输入与输出 | 必须传入 1 段 `audio_urls`，不可传图像或视频；单次最多输出 **6 条分轨音频** |
+| `dubbing` 输入与配置 | 必须传入 1 段 `video_urls` 与 `dubbing_config.target_language`；`glossaries`（最多 20 组）与 `custom_subtitle` 互斥 |
+| `audio_config` 适用范围 | `sample_rate` 三种模式通用；`speech_rate`、`loudness_rate`、`pitch_rate` 仅 `generate` 有效 |
+
+## 计费
+
+`seed-audio-1.5` 按**工作流档位 × 实际输出音频时长（`duration_ms`，精确到毫秒）**计费，共四个计费档位（单价由低到高依次为：`separate` < `text` / `reference` < `dubbing` < `reference_video`）：
+
+| 计费档位（`price_config.audio_prices` 键） | 触发条件 | 计量口径 | 默认初始冻结时长 |
+|---|---|---|---|
+| `separate`（音频分轨） | `action: "separate"` | **所有输出分轨音频的时长之和** | 180 秒 |
+| `text` / `reference`（文生或音/图参考） | `action: "generate"` 且未传 `video_urls` | 实际输出音频时长 | 60 秒 |
+| `dubbing`（视频配音与翻译） | `action: "dubbing"` | 实际输出配音时长 | 60 秒 |
+| `reference_video`（视频参考生声轨） | `action: "generate"` 且传入 `video_urls` | 实际输出声轨时长 | 60 秒 |
+
+### 冻结与双向精准结算
+
+1. **提交冻结**：若请求未传 `duration` 提示，网关按上表默认时长（常规生成与配音 **60 秒**、多轨分轨 **180 秒**）冻结初始额度；若传入了 `duration`（`5`–`360` 秒），则按该秒数冻结（可配合 `X-WaveAPI-Max-Cost-USD` 控制预算上限）。
+2. **毫秒级结算**：任务 `completed` 后，网关读取上游返回的实际 `duration_ms`（折算为秒，保留毫秒精度）重新计算应收金额，**自动执行双向差额结算**（实际时长短于冻结时长时自动退还多余冻结差额；长视频/多轨输出超出初始冻结时长时按实际时长补齐差额）。
+3. **失败零扣费**：任务失败、取消或被内容安全策略拦截未产出结果时，冻结额度全额退还，`cost_usd` 为 `0`。
+
+<Note>
+各档位实时每分钟/每秒单价可通过 [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/cn/api-reference/account/quote)、目录接口 `GET https://wave.qingbo.ai/api/qingbo/portal/catalog` 的 `price_config.audio_prices` 或控制台「模型市场」查询。单次任务的最终实扣美元金额以响应中的 `cost_usd`（6 位小数 USD）为准。
+</Note>
+
+## 响应
+
+<CodeGroup>
+
+```json generate / separate
+{
+  "task_id": "task-wave1796915200b950050001",
+  "model": "seed-audio-1.5",
+  "action": "generate",
+  "status": "completed",
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.015,
+  "result": {
+    "images": [],
+    "videos": [],
+    "audios": [
+      {
+        "url": "https://cdn.example.com/output/task-wave1796915200b950050001.mp3"
+      }
+    ]
+  },
+  "created_at": 1796915200,
+  "finished_at": 1796915214
+}
+```
+
+```json dubbing（含合成视频）
+{
+  "task_id": "task-wave1796915300b950050002",
+  "model": "seed-audio-1.5",
+  "action": "dubbing",
+  "status": "completed",
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.36,
+  "result": {
+    "images": [],
+    "videos": [],
+    "audios": [
+      {
+        "url": "https://cdn.example.com/output/task-wave1796915300b950050002-dub.mp3"
+      }
+    ]
+  },
+  "created_at": 1796915300,
+  "finished_at": 1796915348
+}
+```
+
+</CodeGroup>
+
+- 生成或分离出的音轨地址统一返回在 `result.audios[].url` 中（`separate` 分轨模式下按提取出的音轨返回多项，最多 6 项）。
+- 当请求传入 `include: ["video_url"]` 生成合成视频时，调用 [`GET /v1/tasks/{task_id}/artifacts`](/cn/api-reference/task/artifacts) 即可同时获取音轨产物（`type: "audio"`）与合成配音后的视频产物（`type: "video"`）。完成后请及时下载归档。
+
+## 相关文档
+
+- [获取任务产物](/cn/api-reference/task/artifacts)
+- [Suno 音乐生成](/cn/api-reference/audio/suno)
+- [Flow Music 音乐生成](/cn/api-reference/audio/flow-music/flow-music)
+- [语音合成 (TTS)](/cn/api-reference/audio/tts)
+- [实时报价与预算保护](/cn/api-reference/account/quote)
+- [提交任务](/cn/api-reference/task/submit)

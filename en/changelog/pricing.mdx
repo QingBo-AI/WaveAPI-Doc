@@ -2,6 +2,19 @@
 title: "Pricing Updates"
 ---
 
+<Update label="2026-12-11" description="Seed Audio 1.5 launch pricing">
+**ByteDance Multimodal Audio `seed-audio-1.5` Launch Tier Rates (Settled on Millisecond Output Duration)**
+
+| Workflow Tier | Rate (USD / min) | Rate (USD / sec) | Default Initial Hold (Two-Way Reconciled on `duration_ms`) |
+|---|---:|---:|---|
+| Audio stem separation (`separate`, sum of output tracks) | **\$0.060 / min** | **\$0.001 / s** | 180s default hold (\$0.18) |
+| Text-to-audio / audio & image ref (`text` / `reference`) | **\$0.180 / min** | **\$0.003 / s** | 60s default hold (\$0.18) |
+| Video dubbing & translation (`dubbing`) | **\$0.720 / min** | **\$0.012 / s** | 60s default hold (\$0.72) |
+| Video-referenced soundtrack (`reference_video`) | **\$1.080 / min** | **\$0.018 / s** | 60s default hold (\$1.08) |
+
+Pass an optional `duration` hint (`5`–`360` seconds) to customize the initial hold window; failed, cancelled, or safety-filtered tasks release the hold in full at zero charge. See [Seed Audio 1.5](/en/api-reference/audio/seed-audio).
+</Update>
+
 <Update label="2026-12-10" description="Nano Banana 3 launch pricing & Grok video 1080p tier">
 **Nano Banana 3 Official & Economy Launch Pricing; `grok-imagine-video-1.5-rev` 1080p Tier Rate**
 

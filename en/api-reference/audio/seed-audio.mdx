@@ -1,0 +1,313 @@
+---
+title: "Seed Audio 1.5"
+description: "ByteDance's unified multimodal audio model: text-to-audio & SFX, audio/image/video-referenced soundtracks, 30-language video dubbing, and up to 6-track stem separation, settled on actual millisecond output duration"
+api: "POST https://api.qingbo.ai/v1/tasks"
+---
+
+`seed-audio-1.5` (Seed Audio 1.5) is ByteDance's unified multimodal audio generation and processing model. Served through the asynchronous task endpoint `POST /v1/tasks`, it supports three actions across four metered workflows:
+
+- **Text-to-audio & audio/image-referenced generation (`action: "generate"`)**: Up to **6 minutes** of audio per task, sub-second timestamp timeline control (such as `[0.5s:6s]`), up to 6 reference audio clips (referenced by `@音频1` in prompts), or 1 visual mood reference image.
+- **Video-referenced soundtrack generation (`action: "generate"` + `video_urls`)**: Scores synchronized Foley SFX, ambience, and background music directly to an input video clip, with optional composite video output.
+- **30-language video dubbing & translation (`action: "dubbing"`)**: Transcribes, translates, and re-voices video dialogue into 30 target languages while preserving original BGM and ambient SFX, supporting custom glossaries or custom translated SRT subtitles.
+- **Multi-track stem separation (`action: "separate"`)**: Extracts clean dialogue/vocals, BGM, specific sound effects, or individual speakers from a mixed audio file via natural-language instructions — up to **6 separated tracks** per call.
+
+## Quick start
+
+<CodeGroup>
+
+```bash Timestamped text-to-audio & SFX
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: seed-audio-t2a-001" \
+  -d '{
+    "model": "seed-audio-1.5",
+    "action": "generate",
+    "prompt": "[0s:3.5s] Gentle rain outside a late-night cafe window with a soft wind chime [3.5s:15s] Warm acoustic guitar and cello duet",
+    "output_format": "mp3",
+    "audio_config": {
+      "sample_rate": 44100
+    }
+  }'
+```
+
+```bash Voice reference & dialogue
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: seed-audio-ref-001" \
+  -d '{
+    "model": "seed-audio-1.5",
+    "action": "generate",
+    "prompt": "Narrate in the warm voice of @音频1: \"Welcome back to our weekly engineering podcast\", backed by subtle tape warmth and light synth pads",
+    "audio_urls": [
+      "https://cdn.example.com/host-voice-sample.wav"
+    ],
+    "output_format": "wav",
+    "audio_config": {
+      "sample_rate": 48000,
+      "speech_rate": 5,
+      "loudness_rate": 10
+    }
+  }'
+```
+
+```bash Video-referenced soundtrack
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: seed-audio-v2a-001" \
+  -d '{
+    "model": "seed-audio-1.5",
+    "action": "generate",
+    "prompt": "Score realistic footsteps, ocean waves breaking on rocks, and a sweeping orchestral string crescendo matching the cut",
+    "video_urls": [
+      "https://cdn.example.com/silent-coastal-shot.mp4"
+    ],
+    "include": ["video_url"],
+    "output_format": "mp3"
+  }'
+```
+
+```bash 30-language video dubbing
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: seed-audio-dub-001" \
+  -d '{
+    "model": "seed-audio-1.5",
+    "action": "dubbing",
+    "video_urls": [
+      "https://cdn.example.com/product-keynote-zh.mp4"
+    ],
+    "dubbing_config": {
+      "target_language": "en",
+      "dialogue_enhancement": "medium",
+      "glossaries": [
+        { "source": "清波", "target": "QingBo" },
+        { "source": "算力网关", "target": "AI Gateway" }
+      ]
+    },
+    "include": ["video_url", "subtitles.srt", "subtitles_source.srt"]
+  }'
+```
+
+```bash Natural-language stem separation
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: seed-audio-sep-001" \
+  -d '{
+    "model": "seed-audio-1.5",
+    "action": "separate",
+    "prompt": "Separate clean spoken dialogue, background music, and ambient sound effects into three distinct tracks",
+    "audio_urls": [
+      "https://cdn.example.com/interview-mix.mp3"
+    ],
+    "output_format": "wav"
+  }'
+```
+
+</CodeGroup>
+
+A successful submission returns a `task_id`. Poll [`GET /v1/tasks/{task_id}`](/en/api-reference/task/status) for progress and audio tracks, wait inline with [`Prefer: wait`](/en/api-reference/task/submit#in-request-waiting-prefer-wait), or fetch all deliverables (including composite dubbed videos) via [`GET /v1/tasks/{task_id}/artifacts`](/en/api-reference/task/artifacts).
+
+## Request parameters
+
+<ParamField body="model" type="string" required>
+  Fixed to `seed-audio-1.5` (Official route only; no `-rev` Economy variant).
+</ParamField>
+
+<ParamField body="action" type="string" default="generate">
+  Task mode (interchangeable with `task_type`):
+  - `generate` — Text-to-audio, audio/image-referenced generation, or video-referenced soundtrack scoring (when `video_urls` is supplied)
+  - `separate` — Natural-language audio stem extraction (requires 1 audio clip in `audio_urls`)
+  - `dubbing` — Multilingual video dubbing and translation (requires 1 video clip in `video_urls` plus `dubbing_config`)
+</ParamField>
+
+<ParamField body="task_type" type="string" default="generate">
+  Mode alias equivalent to `action`: `generate`, `separate`, or `dubbing`. Takes precedence if both `action` and `task_type` are provided.
+</ParamField>
+
+<ParamField body="prompt" type="string">
+  Generation or separation instruction, up to **10,000 characters**. Required for `generate` and `separate`; omitted (and automatically ignored) under `dubbing`:
+  - **`generate` mode**: Supports `[start:end]` timeline markers (such as `[0.5s:6s]` or `[2.7s:5.7s]`) and `@音频1`, `@音频2` tags to reference voices or acoustic traits from `audio_urls`; generates up to **6 minutes** per call.
+  - **`separate` mode**: Describes the target stems to isolate (vocals/dialogue, BGM, specific SFX, or target speakers), outputting up to **6 tracks** per call.
+</ParamField>
+
+<ParamField body="audio_urls" type="string[]">
+  Input or reference audio array:
+  - `generate`: Optional, up to **6 clips**; accepts publicly reachable HTTPS URLs, Base64 Data URIs, or preset voice URIs (`speaker://...`)
+  - `separate`: **Required**, exactly **1 source audio clip** to separate
+  - `dubbing`: Unsupported (do not send)
+
+  <Note>
+  WaveAPI natively accepts public audio URLs, Base64 Data URIs, and preset `speaker://...` identifiers directly in `audio_urls` via `/v1/tasks`. Standalone hosted voice CRUD endpoints are not exposed.
+  </Note>
+</ParamField>
+
+<ParamField body="image_urls" type="string[]">
+  Visual mood reference image array, up to **1 image** (HTTPS URL or Base64 Data URI). Supported under `generate` only, and **mutually exclusive with `audio_urls` and `video_urls`**.
+</ParamField>
+
+<ParamField body="video_urls" type="string[]">
+  Reference or source video array, up to **1 publicly reachable video URL**:
+  - `generate`: Optional; scores a soundtrack synchronized to the video visuals (billed at the `reference_video` tier)
+  - `dubbing`: **Required** source video to translate and dub
+  - `separate`: Unsupported (do not send)
+</ParamField>
+
+<ParamField body="output_format" type="string" default="mp3">
+  Output audio encoding format: `mp3` (default), `wav`, `pcm`, or `ogg_opus`.
+</ParamField>
+
+<ParamField body="audio_config" type="object">
+  Sampling rate and acoustic modulation controls.
+
+  <Expandable title="audio_config properties">
+    <ParamField body="audio_config.sample_rate" type="number">
+      Output sample rate in Hz (e.g., `24000`, `44100`, `48000`), supported across `generate`, `separate`, and `dubbing`.
+    </ParamField>
+    <ParamField body="audio_config.speech_rate" type="number">
+      Speech tempo adjustment from `-50` to `100` (`0` is normal speed); effective in `generate` mode only.
+    </ParamField>
+    <ParamField body="audio_config.loudness_rate" type="number">
+      Loudness adjustment from `-50` to `100` (`0` is nominal loudness); effective in `generate` mode only.
+    </ParamField>
+    <ParamField body="audio_config.pitch_rate" type="number">
+      Pitch shift from `-12` to `12` (`0` is original pitch); effective in `generate` mode only.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="dubbing_config" type="object">
+  Video dubbing and translation settings; required when `action` is `"dubbing"`.
+
+  <Expandable title="dubbing_config properties">
+    <ParamField body="dubbing_config.target_language" type="string" required>
+      Target dubbing language code across **30 supported languages**: `zh`, `en`, `ja`, `ko`, `th`, `vi`, `id`, `ms`, `fil`, `hi`, `ar`, `tr`, `ru`, `de`, `fr`, `it`, `es-ES`, `es-MX`, `pt-BR`, `pt-PT`, `nl`, `pl`, `sv`, `no`, `da`, `fi`, `cs`, `hu`, `ro`, `el`.
+    </ParamField>
+    <ParamField body="dubbing_config.glossaries" type="object[]">
+      Custom terminology mappings, up to **20 entries** (e.g., `[{"source": "清波", "target": "QingBo"}]`), mutually exclusive with `custom_subtitle`.
+    </ParamField>
+    <ParamField body="dubbing_config.custom_subtitle" type="string">
+      Custom translated SRT subtitle URL for exact script-locked dubbing; mutually exclusive with `glossaries`.
+    </ParamField>
+    <ParamField body="dubbing_config.dialogue_enhancement" type="string">
+      Vocal clarity enhancement level: `off`, `low`, `medium`, or `high`.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="include" type="string[]">
+  Optional supplementary deliverables:
+  - `"video_url"` — When a video input is provided (`dubbing` or `generate` with `video_urls`), renders a composite video muxed with the newly generated audio track (retrievable as a `video` artifact via [`GET /v1/tasks/{task_id}/artifacts`](/en/api-reference/task/artifacts))
+  - `"subtitles.srt"` / `"subtitles.jsonl"` — Timed subtitles for the generated or translated audio
+  - `"subtitles_source.srt"` / `"subtitles_source.jsonl"` — `dubbing` mode only; timed transcription of the source video's original dialogue
+</ParamField>
+
+<ParamField body="duration" type="number">
+  Optional estimated duration hint in seconds (`5`–`360`). **Used solely by the WaveAPI gateway to size the initial billing hold at submission and stripped before calling upstream**, so it never truncates or constrains actual output length.
+</ParamField>
+
+<ParamField body="watermark" type="boolean" default="false">
+  Embed an audio/media watermark in the output; defaults to `false`.
+</ParamField>
+
+See [Submit Task](/en/api-reference/task/submit) for `callback_url`, `callback_events`, `Prefer: wait`, `Idempotency-Key`, and the `X-WaveAPI-Max-Cost-USD` Spend Guard header. Any undeclared field returns `400` prior to billing (`X-WaveAPI-Billing-Status: not_started`).
+
+## Limits
+
+| Mode / Condition | Limit |
+|---|---|
+| `prompt` length | Up to 10,000 characters; required for `generate` and `separate`, ignored under `dubbing` |
+| Maximum output duration | Up to **6 minutes** (360 seconds) per task |
+| `generate` reference exclusivity | `image_urls` (max 1) cannot be combined with `audio_urls` (max 6) or `video_urls` (max 1) |
+| `separate` input & output | Requires 1 clip in `audio_urls` (no image or video inputs); outputs up to **6 separated tracks** |
+| `dubbing` input & config | Requires 1 clip in `video_urls` and `dubbing_config.target_language`; `glossaries` (max 20) and `custom_subtitle` are mutually exclusive |
+| `audio_config` scope | `sample_rate` applies to all modes; `speech_rate`, `loudness_rate`, and `pitch_rate` apply to `generate` only |
+
+## Pricing
+
+`seed-audio-1.5` settles on **workflow tier × actual generated output duration (`duration_ms`, millisecond precision)** across four pricing tiers (ordered from lowest to highest rate: `separate` < `text` / `reference` < `dubbing` < `reference_video`):
+
+| Tier (`price_config.audio_prices` key) | Trigger Condition | Metered Duration Basis | Default Initial Hold |
+|---|---|---|---|
+| `separate` (stem separation) | `action: "separate"` | **Sum of durations across all output stem tracks** | 180 seconds |
+| `text` / `reference` (T2A or audio/image ref) | `action: "generate"` without `video_urls` | Actual generated audio duration | 60 seconds |
+| `dubbing` (video dubbing & translation) | `action: "dubbing"` | Actual dubbed audio duration | 60 seconds |
+| `reference_video` (video-to-soundtrack) | `action: "generate"` with `video_urls` | Actual generated soundtrack duration | 60 seconds |
+
+### Initial hold & two-way millisecond settlement
+
+1. **Submission hold**: When `duration` is omitted, the gateway places an initial hold using the default window above (**60 seconds** for generation/dubbing, **180 seconds** for multi-track stem separation). Supplying an optional `duration` hint (`5`–`360` seconds) sizes the initial hold to that estimate (and pairs cleanly with `X-WaveAPI-Max-Cost-USD`).
+2. **Millisecond-accurate reconciliation**: When the task reaches `completed`, WaveAPI reads the exact `duration_ms` returned by the model and performs **automatic two-way delta settlement** — refunding unused hold when the output is shorter than the initial hold, or settling the exact extra duration when a multi-minute output exceeds the initial hold.
+3. **Zero charge on failure**: Failed, cancelled, or safety-filtered tasks release the entire hold with `cost_usd: 0`.
+
+<Note>
+Live per-minute and per-second rates for every tier are available via [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/en/api-reference/account/quote), `price_config.audio_prices` on `GET https://wave.qingbo.ai/api/qingbo/portal/catalog`, and the console's Model Market. Read the final settled USD charge from `cost_usd` (6-decimal USD) on the task response.
+</Note>
+
+## Response
+
+<CodeGroup>
+
+```json generate / separate
+{
+  "task_id": "task-wave1796915200b950050001",
+  "model": "seed-audio-1.5",
+  "action": "generate",
+  "status": "completed",
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.015,
+  "result": {
+    "images": [],
+    "videos": [],
+    "audios": [
+      {
+        "url": "https://cdn.example.com/output/task-wave1796915200b950050001.mp3"
+      }
+    ]
+  },
+  "created_at": 1796915200,
+  "finished_at": 1796915214
+}
+```
+
+```json dubbing (with composite video)
+{
+  "task_id": "task-wave1796915300b950050002",
+  "model": "seed-audio-1.5",
+  "action": "dubbing",
+  "status": "completed",
+  "progress": 100,
+  "billing_status": "settled",
+  "cost_usd": 0.36,
+  "result": {
+    "images": [],
+    "videos": [],
+    "audios": [
+      {
+        "url": "https://cdn.example.com/output/task-wave1796915300b950050002-dub.mp3"
+      }
+    ]
+  },
+  "created_at": 1796915300,
+  "finished_at": 1796915348
+}
+```
+
+</CodeGroup>
+
+- Generated or separated audio tracks are returned in `result.audios[].url` (`separate` returns one entry per isolated stem, up to 6 entries).
+- When `include` contains `"video_url"`, call [`GET /v1/tasks/{task_id}/artifacts`](/en/api-reference/task/artifacts) to retrieve both the audio track (`type: "audio"`) and the muxed composite video (`type: "video"`). Download and archive deliverables promptly after completion.
+
+## Related
+
+- [Task Artifacts](/en/api-reference/task/artifacts)
+- [Suno Music Generation](/en/api-reference/audio/suno)
+- [Flow Music](/en/api-reference/audio/flow-music/flow-music)
+- [Text to Speech (TTS)](/en/api-reference/audio/tts)
+- [Real-Time Quote & Spend Guard](/en/api-reference/account/quote)
+- [Submit Task](/en/api-reference/task/submit)
