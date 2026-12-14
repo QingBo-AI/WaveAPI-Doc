@@ -229,7 +229,7 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 
 ## 计费
 
-`seed-audio-1.5` 按**工作流档位 × 实际输出音频时长（`duration_ms`，精确到毫秒）**计费，共四个计费档位（单价由低到高依次为：`separate` < `text` / `reference` < `dubbing` < `reference_video`）：
+`seed-audio-1.5` 按**工作流档位 × 实际输出音频时长**（`duration_ms`，精确到毫秒）计费，共四个计费档位（单价由低到高依次为：`separate` < `text` / `reference` < `dubbing` < `reference_video`）：
 
 | 计费档位（`price_config.audio_prices` 键） | 触发条件 | 计量口径 | 默认初始冻结时长 |
 |---|---|---|---|

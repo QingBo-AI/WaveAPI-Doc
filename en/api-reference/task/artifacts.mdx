@@ -90,12 +90,15 @@ While a task is still in `queued` or `processing` state, `GET /v1/tasks/{task_id
 
 ## Streaming Binary Artifact Content
 
-Once you have an `artifacts[].key`, fetch or probe the binary stream directly via:
+Once you have an `artifacts[].key`, fetch or probe the binary content directly via:
 
 - `GET https://api.qingbo.ai/v1/tasks/{task_id}/artifacts/{artifact_key}/content`
 - `HEAD https://api.qingbo.ai/v1/tasks/{task_id}/artifacts/{artifact_key}/content`
 
-The content endpoint forwards `Range`, `If-Range`, `If-None-Match`, and `If-Modified-Since` headers, enabling video scrubbing and resumable large-file downloads.
+When an asynchronous task reaches `completed` status, WaveAPI automatically persists all generated media artifacts to WaveAPI's S3 CDN (`https://s3.qingbo.ai/qingbo-public/apps/waveapi/artifacts/...`), preventing short-lived upstream URL expiration:
+
+- **Persisted on S3 CDN**: Requests to `/content` return an HTTP `307 Temporary Redirect` directly to the durable S3 CDN URL (`curl -L` and Python `requests` follow redirects automatically, and the S3 CDN natively supports HTTP `Range` requests).
+- **While background upload is in flight**: If `/content` is called before background S3 persistence finishes (or after an interrupted upload), the gateway transparently streams from upstream — forwarding `Range`, `If-Range`, `If-None-Match`, and `If-Modified-Since` headers — while automatically scheduling self-healing S3 persistence.
 
 ## Error Codes
 

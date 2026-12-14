@@ -2,6 +2,17 @@
 title: "Pricing Updates"
 ---
 
+<Update label="2026-12-14" description="GPT-6.3 Astra launch pricing">
+**OpenAI Flagship Reasoning Model `gpt-6.3-astra` Tiered & Cache Pricing (82% of Official List, USD / 1M Tokens)**
+
+| Context Tier (Judged on Total Input) | Input | Output | Cache Read | Cache Write (30m) | Cache Write (12h) |
+|---|---:|---:|---:|---:|---:|
+| Standard (total input ≤ 272,000 tokens) | **\$6.56** | **\$32.80** | \$0.328 | \$8.20 | \$16.40 |
+| Long Context (total input > 272,000 tokens) | **\$13.12** | **\$49.20** | \$0.656 | \$16.40 | \$32.80 |
+
+Requests at exactly `272,000` total input tokens (including cache reads and writes) stay on the Standard tier; above `272,000` tokens, input, output, and cache line items for the entire request switch to the Long Context tier. Cache read and write rates replace the ordinary input charge rather than stacking on top. See [Text Models Overview](/en/api-reference/text/overview).
+</Update>
+
 <Update label="2026-12-11" description="Seed Audio 1.5 launch pricing">
 **ByteDance Multimodal Audio `seed-audio-1.5` Launch Tier Rates (Settled on Millisecond Output Duration)**
 

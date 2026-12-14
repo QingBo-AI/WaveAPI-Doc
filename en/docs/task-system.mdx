@@ -92,7 +92,7 @@ def wait_for_task(api_key: str, task_id: str, timeout: int = 600) -> dict:
     raise TimeoutError(f"Timed out waiting for task {task_id}")
 ```
 
-In addition to `result.videos[].url`, `result.images[].url`, and `result.audios[].url`, you can inspect structured outputs via `GET /v1/tasks/{task_id}/artifacts`. See [Task Artifacts](/en/api-reference/task/artifacts).
+In addition to `result.videos[].url`, `result.images[].url`, and `result.audios[].url`, you can inspect structured outputs via `GET /v1/tasks/{task_id}/artifacts` and download content via `/artifacts/{artifact_key}/content` (which responds with an HTTP `307` redirect to the persisted S3 CDN link). See [Task Artifacts](/en/api-reference/task/artifacts).
 
 ## In-Request Waiting (Prefer: wait)
 
@@ -136,5 +136,5 @@ curl -X POST https://api.qingbo.ai/v1/tasks/{task_id}/cancel \
 ```
 
 <Note>
-Media URLs returned in `result` have a limited lifetime — download and persist generated images, videos, and audio files to your own storage promptly after completion.
+Completed task image, video, and audio outputs are automatically persisted to WaveAPI's S3 CDN (`https://s3.qingbo.ai/qingbo-public/apps/waveapi/artifacts/...`) to prevent short-lived upstream URL expiration; for permanent production archives, backing up assets to your own object storage is still recommended.
 </Note>

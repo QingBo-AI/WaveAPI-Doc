@@ -96,7 +96,7 @@ print(resp.json())
     "images": [],
     "videos": [
       {
-        "url": "https://cdn.example.com/output/task-wave1789004688b950049238.mp4"
+        "url": "https://s3.qingbo.ai/qingbo-public/apps/waveapi/artifacts/task-wave1789004688b950049238/video"
       }
     ],
     "audios": []
@@ -120,7 +120,7 @@ print(resp.json())
   "result": {
     "images": [
       {
-        "url": "https://cdn.example.com/output/task-wave1789004688b950049239.png"
+        "url": "https://s3.qingbo.ai/qingbo-public/apps/waveapi/artifacts/task-wave1789004688b950049239/image_0"
       }
     ],
     "videos": [],
@@ -229,11 +229,11 @@ print(resp.json())
 
 - **Polling interval**: Poll every 2–3 seconds for image tasks and every 3–5 seconds for video tasks.
 - **Timeout budget**: Allow 2–3 minutes for standard image jobs and 10–15 minutes for 45-second or omni-modal reference videos — or configure `callback_url` for push delivery.
-- **Structured artifact streaming**: Aside from fetching `result.*[].url` directly, you can enumerate and stream outputs via [Task Artifacts](/en/api-reference/task/artifacts).
+- **Structured artifact delivery**: Aside from fetching `result.*[].url` directly, you can enumerate outputs via [Task Artifacts](/en/api-reference/task/artifacts) and fetch `/content` (which serves an HTTP `307` redirect to the persisted S3 CDN URL).
 
-<Warning>
-**Download and persist generated media to your own storage promptly.** Result URLs are temporary delivery links with a finite TTL and should never be used as permanent static asset URLs in production applications.
-</Warning>
+<Note>
+**Automatic S3 CDN persistence**: Upon task completion, WaveAPI automatically persists generated image, video, and audio outputs to WaveAPI's S3 CDN (`https://s3.qingbo.ai/qingbo-public/apps/waveapi/artifacts/...`) and projects those durable CDN URLs directly into `result.{images,videos,audios}[].url` (briefly falling back to the upstream URL only while background upload is in flight), preventing short-lived upstream link expiration. For mission-critical production archives, backing up assets to your own object storage is still recommended.
+</Note>
 
 ## Error Codes
 

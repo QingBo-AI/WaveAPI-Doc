@@ -96,7 +96,7 @@ print(resp.json())
     "images": [],
     "videos": [
       {
-        "url": "https://cdn.example.com/output/task-wave1789004688b950049238.mp4"
+        "url": "https://s3.qingbo.ai/qingbo-public/apps/waveapi/artifacts/task-wave1789004688b950049238/video"
       }
     ],
     "audios": []
@@ -120,7 +120,7 @@ print(resp.json())
   "result": {
     "images": [
       {
-        "url": "https://cdn.example.com/output/task-wave1789004688b950049239.png"
+        "url": "https://s3.qingbo.ai/qingbo-public/apps/waveapi/artifacts/task-wave1789004688b950049239/image_0"
       }
     ],
     "videos": [],
@@ -229,11 +229,11 @@ print(resp.json())
 
 - **轮询间隔**：图像任务建议每 2–3 秒轮询一次，长视频任务建议每 3–5 秒轮询一次。
 - **超时预算**：普通图像任务建议设置 2–3 分钟超时；45 秒长视频或全模态参考视频建议设置 10–15 分钟超时，或配置 `callback_url` 接收异步回调。
-- **标准化产物下载**：除直接访问 `result.*[].url` 外，也可通过 [获取任务产物](/cn/api-reference/task/artifacts) 接口枚举并流式下载媒体文件。
+- **标准化产物下载**：除直接访问 `result.*[].url` 外，也可通过 [获取任务产物](/cn/api-reference/task/artifacts) 接口枚举产物列表，并通过 `/content`（支持 `307` 跳转至 S3 CDN）读取媒体文件。
 
-<Warning>
-**生成结果请及时下载并持久化到自有存储。** 结果中的媒体 URL 为带有效期的临时访问地址，过期后无法再次拉取，请勿将其直接硬编码为业务长期静态资源链接。
-</Warning>
+<Note>
+**S3 CDN 自动持久化**：任务完成后，网关会自动将生成的图片、视频与音频产物持久化转存至 WaveAPI 自有 S3 CDN（`https://s3.qingbo.ai/qingbo-public/apps/waveapi/artifacts/...`），并在 `result.{images,videos,audios}[].url` 中直接返回持久化后的 CDN 地址（后台转存刚启动的极短窗口内暂返上游源地址，转存完成后自动切换），避免上游临时链接短期过期。对于需要长期永久归档的核心业务资产，仍建议同步备份至自有对象存储。
+</Note>
 
 ## 错误码
 

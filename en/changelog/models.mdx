@@ -2,6 +2,13 @@
 title: "Model Updates"
 ---
 
+<Update label="2026-12-14" description="GPT-6.3 Astra launch & S3 artifact persistence">
+**OpenAI Flagship Reasoning Model `gpt-6.3-astra` Live; Automatic S3 CDN Persistence for Task Artifacts**
+
+- **Text · `gpt-6.3-astra` (GPT-6.3 Astra)**: Available on both `POST /v1/chat/completions` and `POST /v1/responses` with up to `922,000` input and `128,000` output tokens for deep reasoning, complex software engineering, and long-document analysis. Supports streaming, function tool calling, JSON Schema structured outputs, discounted automatic cache reads, **30-minute and 12-hour** cache write tiers, and whole-request long-context tiering above `272,000` total input tokens. See [Text Models Overview](/en/api-reference/text/overview).
+- **Async Tasks · Automatic S3 CDN Persistence**: Completed `/v1/tasks` image, video, and audio artifacts are now automatically persisted to WaveAPI's S3 CDN (`https://s3.qingbo.ai/qingbo-public/apps/waveapi/artifacts/...`). `GET /v1/tasks/{task_id}` projects the durable CDN URLs directly into `result.*[].url`, and `GET /v1/tasks/{task_id}/artifacts/{artifact_key}/content` serves an HTTP `307 Temporary Redirect` to the persisted S3 CDN object (with automatic self-healing upload recovery). See [Task Artifacts](/en/api-reference/task/artifacts) and [Query Task Status](/en/api-reference/task/status).
+</Update>
+
 <Update label="2026-12-11" description="Seed Audio 1.5 launch">
 **ByteDance Multimodal Audio Model `seed-audio-1.5` Live**
 

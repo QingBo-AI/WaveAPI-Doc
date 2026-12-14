@@ -15,7 +15,7 @@ description: "全部文本模型的目录：支持的能力、计费方式与调
     `POST /v1/responses`。除仅限 Chat 的 `gemini-4-carbon` / `gemini-4-hydrogen` 外的全部文本模型都可从这里调用，Codex 等客户端走这个入口；GPT Pro / Codex / o3-pro 系列只接受这个入口。
   </Card>
   <Card title="Claude Messages" icon="message" href="/cn/api-reference/text/claude-messages">
-    `POST /v1/messages`。为已有 Anthropic SDK 的应用保留的原生信封；除 GPT-5.6、GPT-6、GPT-6.1、GPT-6.2 系列、Responses 专用模型与仅限 Chat 模型外均可从这里调用。
+    `POST /v1/messages`。为已有 Anthropic SDK 的应用保留的原生信封；除 GPT-5.6、GPT-6、GPT-6.1、GPT-6.2、GPT-6.3 系列、Responses 专用模型与仅限 Chat 模型外均可从这里调用。
   </Card>
   <Card title="Gemini 原生" icon="google" href="/cn/api-reference/text/gemini-native">
     `POST /v1beta/models/{model}:generateContent`。为已有 Gemini 客户端保留的原生信封。
@@ -70,7 +70,7 @@ quota      = 费用（USD） × 500,000，向下取整，最低 1
 
 ## 缓存
 
-缓存能力按模型分四档，取决于该模型配了哪几项缓存价。
+缓存能力按模型分档，取决于该模型配了哪几项缓存价。
 缓存读写按各自单价**替代**对应的普通输入费用，不在输入之外另加一笔。
 
 | 档 | 判据 | 模型 |
@@ -78,6 +78,7 @@ quota      = 费用（USD） × 500,000，向下取整，最低 1
 | 无缓存优惠 | `cache_billing: "input_output"` | 目录中其余全部模型；响应里若带缓存统计，一律按普通输入价计 |
 | 只有缓存读 | 配了 `cache_read` | `gpt-6.2-astra` `gpt-6.2-sol` `gpt-6.1-terra` `gpt-5.5` `gpt-5.4` `gpt-5.4-mini` `gpt-5.4-nano` `gpt-5.2` `gpt-5.1` `gpt-5` `gpt-5-mini` `gpt-5-nano` `gpt-4.1` `gpt-4.1-mini` `grok-4.7` `grok-4.6` `gemini-4-neon` `gemini-4-argon` `gemini-4-carbon` `gemini-4-hydrogen` `gemini-3.6-flash` `gemini-3.7-flash` `gemini-3.8-flash` `kimi-k3` `glm-5.3` `glm-5.3-flash` |
 | 缓存读 + 写 | 再配 `cache_write` | `gpt-5.6-luna` `gpt-5.6-terra` `gpt-5.6-sol` `gpt-6-astra` `gpt-6-sol` `gpt-6-luna` `gpt-6.1-sol` `qwen3.8-max` `qwen3.8-max-0902` `qwen3.8-2.4t-a95b` `qwen3.8-27b` `qwen3.8-flash` `qwen3.7-flash` |
+| 缓存读 + 30 分钟写 + 12 小时写 | 配了 `cache_read` + `cache_write`（30m / 12h 两档 TTL） | `gpt-6.3-astra` |
 | 缓存读 + 5 分钟写 + 1 小时写 | 再配 `cache_write_1h` | `claude-fable-5.2` `claude-fable-5-1` `claude-fable-5` `claude-opus-5-5` `claude-sonnet-5-5` `claude-haiku-5-5` `claude-opus-5` `claude-sonnet-5` `claude-opus-4-8` `claude-opus-4-7` `claude-opus-4-6` `claude-sonnet-4-6` `claude-haiku-4-5` |
 | 时段缓存价 | `text_schedule` 各时段带 `cache_read` | `deepseek-v4.1-flash` `deepseek-v4-pro` `deepseek-v4-flash` |
 

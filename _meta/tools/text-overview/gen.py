@@ -56,6 +56,9 @@ def model_notes(mo, lang):
     if p.get("cw5") is not None:
         out.append("缓存写入分 5 分钟 / 1 小时两档" if lang=="cn"
                    else "cache writes are priced at two TTLs, 5-minute and 1-hour")
+    if p.get("cw30") is not None:
+        out.append("缓存写入分 30 分钟 / 12 小时两档" if lang=="cn"
+                   else "cache writes are priced at two TTLs, 30-minute and 12-hour")
     if mo["limits"]:
         i,o = mo["limits"]
         out.append(f"最大输入 {i}、最大输出 {o}" if lang=="cn" else f"max input {i}, max output {o}")
@@ -75,7 +78,7 @@ def billing_cell(mo, lang):
     if mo["sched"]:
         return "时段价" if lang=="cn" else "time-of-day"
     p = mo["price"]
-    if p.get("cw1") is not None:
+    if p.get("cw1") is not None or p.get("cw12") is not None:
         return "含缓存三档" if lang=="cn" else "+ 3 cache rates"
     if p.get("cw") is not None:
         return "含缓存读写" if lang=="cn" else "+ cache read/write"
@@ -100,8 +103,8 @@ def vendor_table(vkey, lang):
 
 VENDOR_NOTES = {
 "openai": {
-"cn": """GPT-5 及之后的模型用 `max_completion_tokens` 限制输出、用 `reasoning_effort` 选推理档位（GPT-6 Astra 只支持 `"low"`）。`max_tokens` 会被拒绝。`gpt-5-pro` / `gpt-5.2-pro` / `gpt-5.4-pro` / `gpt-5.3-codex` / `o3-pro` 只能走 [Responses 接口](/cn/api-reference/text/openai-multimodal)，发到 Chat 会返回 400。272K 分档以**输入总量**判断：恰好 272,000 用普通档，超过则整单（含缓存与输出）切到长上下文档。GPT-5.6 的缓存写入价是本档输入价的 1.25 倍，替代普通输入计费而不是叠加；GPT-5.4 / 5.5 没有独立缓存写入价。""",
-"en": """GPT-5 and later use `max_completion_tokens` to cap output and `reasoning_effort` to pick a reasoning tier (GPT-6 Astra supports `"low"` only). `max_tokens` is rejected. `gpt-5-pro`, `gpt-5.2-pro`, `gpt-5.4-pro`, `gpt-5.3-codex` and `o3-pro` are served only on the [Responses API](/en/api-reference/text/openai-multimodal) and return 400 on Chat. The 272K tier is judged on **total input**: exactly 272,000 stays on the base rate, anything above moves the whole request (cache and output included) to the long-context rate. GPT-5.6 cache writes cost 1.25× the tier's input rate and replace the ordinary input charge rather than adding to it; GPT-5.4 / 5.5 have no separate cache-write rate.""",
+"cn": """GPT-5 及之后的模型用 `max_completion_tokens` 限制输出、用 `reasoning_effort` 选推理档位（GPT-6 Astra 只支持 `"low"`）。`max_tokens` 会被拒绝。`gpt-5-pro` / `gpt-5.2-pro` / `gpt-5.4-pro` / `gpt-5.3-codex` / `o3-pro` 只能走 [Responses 接口](/cn/api-reference/text/openai-multimodal)，发到 Chat 会返回 400。272K 分档以**输入总量**判断：恰好 272,000 用普通档，超过则整单（含缓存与输出）切到长上下文档。GPT-6.3 Astra 支持 30 分钟与 12 小时两档缓存写入（分别为本档输入价的 1.25 倍与 2.5 倍）；GPT-5.6 / GPT-6 / GPT-6.1 Sol 的缓存写入价是本档输入价的 1.25 倍，均替代普通输入计费而不是叠加；GPT-5.4 / 5.5 没有独立缓存写入价。""",
+"en": """GPT-5 and later use `max_completion_tokens` to cap output and `reasoning_effort` to pick a reasoning tier (GPT-6 Astra supports `"low"` only). `max_tokens` is rejected. `gpt-5-pro`, `gpt-5.2-pro`, `gpt-5.4-pro`, `gpt-5.3-codex` and `o3-pro` are served only on the [Responses API](/en/api-reference/text/openai-multimodal) and return 400 on Chat. The 272K tier is judged on **total input**: exactly 272,000 stays on the base rate, anything above moves the whole request (cache and output included) to the long-context rate. GPT-6.3 Astra supports 30-minute and 12-hour cache-write tiers (1.25× and 2.5× the tier's input rate), while GPT-5.6 / GPT-6 / GPT-6.1 Sol cache writes cost 1.25× the tier's input rate — all replacing the ordinary input charge rather than adding to it; GPT-5.4 / 5.5 have no separate cache-write rate.""",
 },
 "anthropic": {
 "cn": """Chat 接口用 `max_tokens` 限制输出；GPT 专用的 `reasoning_effort` 与 `max_completion_tokens` 不适用于 Claude 模型。当前在售的全部 Claude 模型均支持三段缓存价（读 / 5 分钟写 / 1 小时写），放行显式 `cache_control`，写法见[缓存](#缓存)。`claude-fable-5.2` 支持结构化输出与工具调用；Claude 5、Claude 5.5 与 `claude-fable-5` / `claude-fable-5-1` **不支持结构化输出**，`response_format` 的 `json_schema` 与 `json_object` 会返回 400。`claude-haiku-5-5` 有 100K 长上下文分档：输入总量（含缓存读写）超过 100,000 时，整单的输入、缓存与输出都按高档计费。`claude-fable-5` / `claude-fable-5-1`、`claude-opus-5-5` 与 `claude-sonnet-5-5` 的 `tool_choice` 只接受 `"auto"`，`"required"` 或指定函数名会返回 400。已有 Anthropic SDK 的应用可走原生 [Messages 接口](/cn/api-reference/text/claude-messages)，全部 Claude 模型都可调用。""",

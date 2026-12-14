@@ -2,6 +2,13 @@
 title: "模型动态"
 ---
 
+<Update label="2026-12-14" description="GPT-6.3 Astra 上线与任务产物 S3 持久化">
+**OpenAI 旗舰推理模型 `gpt-6.3-astra` 上线；异步任务媒体产物支持 S3 CDN 自动持久化**
+
+- **文本 · `gpt-6.3-astra`（GPT-6.3 Astra）**：开放 `POST /v1/chat/completions` 与 `POST /v1/responses` 双协议调用，支持最高 `922,000` 输入 / `128,000` 输出 Tokens，面向深度推理、复杂软件工程与超长文档分析；完整支持流式输出、函数工具调用（Tool Calling）、JSON Schema 结构化输出、高折扣自动缓存读取、**30 分钟 / 12 小时**两档缓存写入以及 `272,000` 总输入长上下文整单分档。详见 [文本模型总览](/cn/api-reference/text/overview)。
+- **异步任务 · S3 CDN 自动持久化**：所有 `/v1/tasks` 异步任务到达 `completed` 状态后，生成的图像、视频与音频产物均自动持久化转存至 WaveAPI 自有 S3 CDN（`https://s3.qingbo.ai/qingbo-public/apps/waveapi/artifacts/...`），`GET /v1/tasks/{task_id}` 的 `result.*[].url` 直接返回持久化 CDN 链接，`GET /v1/tasks/{task_id}/artifacts/{artifact_key}/content` 支持 `307 Temporary Redirect` 直达 S3 CDN（并具备后台补传自愈能力）。详见 [获取任务产物](/cn/api-reference/task/artifacts) 与 [查询任务状态](/cn/api-reference/task/status)。
+</Update>
+
 <Update label="2026-12-11" description="Seed Audio 1.5 上线">
 **字节跳动多模态音频模型 `seed-audio-1.5` 正式上线**
 

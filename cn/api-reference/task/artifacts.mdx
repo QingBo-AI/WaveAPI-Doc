@@ -90,12 +90,15 @@ for item in meta.get("artifacts", []):
 
 ## 读取产物二进制内容
 
-拿到 `artifacts[].key` 后，可通过以下端点直接流式读取或探测产物内容：
+拿到 `artifacts[].key` 后，可通过以下端点直接读取或探测产物内容：
 
 - `GET https://api.qingbo.ai/v1/tasks/{task_id}/artifacts/{artifact_key}/content`
 - `HEAD https://api.qingbo.ai/v1/tasks/{task_id}/artifacts/{artifact_key}/content`
 
-该端点支持透传客户端的 `Range`、`If-Range`、`If-None-Match` 与 `If-Modified-Since` 请求头，便于视频播放器拖动进度条或大文件断点续传。
+异步任务到达 `completed` 状态后，网关会自动将生成的媒体产物持久化转存至 WaveAPI 自有 S3 CDN（`https://s3.qingbo.ai/qingbo-public/apps/waveapi/artifacts/...`），避免上游临时链接短期失效：
+
+- **已完成 S3 持久化**：访问 `/content` 端点会直接返回 HTTP `307 Temporary Redirect` 跳转至对应的 S3 CDN 地址（`curl -L` 与 Python `requests` 默认自动跟随重定向，且 S3 CDN 原生支持 `Range` 分片读取）。
+- **后台持久化进行中**：若在后台异步转存完成前提前请求 `/content`，网关会透明流式代理上游内容并透传客户端的 `Range`、`If-Range`、`If-None-Match` 与 `If-Modified-Since` 请求头，同时自动触发持久化自愈补传。
 
 ## 错误码
 

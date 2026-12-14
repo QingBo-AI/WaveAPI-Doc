@@ -15,7 +15,7 @@ All text models are served through the OpenAI-compatible Chat Completions endpoi
     `POST /v1/responses`. Every text model except Chat-only `gemini-4-carbon` and `gemini-4-hydrogen` can be called here, which is what clients such as Codex use; GPT Pro / Codex / o3-pro models accept only this entry.
   </Card>
   <Card title="Claude Messages" icon="message" href="/en/api-reference/text/claude-messages">
-    `POST /v1/messages`. Native envelope kept for apps already built on the Anthropic SDK; every text model except the GPT-5.6 / GPT-6 / GPT-6.1 / GPT-6.2 series, Responses-only models, and Chat-only models can be called here.
+    `POST /v1/messages`. Native envelope kept for apps already built on the Anthropic SDK; every text model except the GPT-5.6 / GPT-6 / GPT-6.1 / GPT-6.2 / GPT-6.3 series, Responses-only models, and Chat-only models can be called here.
   </Card>
   <Card title="Gemini native" icon="google" href="/en/api-reference/text/gemini-native">
     `POST /v1beta/models/{model}:generateContent`. Native envelope kept for existing Gemini clients.
@@ -78,6 +78,7 @@ Caching is graded per model by which cache rates that model has configured. Cach
 | No cache discount | `cache_billing: "input_output"` | every other model in the catalog; any cache statistics in the response bill at the ordinary input rate |
 | Cache read only | has `cache_read` | `gpt-6.2-astra` `gpt-6.2-sol` `gpt-6.1-terra` `gpt-5.5` `gpt-5.4` `gpt-5.4-mini` `gpt-5.4-nano` `gpt-5.2` `gpt-5.1` `gpt-5` `gpt-5-mini` `gpt-5-nano` `gpt-4.1` `gpt-4.1-mini` `grok-4.7` `grok-4.6` `gemini-4-neon` `gemini-4-argon` `gemini-4-carbon` `gemini-4-hydrogen` `gemini-3.6-flash` `gemini-3.7-flash` `gemini-3.8-flash` `kimi-k3` `glm-5.3` `glm-5.3-flash` |
 | Cache read + write | also `cache_write` | `gpt-5.6-luna` `gpt-5.6-terra` `gpt-5.6-sol` `gpt-6-astra` `gpt-6-sol` `gpt-6-luna` `gpt-6.1-sol` `qwen3.8-max` `qwen3.8-max-0902` `qwen3.8-2.4t-a95b` `qwen3.8-27b` `qwen3.8-flash` `qwen3.7-flash` |
+| Cache read + 30-min write + 12-hour write | `cache_read` + `cache_write` (30m / 12h TTLs) | `gpt-6.3-astra` |
 | Cache read + 5-min write + 1-hour write | also `cache_write_1h` | `claude-fable-5.2` `claude-fable-5-1` `claude-fable-5` `claude-opus-5-5` `claude-sonnet-5-5` `claude-haiku-5-5` `claude-opus-5` `claude-sonnet-5` `claude-opus-4-8` `claude-opus-4-7` `claude-opus-4-6` `claude-sonnet-4-6` `claude-haiku-4-5` |
 | Time-of-day cache rate | `cache_read` inside each `text_schedule` window | `deepseek-v4.1-flash` `deepseek-v4-pro` `deepseek-v4-flash` |
 

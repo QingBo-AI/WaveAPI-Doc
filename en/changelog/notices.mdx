@@ -2,6 +2,21 @@
 title: "Service Notices"
 ---
 
+<Update label="2026-12-14" description="New Model">
+**New Model: GPT-6.3 Astra Flagship Reasoning Model**
+
+Effective December 14, 2026 (UTC+8), WaveAPI has launched OpenAI's flagship reasoning model **`gpt-6.3-astra`** (GPT-6.3 Astra) across both `POST /v1/chat/completions` and `POST /v1/responses`.
+
+Built for complex software engineering, multi-step problem solving, long-document analysis, and professional research, it offers up to **922K input / 128K output** (`922,000` / `128,000` tokens), streaming, tool calling, JSON Schema structured outputs, discounted cache reads, and both **30-minute and 12-hour** prompt cache write tiers (priced at **82% of official list rates**, switching the entire request to the long-context tier when total input exceeds `272,000` tokens):
+
+| Context Tier (USD / 1M Tokens) | Input | Output | Cache Read | Cache Write (30m) | Cache Write (12h) |
+|---|---:|---:|---:|---:|---:|
+| Standard (≤ 272,000 total input) | **\$6.56** | **\$32.80** | \$0.328 | \$8.20 | \$16.40 |
+| Long Context (> 272,000 total input) | **\$13.12** | **\$49.20** | \$0.656 | \$16.40 | \$32.80 |
+
+In addition, all completed `/v1/tasks` media outputs are now automatically persisted to WaveAPI's S3 CDN (`https://s3.qingbo.ai/qingbo-public/apps/waveapi/artifacts/...`) to prevent short-lived upstream URL expiration. See [Text Models Overview](/en/api-reference/text/overview), [General Chat API](/en/api-reference/text/general-chat), [Task Artifacts](/en/api-reference/task/artifacts), and [Pricing Updates](/en/changelog/pricing).
+</Update>
+
 <Update label="2026-12-11" description="New Model">
 **New Model: Seed Audio 1.5 — Multimodal Soundtracks, 30-Language Video Dubbing & Stem Separation**
 

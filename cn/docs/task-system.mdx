@@ -92,7 +92,7 @@ def wait_for_task(api_key: str, task_id: str, timeout: int = 600) -> dict:
     raise TimeoutError(f"等待任务 {task_id} 超时")
 ```
 
-除读取 `result.videos[].url` / `result.images[].url` / `result.audios[].url` 外，也可调用 `GET /v1/tasks/{task_id}/artifacts` 枚举标准化产物列表。详见 [获取任务产物](/cn/api-reference/task/artifacts)。
+除读取 `result.videos[].url` / `result.images[].url` / `result.audios[].url` 外，也可调用 `GET /v1/tasks/{task_id}/artifacts` 枚举标准化产物列表，并通过 `/artifacts/{artifact_key}/content` 获取媒体内容（已完成 S3 CDN 持久化时直接 `307` 跳转至 CDN 链接）。详见 [获取任务产物](/cn/api-reference/task/artifacts)。
 
 ## 请求内等待（Prefer: wait）
 
@@ -136,5 +136,5 @@ curl -X POST https://api.qingbo.ai/v1/tasks/{task_id}/cancel \
 ```
 
 <Note>
-生成结果中的图片、视频与音频临时 URL 具有时效性，建议在收到 `completed` 状态后及时下载并转存至自有对象存储。
+任务完成后，生成的图片、视频与音频产物会自动持久化至 WaveAPI 自有 S3 CDN（`https://s3.qingbo.ai/qingbo-public/apps/waveapi/artifacts/...`），避免上游临时链接短期失效；对于需要永久归档的核心生产资产，仍建议同步备份至自有对象存储。
 </Note>

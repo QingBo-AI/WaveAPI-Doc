@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-# WaveAPI v3 文本模型目录数据（对齐 /api/qingbo/portal/catalog 85 款在售对话与推理模型）
+# WaveAPI v3 文本模型目录数据（对齐 /api/qingbo/portal/catalog 86 款在售对话与推理模型）
 # price 单位 USD / 1M token（仅用于推导计费维度列与缓存分档，生成页面不输出具体单价）。
 V = dict(T="文本", S="流式", J="JSON", F="工具", C="缓存命中", N="原生", rT="Responses 文本", rS="Responses 流式")
 VE = dict(T="text", S="streaming", J="JSON", F="tools", C="cache hit", N="native", rT="Responses text", rS="Responses streaming")
 
-def m(id, vendor, inp, out, cr=None, cw=None, cw5=None, cw1=None, tier=None, ver="TS", proto="chat",
+def m(id, vendor, inp, out, cr=None, cw=None, cw5=None, cw1=None, cw30=None, cw12=None, tier=None, ver="TS", proto="chat",
       limits=None, notes=None, notes_en=None, sched=False, ws=None):
-    return dict(id=id, vendor=vendor, price=dict(inp=inp, out=out, cr=cr, cw=cw, cw5=cw5, cw1=cw1),
+    return dict(id=id, vendor=vendor, price=dict(inp=inp, out=out, cr=cr, cw=cw, cw5=cw5, cw1=cw1, cw30=cw30, cw12=cw12),
                 tier=tier, ver=ver, proto=proto, limits=limits, notes=notes or [], notes_en=notes_en or [], sched=sched, ws=ws)
 
 T272 = dict(th="272K", op=">")
@@ -16,6 +16,8 @@ T100 = dict(th="100K", op=">")
 
 MODELS = [
  # ---------- OpenAI ----------
+ m("gpt-6.3-astra","openai",6.56,32.8,cr=0.328,cw30=8.2,cw12=16.4,
+   tier=dict(T272,inp=13.12,out=49.2,cr=0.656,cw30=16.4,cw12=32.8),ver="TSJFC",limits=("922K","128K")),
  m("gpt-6.2-astra","openai",6.56,32.8,cr=0.656,ver="TSJFC"),
  m("gpt-6.2-sol","openai",1.64,8.2,cr=0.164,ver="TSJFC"),
  m("gpt-6.1-terra","openai",0.82,4.1,cr=0.082,ver="TSJFC"),

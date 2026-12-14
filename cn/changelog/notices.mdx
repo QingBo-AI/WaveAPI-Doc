@@ -2,6 +2,21 @@
 title: "运营公告"
 ---
 
+<Update label="2026-12-14" description="新模型上线">
+**新模型上线：GPT-6.3 Astra 旗舰推理模型现已开放**
+
+北京时间 2026 年 12 月 14 日起，WaveAPI 正式上线 OpenAI 新一代旗舰推理模型 **`gpt-6.3-astra`**（GPT-6.3 Astra），同时支持 `POST /v1/chat/completions` 与 `POST /v1/responses` 双协议调用。
+
+模型专为复杂任务求解、大型软件工程、长文档深度分析与专业科研打造，支持 **922K 输入 / 128K 输出**（`922,000` / `128,000` Tokens）超长上下文、流式输出、工具调用（Tool Calling）与 JSON Schema 结构化输出，并提供高折扣缓存读取以及 **30 分钟 / 12 小时**两档缓存写入计费（按官方标价 **8.2 折**定价，单次总输入超过 `272,000` Tokens 时整单切换至长上下文档）：
+
+| 计费档位（USD / 1M Tokens） | 输入 | 输出 | 缓存读取 | 缓存写入（30m） | 缓存写入（12h） |
+|---|---:|---:|---:|---:|---:|
+| 标准档（总输入 ≤ 272,000） | **\$6.56** | **\$32.80** | \$0.328 | \$8.20 | \$16.40 |
+| 长上下文档（总输入 > 272,000） | **\$13.12** | **\$49.20** | \$0.656 | \$16.40 | \$32.80 |
+
+同日起，异步任务网关 `/v1/tasks` 全面启用媒体产物自动持久化至自有 S3 CDN（`https://s3.qingbo.ai/qingbo-public/apps/waveapi/artifacts/...`），避免上游临时链接短期失效。调用示例与规格详见 [文本模型总览](/cn/api-reference/text/overview)、[通用对话接口](/cn/api-reference/text/general-chat)、[获取任务产物](/cn/api-reference/task/artifacts) 与 [价格调整](/cn/changelog/pricing)。
+</Update>
+
 <Update label="2026-12-11" description="新模型上线">
 **新模型上线：Seed Audio 1.5（多模态声轨生成 / 30 语种视频配音 / 音频分轨）**
 
