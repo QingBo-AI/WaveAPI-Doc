@@ -1,0 +1,56 @@
+---
+title: "Muse Image 2.0 Economy"
+description: "Create one 1K or 2K WebP image from text or up to ten reference images."
+api: "POST https://api.qingbo.ai/v1/tasks"
+---
+
+Create one 1K or 2K WebP image from text or up to ten reference images.
+
+## Submit a task
+
+```bash
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "model": "muse-image-2-rev",
+  "action": "generate",
+  "prompt": "An iced coffee on a wooden table, teal background, side light and condensation",
+  "resolution": "1k"
+}'
+```
+
+## Parameters
+
+<ParamField body="model" type="string">
+  `muse-image-2-rev`
+</ParamField>
+
+<ParamField body="action" type="string">
+  `generate` / `edit`
+</ParamField>
+
+<ParamField body="prompt" type="string">
+  Describe the scene, style and subject.
+</ParamField>
+
+<ParamField body="resolution" type="string">
+  1k / 2k. Default 1k
+</ParamField>
+
+<ParamField body="aspect_ratio" type="string">
+  16:9 / 9:16 / 1:1 / 4:3 / 3:4 / 21:9 / 3:2 / 2:3
+</ParamField>
+
+<ParamField body="image_urls" type="string[]">
+  Up to 10 images. Supply directly accessible URLs.
+</ParamField>
+
+<ParamField body="n" type="integer">
+  Only 1 is supported. Editing requires image_urls.
+</ParamField>
+
+
+## Results and billing
+
+Poll `GET /v1/tasks/{task_id}`. Once complete, read `result.images[0].url`. Billed per image by resolution. See `cost_usd` for the final charge and [pricing](https://wave.qingbo.ai/pricing) for current rates.

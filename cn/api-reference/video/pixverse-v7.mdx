@@ -1,0 +1,74 @@
+---
+title: "PixVerse V7"
+description: "用图像、视频和音频参考生成最长 60 秒的 2K 视频，60 秒为测试功能，声音开关不影响单价。"
+api: "POST https://api.qingbo.ai/v1/tasks"
+---
+
+用图像、视频和音频参考生成最长 60 秒的 2K 视频，60 秒为测试功能，声音开关不影响单价。
+
+## 提交任务
+
+```bash
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "model": "pixverse-v7",
+  "action": "generate",
+  "prompt": "蓝色纸船漂过林间小溪，镜头贴近水面，能听见流水声",
+  "resolution": "480p",
+  "duration": 3,
+  "generate_audio": true
+}'
+```
+
+## 参数
+
+<ParamField body="model" type="string">
+  `pixverse-v7`
+</ParamField>
+
+<ParamField body="action" type="string">
+  `generate` / `reference`
+</ParamField>
+
+<ParamField body="prompt" type="string">
+  描述画面、风格和主体。
+</ParamField>
+
+<ParamField body="resolution" type="string">
+  480p / 720p / 1080p / 2k，默认 720p
+</ParamField>
+
+<ParamField body="aspect_ratio" type="string">
+  16:9 / 9:16 / 1:1 / 4:3 / 3:4 / 21:9 / 3:2 / 2:3
+</ParamField>
+
+<ParamField body="image_urls" type="string[]">
+  最多 30 张图片，使用可直接访问的链接。
+</ParamField>
+
+<ParamField body="duration" type="integer">
+  3–60 秒，默认 5 秒。
+</ParamField>
+
+<ParamField body="first_frame_image" type="string">
+  指定首帧时省略 image_urls。
+</ParamField>
+
+<ParamField body="generate_audio" type="boolean">
+  默认关闭，可设为 true。
+</ParamField>
+
+<ParamField body="video_urls" type="string[]">
+  使用 reference 动作，最多 5 段，每段至少 3 秒，同类合计最长 30 秒。
+</ParamField>
+
+<ParamField body="audio_urls" type="string[]">
+  使用 reference 动作，最多 5 段，每段至少 3 秒，同类合计最长 30 秒。
+</ParamField>
+
+
+## 结果与计费
+
+用 `GET /v1/tasks/{task_id}` 查询。完成后从 `result.videos[0].url` 取回文件。按输出分辨率和秒数计费。实结金额见 `cost_usd`。费率以[定价页](https://wave.qingbo.ai/pricing)为准。

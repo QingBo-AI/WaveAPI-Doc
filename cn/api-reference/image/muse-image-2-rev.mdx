@@ -1,0 +1,56 @@
+---
+title: "Muse Image 2.0 经济版"
+description: "用文字或最多 10 张参考图生成一张 1K 或 2K WebP 图片。"
+api: "POST https://api.qingbo.ai/v1/tasks"
+---
+
+用文字或最多 10 张参考图生成一张 1K 或 2K WebP 图片。
+
+## 提交任务
+
+```bash
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "model": "muse-image-2-rev",
+  "action": "generate",
+  "prompt": "青绿色背景，木桌上的冰咖啡，侧光，杯壁布满水珠",
+  "resolution": "1k"
+}'
+```
+
+## 参数
+
+<ParamField body="model" type="string">
+  `muse-image-2-rev`
+</ParamField>
+
+<ParamField body="action" type="string">
+  `generate` / `edit`
+</ParamField>
+
+<ParamField body="prompt" type="string">
+  描述画面、风格和主体。
+</ParamField>
+
+<ParamField body="resolution" type="string">
+  1k / 2k，默认 1k
+</ParamField>
+
+<ParamField body="aspect_ratio" type="string">
+  16:9 / 9:16 / 1:1 / 4:3 / 3:4 / 21:9 / 3:2 / 2:3
+</ParamField>
+
+<ParamField body="image_urls" type="string[]">
+  最多 10 张图片，使用可直接访问的链接。
+</ParamField>
+
+<ParamField body="n" type="integer">
+  仅支持 1。编辑时需提供 image_urls。
+</ParamField>
+
+
+## 结果与计费
+
+用 `GET /v1/tasks/{task_id}` 查询。完成后从 `result.images[0].url` 取回文件。按分辨率和张数计费。实结金额见 `cost_usd`。费率以[定价页](https://wave.qingbo.ai/pricing)为准。

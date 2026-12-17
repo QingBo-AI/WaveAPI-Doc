@@ -3,6 +3,8 @@ title: "图像生成概述"
 description: "通过 /v1/tasks 统一端点调用全部图像生成、多图参考编辑与长图设计模型"
 ---
 
+[Muse Image 2.0 经济版](/cn/api-reference/image/muse-image-2-rev)
+
 WaveAPI 支持多家旗舰图像生成与编辑模型，**统一通过异步任务接口** `POST /v1/tasks` 调用（同时兼容 OpenAI 同步图像端点 `/v1/images/generations`）。图像任务通常在数秒至 30 秒内完成，提交后立即返回 `task_id`，支持轮询、请求内等待（`Prefer: wait`）或 Webhook 回调获取结果。
 
 ## 请求端点

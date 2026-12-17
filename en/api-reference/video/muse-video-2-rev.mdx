@@ -1,0 +1,66 @@
+---
+title: "Muse Video 2.0 Economy"
+description: "Generate a 4–30 second 720p video with sound from text, an opening frame or up to ten reference images."
+api: "POST https://api.qingbo.ai/v1/tasks"
+---
+
+Generate a 4–30 second 720p video with sound from text, an opening frame or up to ten reference images.
+
+## Submit a task
+
+```bash
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "model": "muse-video-2-rev",
+  "action": "generate",
+  "prompt": "Push in on a glass of iced coffee as droplets roll down and ice clinks",
+  "resolution": "720p",
+  "duration": 4
+}'
+```
+
+## Parameters
+
+<ParamField body="model" type="string">
+  `muse-video-2-rev`
+</ParamField>
+
+<ParamField body="action" type="string">
+  `generate` / `reference`
+</ParamField>
+
+<ParamField body="prompt" type="string">
+  Describe the scene, style and subject.
+</ParamField>
+
+<ParamField body="resolution" type="string">
+  720p. Default 720p
+</ParamField>
+
+<ParamField body="aspect_ratio" type="string">
+  16:9 / 9:16 / 1:1 / 4:3 / 3:4 / 21:9 / 3:2 / 2:3
+</ParamField>
+
+<ParamField body="image_urls" type="string[]">
+  Up to 10 images. Supply directly accessible URLs.
+</ParamField>
+
+<ParamField body="duration" type="integer">
+  4–30 seconds. Defaults to 5.
+</ParamField>
+
+<ParamField body="first_frame_image" type="string">
+  Omit image_urls when specifying an opening frame.
+</ParamField>
+
+<ParamField body="generate_audio" type="boolean">
+  Always on. You can omit this field.
+</ParamField>
+
+With `generate`, the first image sets the opening frame. With `reference`, all images serve as visual references only.
+
+## Results and billing
+
+Poll `GET /v1/tasks/{task_id}`. Once complete, read `result.videos[0].url`. Billed by output resolution and seconds. See `cost_usd` for the final charge and [pricing](https://wave.qingbo.ai/pricing) for current rates.

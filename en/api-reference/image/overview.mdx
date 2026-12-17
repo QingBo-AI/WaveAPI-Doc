@@ -3,6 +3,8 @@ title: "Image Generation Overview"
 description: "Call all image generation, multi-reference editing, and long-scroll layout models through the unified /v1/tasks endpoint"
 ---
 
+[Muse Image 2.0 Economy](/en/api-reference/image/muse-image-2-rev)
+
 WaveAPI serves flagship image generation and editing models through the **unified asynchronous task endpoint** `POST /v1/tasks` (alongside OpenAI-compatible synchronous `/v1/images/generations`). Image tasks typically finish within 1–30 seconds; submission returns a `task_id` immediately, supporting polling, inline waiting (`Prefer: wait`), or webhook delivery.
 
 ## Endpoint

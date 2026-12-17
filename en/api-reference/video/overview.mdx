@@ -3,6 +3,8 @@ title: "Video Generation Overview"
 description: "Call all video generation and editing models through the unified /v1/tasks endpoint with smart duration, omni-modal references, and real-time quoting"
 ---
 
+[Muse Video 2.0 Economy](/en/api-reference/video/muse-video-2-rev) · [Kling 4.5 Preview](/en/api-reference/video/kling-v4.5-preview) · [PixVerse V7](/en/api-reference/video/pixverse-v7)
+
 WaveAPI serves all video generation and editing families through a **single unified asynchronous endpoint**: `POST /v1/tasks`. Video jobs typically run from 10 seconds to a few minutes; after passing pre-billing validation, submission immediately returns a `task_id` that you can poll, stream via artifact endpoints, or receive over webhooks.
 
 ## Request Endpoint

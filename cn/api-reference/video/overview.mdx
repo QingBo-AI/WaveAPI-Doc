@@ -3,6 +3,8 @@ title: "视频生成概述"
 description: "通过 /v1/tasks 统一端点调用所有视频生成与编辑模型，支持智能时长、全模态参考与实时报价"
 ---
 
+[Muse Video 2.0 经济版](/cn/api-reference/video/muse-video-2-rev) · [Kling 4.5 Preview](/cn/api-reference/video/kling-v4.5-preview) · [PixVerse V7](/cn/api-reference/video/pixverse-v7)
+
 WaveAPI 支持多家主流视频生成与编辑模型，**统一通过异步任务接口** `POST /v1/tasks` 调用。视频任务通常耗时数十秒到数分钟不等，提交通过前置参数校验后立即返回 `task_id`，可通过状态轮询、产物下载接口或 Webhook 回调获取最终成片。
 
 ## 请求端点

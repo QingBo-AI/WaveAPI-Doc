@@ -4,7 +4,7 @@ description: "Text-to-music on the Lyria engine, with lyrics, title, BPM, length
 api: "POST https://api.qingbo.ai/v1/tasks"
 ---
 
-`flow-music` runs the Lyria engine to turn a style prompt and lyrics into a full song or an instrumental, and can also write lyrics on their own. Both actions are submitted through the unified task endpoint `POST /v1/tasks`: `generate` produces audio, `lyrics` produces text. For follow-up work such as extending, covering or splitting stems, use [Suno Music Generation](/en/api-reference/audio/suno).
+Use `flow-music` to create music or lyrics. Choose `lyria-4` to edit the resulting track.
 
 ## Quick start
 
@@ -17,6 +17,7 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
   -d '{
     "model": "flow-music",
     "action": "generate",
+    "version": "lyria-4",
     "prompt": "calm acoustic folk, gentle guitar, sunrise by the sea",
     "lyrics": "[Verse 1]\nWaves roll in beneath the morning light\n[Chorus]\nCarry me home on the tide",
     "title": "Sunrise by the Sea",
@@ -52,6 +53,66 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 
 A successful submission returns a `task_id`. Retrieve the result with [`GET /v1/tasks/{task_id}`](/en/api-reference/task/status), or wait inline with [`Prefer: wait`](/en/api-reference/task/submit#in-request-waiting-prefer-wait).
 
+## Edit a Lyria 4 track
+
+After generation, copy `result.clip_id`. Each edit requires `version`, `clip_id` and `instruction`. Use the new clip ID for subsequent edits.
+
+### extend
+
+Extend from second 10 by 10 seconds, up to 164 additional seconds.
+
+```bash
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "model": "flow-music",
+  "action": "extend",
+  "version": "lyria-4",
+  "clip_id": "CLIP_ID",
+  "instruction": "Play soft piano with subtle strings",
+  "extend_from_s": 10,
+  "extend_s": 10
+}'
+```
+
+### replace
+
+Replace seconds 3 through 13. Stay within the original track.
+
+```bash
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "model": "flow-music",
+  "action": "replace",
+  "version": "lyria-4",
+  "clip_id": "CLIP_ID",
+  "instruction": "Play soft piano with subtle strings",
+  "start_s": 3,
+  "end_s": 13
+}'
+```
+
+### cover
+
+Rearrange the full track with strength from 0 to 1.
+
+```bash
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "model": "flow-music",
+  "action": "cover",
+  "version": "lyria-4",
+  "clip_id": "CLIP_ID",
+  "instruction": "Play soft piano with subtle strings",
+  "strength": 0.5
+}'
+```
+
 ## Request parameters
 
 <ParamField body="model" type="string" required>
@@ -59,6 +120,7 @@ A successful submission returns a `task_id`. Retrieve the result with [`GET /v1/
 </ParamField>
 
 <ParamField body="action" type="string" default="generate">
+  - `extend` / `replace` / `cover` (Lyria 4)
   - `generate`: produce a song or an instrumental
   - `lyrics`: produce lyric text only
 </ParamField>
@@ -67,10 +129,10 @@ A successful submission returns a `task_id`. Retrieve the result with [`GET /v1/
   A style or sound description for `generate`; the subject to write about for `lyrics`, where it is required.
 </ParamField>
 
-The parameters below apply to `generate` only.
+Editing requires an explicit version.
 
 <ParamField body="version" type="string">
-  Engine version; omit to use the default engine (Lyria 3 Pro), or `lyria-3.5`.
+  Engine version; omit to use the default engine (Lyria 3 Pro), or choose `lyria-3.5` or `lyria-4`.
 </ParamField>
 
 <ParamField body="lyrics" type="string">
@@ -86,11 +148,39 @@ The parameters below apply to `generate` only.
 </ParamField>
 
 <ParamField body="length" type="integer">
-  Target length in seconds, `1`–`240`.
+  Target length in seconds, `1`–`240` (Lyria 4: `1`–`300`).
 </ParamField>
 
 <ParamField body="seed" type="string">
   Random seed (string).
+</ParamField>
+
+<ParamField body="clip_id" type="string">
+  Use the source track’s `result.clip_id` for all three edits.
+</ParamField>
+
+<ParamField body="instruction" type="string">
+  Describe the instruments, rhythm or style to change. Required for all edits.
+</ParamField>
+
+<ParamField body="extend_from_s" type="number">
+  Start time for extension in seconds, within the original track.
+</ParamField>
+
+<ParamField body="extend_s" type="number">
+  Extension length in seconds, greater than 0 and at most 164.
+</ParamField>
+
+<ParamField body="start_s" type="number">
+  Start of the replacement in seconds, measured from zero.
+</ParamField>
+
+<ParamField body="end_s" type="number">
+  End of the replacement in seconds, after the start and within the track.
+</ParamField>
+
+<ParamField body="strength" type="number">
+  Rearrangement strength from 0 to 1. Higher values allow larger changes.
 </ParamField>
 
 Anything beyond the fields above returns `400` and is not billed.
@@ -102,13 +192,13 @@ Lyrics generation requires a prompt.
 | Condition | Limit |
 |---|---|
 | `generate` | At least one of `prompt` and `lyrics` |
-| `length` | `1`–`240` seconds |
+| `length` | `1`–`240` (Lyria 4: `1`–`300`) seconds |
 | `bpm` | A number as a string, minimum `1` |
 | Per request | One track returned |
 
 ## Pricing
 
-**Billed per call, with a different price for each action.** `generate` has one flat rate and `lyrics` another, and `generate` costs distinctly more. Neither `length`, `bpm`, `version` nor lyric length changes the rate — the action is the only billing dimension, so the cost of a call is known in advance.
+Billed per action. Track length does not change the per-call rate.
 
 Live per-action rates are available via [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/en/api-reference/account/quote), `price_config.audio_prices` on `GET https://wave.qingbo.ai/api/qingbo/portal/catalog` (keyed by action), and the console's Model Market. The actual USD charge for a call is the `cost_usd` field on the task response (6-decimal USD).
 

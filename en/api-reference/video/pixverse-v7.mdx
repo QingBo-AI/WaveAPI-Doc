@@ -1,0 +1,74 @@
+---
+title: "PixVerse V7"
+description: "Combine image, video and audio references for up to 60 seconds of video at up to 2K. The 60-second option is in beta. Audio does not change the rate."
+api: "POST https://api.qingbo.ai/v1/tasks"
+---
+
+Combine image, video and audio references for up to 60 seconds of video at up to 2K. The 60-second option is in beta. Audio does not change the rate.
+
+## Submit a task
+
+```bash
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "model": "pixverse-v7",
+  "action": "generate",
+  "prompt": "Follow a blue paper boat down a forest stream at water level with rippling sounds",
+  "resolution": "480p",
+  "duration": 3,
+  "generate_audio": true
+}'
+```
+
+## Parameters
+
+<ParamField body="model" type="string">
+  `pixverse-v7`
+</ParamField>
+
+<ParamField body="action" type="string">
+  `generate` / `reference`
+</ParamField>
+
+<ParamField body="prompt" type="string">
+  Describe the scene, style and subject.
+</ParamField>
+
+<ParamField body="resolution" type="string">
+  480p / 720p / 1080p / 2k. Default 720p
+</ParamField>
+
+<ParamField body="aspect_ratio" type="string">
+  16:9 / 9:16 / 1:1 / 4:3 / 3:4 / 21:9 / 3:2 / 2:3
+</ParamField>
+
+<ParamField body="image_urls" type="string[]">
+  Up to 30 images. Supply directly accessible URLs.
+</ParamField>
+
+<ParamField body="duration" type="integer">
+  3–60 seconds. Defaults to 5.
+</ParamField>
+
+<ParamField body="first_frame_image" type="string">
+  Omit image_urls when specifying an opening frame.
+</ParamField>
+
+<ParamField body="generate_audio" type="boolean">
+  Off by default. Set to true to include audio.
+</ParamField>
+
+<ParamField body="video_urls" type="string[]">
+  Use reference with up to 5 clips, at least 3 seconds each and at most 30 seconds total per media type.
+</ParamField>
+
+<ParamField body="audio_urls" type="string[]">
+  Use reference with up to 5 clips, at least 3 seconds each and at most 30 seconds total per media type.
+</ParamField>
+
+
+## Results and billing
+
+Poll `GET /v1/tasks/{task_id}`. Once complete, read `result.videos[0].url`. Billed by output resolution and seconds. See `cost_usd` for the final charge and [pricing](https://wave.qingbo.ai/pricing) for current rates.

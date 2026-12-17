@@ -2,6 +2,22 @@
 title: "运营公告"
 ---
 
+<Update label="2026-12-17" description="新增 4 款图像与视频模型，支持 Lyria 4">
+## 从商品图到有声短片
+
+用 `muse-image-2-rev` 生成一张商品图，再把生成结果的图片链接传给 `muse-video-2-rev` 的 `first_frame_image`，就能制作 4–30 秒的 720p 有声短片。
+
+## 控制镜头和配乐
+
+- `kling-v4.5-preview` 支持 3–45 秒有声视频，可指定首尾帧，分辨率可选 480p 或 1080p。
+- `pixverse-v7` 支持图像、视频和音频参考，输出最高 2K，最长 60 秒（测试功能）。生成音轨不另收费。
+- `flow-music` 新增 `version: "lyria-4"`，支持最长 5 分钟的音乐生成，也可续写、替换片段或改编整曲。原有版本仍可使用。
+
+通过 `POST /v1/tasks` 提交任务，在 [模型广场](https://wave.qingbo.ai/explore) 查看参数和示例，在 [定价页](https://wave.qingbo.ai/pricing) 查看费率。
+
+[Muse Image 2.0 经济版](/cn/api-reference/image/muse-image-2-rev) · [Muse Video 2.0 经济版](/cn/api-reference/video/muse-video-2-rev) · [Kling 4.5 Preview](/cn/api-reference/video/kling-v4.5-preview) · [PixVerse V7](/cn/api-reference/video/pixverse-v7) · [Lyria 4](/cn/api-reference/audio/flow-music/flow-music)
+</Update>
+
 <Update label="2026-12-14" description="新模型上线">
 **新模型上线：GPT-6.3 Astra 旗舰推理模型现已开放**
 

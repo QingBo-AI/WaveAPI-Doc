@@ -1,0 +1,66 @@
+---
+title: "Muse Video 2.0 经济版"
+description: "从文字、首帧或最多 10 张参考图生成 4–30 秒的 720p 有声视频。"
+api: "POST https://api.qingbo.ai/v1/tasks"
+---
+
+从文字、首帧或最多 10 张参考图生成 4–30 秒的 720p 有声视频。
+
+## 提交任务
+
+```bash
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "model": "muse-video-2-rev",
+  "action": "generate",
+  "prompt": "镜头缓慢推近冰咖啡，水珠滑落，冰块轻轻碰响",
+  "resolution": "720p",
+  "duration": 4
+}'
+```
+
+## 参数
+
+<ParamField body="model" type="string">
+  `muse-video-2-rev`
+</ParamField>
+
+<ParamField body="action" type="string">
+  `generate` / `reference`
+</ParamField>
+
+<ParamField body="prompt" type="string">
+  描述画面、风格和主体。
+</ParamField>
+
+<ParamField body="resolution" type="string">
+  720p，默认 720p
+</ParamField>
+
+<ParamField body="aspect_ratio" type="string">
+  16:9 / 9:16 / 1:1 / 4:3 / 3:4 / 21:9 / 3:2 / 2:3
+</ParamField>
+
+<ParamField body="image_urls" type="string[]">
+  最多 10 张图片，使用可直接访问的链接。
+</ParamField>
+
+<ParamField body="duration" type="integer">
+  4–30 秒，默认 5 秒。
+</ParamField>
+
+<ParamField body="first_frame_image" type="string">
+  指定首帧时省略 image_urls。
+</ParamField>
+
+<ParamField body="generate_audio" type="boolean">
+  音频始终开启，可省略此字段。
+</ParamField>
+
+使用 `generate` 时，第一张图作为首帧。使用 `reference` 时，所有图片都只作为参考。
+
+## 结果与计费
+
+用 `GET /v1/tasks/{task_id}` 查询。完成后从 `result.videos[0].url` 取回文件。按输出分辨率和秒数计费。实结金额见 `cost_usd`。费率以[定价页](https://wave.qingbo.ai/pricing)为准。

@@ -4,7 +4,7 @@ description: "Lyria 引擎的文本生成音乐，支持歌词、标题、BPM、
 api: "POST https://api.qingbo.ai/v1/tasks"
 ---
 
-`flow-music` 用 Lyria 引擎把风格提示词和歌词变成一首完整歌曲或纯音乐，另外可以只写词。两个动作都通过统一任务接口 `POST /v1/tasks` 提交：`generate` 出曲，`lyrics` 出歌词文本。需要续写、翻唱、分轨这类后续加工时用 [Suno 音乐生成](/cn/api-reference/audio/suno)。
+通过 `flow-music` 生成音乐或歌词。选择 `lyria-4` 可继续编辑生成的曲目。
 
 ## 快速开始
 
@@ -17,6 +17,7 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
   -d '{
     "model": "flow-music",
     "action": "generate",
+    "version": "lyria-4",
     "prompt": "calm acoustic folk, gentle guitar, sunrise by the sea",
     "lyrics": "[Verse 1]\n海浪在晨光里翻涌\n[Chorus]\n带我随潮水回家",
     "title": "海边的日出",
@@ -52,6 +53,66 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 
 提交成功后返回 `task_id`。用 [`GET /v1/tasks/{task_id}`](/cn/api-reference/task/status) 查询结果，也可以用 [`Prefer: wait`](/cn/api-reference/task/submit#请求内等待prefer-wait) 在一次调用里等待。
 
+## 编辑 Lyria 4 曲目
+
+生成完成后，从 `result.clip_id` 取得曲目标识。以下请求均需要 `version`、`clip_id` 和 `instruction`。每次编辑都会生成新曲目，继续修改时使用新的标识。
+
+### extend
+
+从第 10 秒续写 10 秒，单次最多续写 164 秒。
+
+```bash
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "model": "flow-music",
+  "action": "extend",
+  "version": "lyria-4",
+  "clip_id": "CLIP_ID",
+  "instruction": "Play soft piano with subtle strings",
+  "extend_from_s": 10,
+  "extend_s": 10
+}'
+```
+
+### replace
+
+替换第 3 到 13 秒，结束时间不能超过原曲时长。
+
+```bash
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "model": "flow-music",
+  "action": "replace",
+  "version": "lyria-4",
+  "clip_id": "CLIP_ID",
+  "instruction": "Play soft piano with subtle strings",
+  "start_s": 3,
+  "end_s": 13
+}'
+```
+
+### cover
+
+改编整曲，强度范围为 0–1。
+
+```bash
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "model": "flow-music",
+  "action": "cover",
+  "version": "lyria-4",
+  "clip_id": "CLIP_ID",
+  "instruction": "Play soft piano with subtle strings",
+  "strength": 0.5
+}'
+```
+
 ## 请求参数
 
 <ParamField body="model" type="string" required>
@@ -59,6 +120,7 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 </ParamField>
 
 <ParamField body="action" type="string" default="generate">
+  - `extend` / `replace` / `cover` (Lyria 4)
   - `generate`：生成歌曲或纯音乐
   - `lyrics`：只生成歌词文本
 </ParamField>
@@ -67,10 +129,10 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
   `generate` 时是风格或声音描述；`lyrics` 时是歌词主题，必填。
 </ParamField>
 
-下面的参数只在 `generate` 下有效。
+编辑动作必须指定版本。
 
 <ParamField body="version" type="string">
-  引擎版本；省略即使用默认引擎（Lyria 3 Pro），可选 `lyria-3.5`。
+  引擎版本；省略即使用默认引擎（Lyria 3 Pro），可选 `lyria-3.5` 或 `lyria-4`。
 </ParamField>
 
 <ParamField body="lyrics" type="string">
@@ -86,11 +148,39 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 </ParamField>
 
 <ParamField body="length" type="integer">
-  目标时长（秒），`1`–`240`。
+  目标时长（秒），`1`–`240` (Lyria 4: `1`–`300`)。
 </ParamField>
 
 <ParamField body="seed" type="string">
   随机种子（字符串）。
+</ParamField>
+
+<ParamField body="clip_id" type="string">
+  填写原曲的 `result.clip_id`。三种编辑操作都需要此字段。
+</ParamField>
+
+<ParamField body="instruction" type="string">
+  描述需要修改的配器、节奏或风格。三种编辑操作都需要此字段。
+</ParamField>
+
+<ParamField body="extend_from_s" type="number">
+  续写的起点，单位为秒，不能超过原曲时长。
+</ParamField>
+
+<ParamField body="extend_s" type="number">
+  续写时长，大于 0 且不超过 164 秒。
+</ParamField>
+
+<ParamField body="start_s" type="number">
+  替换片段的开始时间，单位为秒，从 0 开始。
+</ParamField>
+
+<ParamField body="end_s" type="number">
+  替换片段的结束时间，须晚于起点且不超过原曲时长。
+</ParamField>
+
+<ParamField body="strength" type="number">
+  整曲改编强度，范围为 0–1。数值越高，改动越大。
 </ParamField>
 
 以上之外的参数会返回 `400`，不计费。
@@ -102,13 +192,13 @@ curl -X POST https://api.qingbo.ai/v1/tasks \
 | 条件 | 限制 |
 |---|---|
 | `generate` | `prompt` 与 `lyrics` 至少提供一个 |
-| `length` | `1`–`240` 秒 |
+| `length` | `1`–`240` (Lyria 4: `1`–`300`) 秒 |
 | `bpm` | 字符串形式的数字，最小 `1` |
 | 每次请求 | 返回一首音乐 |
 
 ## 计费
 
-**按次计费，两个动作价格不同**：`generate` 一次一价，`lyrics` 一次一价，`generate` 明显高于 `lyrics`。`length`、`bpm`、`version` 和歌词长度都不影响单价——动作是唯一的计费维度，提交前即可确定单次费用。
+按动作逐次计费，时长不改变单次费用。
 
 各动作实时单价见 [`POST https://wave.qingbo.ai/api/qingbo/portal/quote`](/cn/api-reference/account/quote)、目录接口 `GET https://wave.qingbo.ai/api/qingbo/portal/catalog` 的 `price_config.audio_prices`（按动作分键），或控制台「模型市场」。单次调用的实际美元扣费见任务响应里的 `cost_usd`（6 位小数 USD）。
 

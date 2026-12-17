@@ -1,0 +1,69 @@
+---
+title: "Kling 4.5 Preview"
+description: "Generate 3–45 seconds of synchronized video and audio at 480p or 1080p with optional start and end frames."
+api: "POST https://api.qingbo.ai/v1/tasks"
+---
+
+Generate 3–45 seconds of synchronized video and audio at 480p or 1080p with optional start and end frames.
+
+## Submit a task
+
+```bash
+curl -X POST https://api.qingbo.ai/v1/tasks \
+  -H "Authorization: Bearer $WAVE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "model": "kling-v4.5-preview",
+  "action": "generate",
+  "prompt": "Track forward through a misty pine forest at dawn with distant birdsong",
+  "resolution": "480p",
+  "duration": 3
+}'
+```
+
+## Parameters
+
+<ParamField body="model" type="string">
+  `kling-v4.5-preview`
+</ParamField>
+
+<ParamField body="action" type="string">
+  `generate`
+</ParamField>
+
+<ParamField body="prompt" type="string">
+  Describe the scene, style and subject.
+</ParamField>
+
+<ParamField body="resolution" type="string">
+  480p / 1080p. Default 1080p
+</ParamField>
+
+<ParamField body="aspect_ratio" type="string">
+  16:9 / 9:16 / 1:1 / 4:3 / 3:4 / 21:9
+</ParamField>
+
+<ParamField body="image_urls" type="string[]">
+  Up to 2 images. Supply directly accessible URLs.
+</ParamField>
+
+<ParamField body="duration" type="integer">
+  3–45 seconds. Defaults to 5.
+</ParamField>
+
+<ParamField body="first_frame_image" type="string">
+  Omit image_urls when specifying an opening frame.
+</ParamField>
+
+<ParamField body="generate_audio" type="boolean">
+  Always on. You can omit this field.
+</ParamField>
+
+<ParamField body="last_frame_image" type="string">
+  Requires a first frame. Its aspect ratio determines the output.
+</ParamField>
+
+
+## Results and billing
+
+Poll `GET /v1/tasks/{task_id}`. Once complete, read `result.videos[0].url`. Billed by output resolution and seconds. See `cost_usd` for the final charge and [pricing](https://wave.qingbo.ai/pricing) for current rates.
